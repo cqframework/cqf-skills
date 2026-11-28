@@ -178,3 +178,10 @@ def test_relationships_audit(tmp_path, capsys):
         'relatedKeyElement="performer"', 'relatedKeyElement="where(resolve() is Practitioner)"'), encoding='utf-8')
     assert audit.relationships(str(bad)) == 1
     assert "relatedKeyElement 'where(resolve() is Practitioner)' is not a simple element path" in capsys.readouterr().out
+
+
+def test_helper_link():
+    text, _ = gen.generate(gen.load(str(MODEL)), helper_links={'DemoHelpers': 'Library-DemoHelpers.html'})
+    assert 'in the [DemoHelpers](Library-DemoHelpers.html) library, so libraries' in text
+    plain, _ = gen.generate(gen.load(str(MODEL)))
+    assert 'in the DemoHelpers library, so libraries' in plain

@@ -24,6 +24,8 @@ Options:
   --trailer-file FILE   Markdown to append after the generated sections.
   --context-order LIST  Comma-separated context names to list first, in the Contexts table and as the
                         Context Relationships columns (default: the order in the ModelInfo).
+  --helper-link N=URL   Link the conversion function library N (e.g. FHIRHelpers=Library-FHIRHelpers.html)
+                        in the Implicit Conversions text. Repeatable.
 """
 import argparse
 import os
@@ -147,7 +149,8 @@ def link(template, t, qualified):
     return '[%s](%s)' % (t.get('name'), href)
 
 
-def generate(root, type_link=None, library_link=None, mark=None, intro=None, trailer=None, context_order=None):
+def generate(root, type_link=None, library_link=None, mark=None, intro=None, trailer=None, context_order=None,
+             helper_links=None):
     info = classify(root)
     model, qual = info['model'], info['qual']
     version = root.get('version')
@@ -190,8 +193,11 @@ def generate(root, type_link=None, library_link=None, mark=None, intro=None, tra
     if conversions:
         p.heading(3, 'Implicit Conversions', 'implicit-conversions')
         libs = sorted({c.get('functionName').split('.', 1)[0] for c in conversions if '.' in c.get('functionName', '')})
-        lib_text = (' in the %s library, so libraries that make use of these conversions must include %s'
-                    % (' and '.join(libs), 'it' if len(libs) == 1 else 'them')) if libs else ''
+        helper_links = helper_links or {}
+        lib_names = ['[%s](%s)' % (n, helper_links[n]) if n in helper_links else n for n in libs]
+        lib_text = (' in the %s %s, so libraries that make use of these conversions must include %s'
+                    % (' and '.join(lib_names), 'library' if len(libs) == 1 else 'libraries',
+                       'it' if len(libs) == 1 else 'them')) if libs else ''
         p.para('The ModelInfo declares implicit conversions from model types to CQL System types, so that '
                'model-typed values can be used directly in CQL expressions that expect CQL System types. Each '
                'conversion is performed by invoking the identified function%s. The following table lists the '
@@ -281,6 +287,8 @@ def main(argv=None):
     ap.add_argument('--intro-file')
     ap.add_argument('--trailer-file')
     ap.add_argument('--context-order', help='comma-separated context names to list first (default: file order)')
+    ap.add_argument('--helper-link', action='append', default=[], metavar='NAME=URL',
+                    help='link a conversion function library, e.g. FHIRHelpers=Library-FHIRHelpers.html (repeatable)')
     a = ap.parse_args(argv)
 
     def read(path):
@@ -293,8 +301,14 @@ def main(argv=None):
             sys.exit('error: cannot read %s: %s' % (path, e))
 
     order = [n.strip() for n in a.context_order.split(',') if n.strip()] if a.context_order else None
+    links = {}
+    for item in a.helper_link:
+        if '=' not in item:
+            sys.exit('error: --helper-link expects NAME=URL, got %r' % item)
+        name, url = item.split('=', 1)
+        links[name.strip()] = url.strip()
     text, info = generate(load(a.modelinfo), a.type_link, a.library_link, a.mark,
-                          read(a.intro_file), read(a.trailer_file), order)
+                          read(a.intro_file), read(a.trailer_file), order, links)
     out_dir = os.path.dirname(os.path.abspath(a.output))
     if not os.path.isdir(out_dir):
         sys.exit('error: output folder %s does not exist' % out_dir)

@@ -49,9 +49,11 @@ The scripts need Python 3.8+ and use only the standard library.
    `python scripts/audit_modelinfo.py conversions MODELINFO.xml path/to/FHIRHelpers.cql`
    `python scripts/audit_modelinfo.py relationships MODELINFO.xml`
 5. **Generate the page from the source of truth**:
-   `python scripts/gen_modelinfo_docs.py MODELINFO.xml -o input/pages/fhir-modelinfo.md --type-link '{{site.data.fhir.path}}{lower}.html' --library-link Library-FHIR-ModelInfo.html --context-order Patient,Encounter,Practitioner,RelatedPerson,Device`
+   `python scripts/gen_modelinfo_docs.py MODELINFO.xml -o input/pages/fhir-modelinfo.md --type-link '{{site.data.fhir.path}}{lower}.html' --library-link Library-FHIR-ModelInfo.html --helper-link FHIRHelpers=Library-FHIRHelpers.html --context-order Patient,Encounter,Practitioner,RelatedPerson,Device`
    Options: `--mark new-content` adds a kramdown class to every block (change highlighting);
-   `--intro-file`/`--trailer-file` replace the default introduction and append closing text;
+   `--intro-file`/`--trailer-file` replace the default introduction and append closing text (keep an
+   IG's own introduction and closing text across regenerations); `--helper-link NAME=URL` links a
+   conversion library such as FHIRHelpers;
    `--type-link` takes `{name}`, `{lower}`, `{label}`, `{identifier}` and `{qualified}`, and passes
    Liquid such as `{{site.data.fhir.path}}` through unchanged (for a derived model, `{identifier}`
    links each profile's canonical). Never hand-edit the tables; regenerate them.
