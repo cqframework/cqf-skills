@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic ModelInfo for testing the modelinfo-docs scripts. Not a real model. -->
+<modelInfo xmlns="urn:hl7-org:elm-modelinfo:r1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="Demo" version="1.0.0" url="http://example.org/demo" targetQualifier="demo" patientClassName="Demo.Patient" patientBirthDatePropertyName="birthDate.value">
+   <requiredModelInfo name="System" version="1.0.0"/>
+   <typeInfo xsi:type="ClassInfo" baseType="System.Any" namespace="Demo" name="Element" retrievable="false"/>
+   <typeInfo xsi:type="ClassInfo" baseType="System.Any" namespace="Demo" name="Resource" identifier="http://example.org/demo/StructureDefinition/Resource" label="Resource" retrievable="false"/>
+   <typeInfo xsi:type="ClassInfo" baseType="Demo.Element" namespace="Demo" name="string" retrievable="false">
+      <element name="value" elementType="System.String" description="Primitive value"/>
+   </typeInfo>
+   <typeInfo xsi:type="ClassInfo" baseType="Demo.string" namespace="Demo" name="code" retrievable="false"/>
+   <typeInfo xsi:type="ClassInfo" baseType="Demo.Element" namespace="Demo" name="integer" retrievable="false">
+      <element name="value" elementType="System.Integer"/>
+   </typeInfo>
+   <typeInfo xsi:type="ClassInfo" baseType="Demo.integer" namespace="Demo" name="positiveInt" retrievable="false"/>
+   <typeInfo xsi:type="ClassInfo" baseType="Demo.Element" namespace="Demo" name="date" retrievable="false">
+      <element name="value" elementType="System.Date"/>
+   </typeInfo>
+   <typeInfo xsi:type="ClassInfo" baseType="Demo.Element" namespace="Demo" name="Quantity" retrievable="false">
+      <element name="value" elementType="Demo.integer"/>
+      <element name="unit" elementType="Demo.string"/>
+   </typeInfo>
+   <typeInfo xsi:type="ClassInfo" baseType="Demo.Quantity" namespace="Demo" name="Age" retrievable="false"/>
+   <typeInfo xsi:type="ClassInfo" baseType="Demo.Element" namespace="Demo" name="CodeableConcept" retrievable="false">
+      <element name="text" elementType="Demo.string"/>
+   </typeInfo>
+   <typeInfo xsi:type="ClassInfo" baseType="Demo.Element" namespace="Demo" name="ObservationStatus" retrievable="false">
+      <element name="value" elementType="System.String"/>
+   </typeInfo>
+   <typeInfo xsi:type="ClassInfo" baseType="Demo.Element" namespace="Demo" name="Observation.Component" retrievable="false">
+      <element name="code" elementType="Demo.CodeableConcept"/>
+      <element name="value" elementType="Demo.Quantity"/>
+   </typeInfo>
+   <typeInfo xsi:type="ClassInfo" baseType="Demo.Resource" namespace="Demo" name="Patient" identifier="http://example.org/demo/StructureDefinition/Patient" label="Patient" retrievable="true">
+      <element name="birthDate" elementType="Demo.date"/>
+      <element name="managingPractitioner" elementType="Demo.string"/>
+   </typeInfo>
+   <typeInfo xsi:type="ClassInfo" baseType="Demo.Resource" namespace="Demo" name="Observation" identifier="http://example.org/demo/StructureDefinition/Observation" label="Observation" retrievable="true" primaryCodePath="category">
+      <element name="status" elementType="Demo.ObservationStatus">
+         <binding name="ObservationStatus" strength="Required"/>
+      </element>
+      <element name="code" elementType="Demo.CodeableConcept" description="Type of observation"/>
+      <element name="subject" elementType="Demo.string"/>
+      <element name="performer" elementType="Demo.string"/>
+      <element name="component">
+         <elementTypeSpecifier xsi:type="ListTypeSpecifier" elementType="Demo.Observation.Component"/>
+      </element>
+      <contextRelationship context="Patient" relatedKeyElement="subject"/>
+      <contextRelationship context="Patient" relatedKeyElement="subject"/>
+      <contextRelationship context="Practitioner" relatedKeyElement="performer"/>
+      <search name="code" path="code" type="System.Code"/>
+   </typeInfo>
+   <conversionInfo functionName="DemoHelpers.ToString" fromType="Demo.string" toType="System.String"/>
+   <conversionInfo functionName="DemoHelpers.ToInteger" fromType="Demo.integer" toType="System.Integer"/>
+   <conversionInfo functionName="DemoHelpers.ToDate" fromType="Demo.date" toType="System.Date"/>
+   <conversionInfo functionName="DemoHelpers.ToQuantity" fromType="Demo.Quantity" toType="System.Quantity"/>
+   <conversionInfo functionName="DemoHelpers.ToConcept" fromType="Demo.CodeableConcept" toType="System.Concept"/>
+   <conversionInfo functionName="DemoHelpers.ToString" fromType="Demo.ObservationStatus" toType="System.String"/>
+   <contextInfo name="Patient" keyElement="id" birthDateElement="birthDate.value">
+      <contextType namespace="Demo" name="Patient"/>
+   </contextInfo>
+   <contextInfo name="Practitioner" keyElement="id">
+      <contextType namespace="Demo" name="Practitioner"/>
+   </contextInfo>
+</modelInfo>

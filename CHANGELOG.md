@@ -8,6 +8,15 @@ All notable changes to this project are documented here. The format is based on
 
 ### Added
 
+- `modelinfo-docs` skill (`cql` plugin): generates a Markdown documentation page from a CQL ModelInfo
+  (retrievable types, implicit conversions, contexts and context relationships, non-retrievable data
+  types, backbone elements and code types), compares two copies of a ModelInfo by what they define,
+  checks `conversionInfo` against helper library overloads and `contextRelationship` key elements, and
+  edits `typeInfo` attributes in place. Written while documenting the FHIR R4 ModelInfo for the Using
+  CQL With FHIR IG. Evals in `evals/modelinfo-docs/`.
+
+### Added
+
 - `cql` skill: `scripts/check_test_library.py` checks a run of a CQL test library (every `Test…` true
   on every case, `_Passed` listing each test once, known failures, case labels in `when` clauses),
   from Execute CQL's results or a cql-mcp run. New probe record `resources/probes/2026-11-25/`
