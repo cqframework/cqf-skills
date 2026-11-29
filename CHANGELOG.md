@@ -8,6 +8,12 @@ All notable changes to this project are documented here. The format is based on
 
 ### Added
 
+- `library-reference` skill (`cql` plugin): generates a Library and Declaration Reference page for the
+  CQL libraries of a FHIR content IG (shared and test library indexes, and an alphabetical index of
+  public declarations with grouped overloads, descriptions or italic summaries, and Discussed-in links
+  to the IG's pages), discovers a starter configuration, checks that the page is current (`--check`)
+  and reports undocumented declarations. Written while adding the Library Reference to the Using CQL
+  With FHIR IG. Evals in `evals/library-reference/`.
 - `modelinfo-docs` skill (`cql` plugin): generates a Markdown documentation page from a CQL ModelInfo
   (retrievable types, implicit conversions, contexts and context relationships, non-retrievable data
   types, backbone elements and code types), compares two copies of a ModelInfo by what they define,

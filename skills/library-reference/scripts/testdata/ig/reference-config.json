@@ -1,0 +1,13 @@
+{
+  "packageId": "example.demo",
+  "discussionPages": [
+    {"file": "patterns.md", "title": "Patterns"},
+    {"file": "patterns-demo.md", "title": "Demo Patterns"}
+  ],
+  "libraries": [
+    {"name": "DemoCommon", "pages": ["patterns-demo.md"]},
+    {"name": "DemoElements", "pages": ["patterns-demo.md"], "conversionLibrary": true,
+     "declarationLink": "https://github.com/example/demo-ig/blob/v1.2.0/input/cql/DemoElements.cql#L{line}"}
+  ],
+  "testLibraries": [{"name": "DemoCommonTests", "tests": "DemoCommon"}]
+}
