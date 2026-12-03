@@ -1,7 +1,7 @@
 ---
 name: questionnaire
 description: Author, review, populate and extract FHIR R4 Questionnaires and QuestionnaireResponses — items, enableWhen, answerOption and answerValueSet, SDC 4.0.0 expressions (launchContext, variable, initialExpression, calculatedExpression, itemPopulationContext), CQL libraries, $populate, $extract and Questionnaire generation — as R4 and SDC define them and as the clinical-reasoning reference implementation (HAPI FHIR) actually runs them. Includes a script to run $populate and $extract locally. Use for writing or explaining Questionnaires, choosing expression languages, and predicting or debugging $populate and $extract results.
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 # Questionnaire and SDC

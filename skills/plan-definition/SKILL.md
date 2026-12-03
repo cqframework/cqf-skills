@@ -1,7 +1,7 @@
 ---
 name: plan-definition
 description: Author, review, apply and debug FHIR R4 PlanDefinition and ActivityDefinition resources — ECA rules, order sets, protocols, actions, conditions, behaviors, dynamicValues, CQL expressions and libraries — and the $apply operation, as R4, CPG 2.0.0 and R5 define it and as the clinical-reasoning reference implementation (HAPI FHIR) actually runs it. Includes a script to run $apply locally. Use for writing or explaining PlanDefinitions and ActivityDefinitions, predicting or debugging an $apply result, and choosing expression languages.
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 # PlanDefinition and $apply

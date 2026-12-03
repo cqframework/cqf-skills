@@ -1,7 +1,7 @@
 ---
 name: ig-publisher
 description: Configures, runs and debugs the HL7 FHIR IG Publisher for an Implementation Guide, including ig.ini, IG parameters (path-binary, path-resource, path-liquid…), which input folders come from the template and which from the IG, the CQL loader and ig-loader Libraries, command-line flags, terminology servers and pinning, qa.html and ignoreWarnings.txt. Use when someone builds a FHIR IG, asks why the publisher did something, or reads a QA report. Pinned to IG Publisher 3.0.9, hl7.fhir.uv.tools 1.3.1 and cqf.fhir.template 2.0.0.
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 # IG Publisher

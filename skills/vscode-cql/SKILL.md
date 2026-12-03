@@ -1,7 +1,7 @@
 ---
 name: vscode-cql
 description: Sets up, uses and troubleshoots the vscode-cql VS Code extension (cqframework.cql) and the cql-language-server behind it, including Java requirements, project layout, the CQL Explorer, test cases and input/tests/config.jsonc, parameters, Execute CQL results, the CQL debugger, View ELM, include and package resolution, cql-options.json and logs. Use when someone runs or debugs CQL in VS Code, asks why the extension finds or ignores a file, or contributes to the extension or language server. Pinned to vscode-cql 1.0.0 and cql-language-server 5.0.0.
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 # vscode-cql

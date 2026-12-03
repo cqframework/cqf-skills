@@ -1,7 +1,7 @@
 ---
 name: library-reference
 description: Generates and maintains a Library and Declaration Reference page for the CQL libraries of a FHIR content implementation guide, like the Shared Library Reference of the CMS QMD IG or the Library Reference of Using CQL With FHIR. Parses the .cql sources and Library resources and writes a Markdown page with a shared library index (version, summary, home topics), a test library index, and an alphabetical index of every public declaration (code systems, value sets, codes, parameters, expressions, functions and fluent functions) with grouped overloads, @description text or italic summaries, and Discussed-in links to the IG's pages. Discovers a starter configuration from input/cql, input/resources and sushi-config.yaml, checks in CI that the page is current, and reports undocumented declarations. Use when creating, regenerating or reviewing a library reference, declaration index or function index page for an IG's CQL libraries, or wiring one into sushi-config.yaml and menu.xml.
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 # Library Reference

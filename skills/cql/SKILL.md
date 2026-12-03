@@ -1,7 +1,7 @@
 ---
 name: cql
 description: Use when authoring, reviewing, or debugging CQL libraries — syntax, library declarations, versioning, model-agnostic expression and function patterns — and whenever a question turns on what the CQL specification says (operator, null, type-testing, conversion or ELM semantics); builds and searches a verbatim local copy of the CQL 1.4, 1.5.3 and 2.0.0 specs with per-version change lists and conformance tests
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 CQL (Clinical Quality Language) is an HL7 specification for expressing clinical logic in quality measures and decision support.

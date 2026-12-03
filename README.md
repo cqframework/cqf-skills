@@ -95,7 +95,7 @@ cqf-skills/
 ├── AGENTS.md                   # Instructions for agents contributing to this repo
 ├── CONTRIBUTING.md             # Authoring guidelines and review checklist
 ├── CHANGELOG.md
-└── LICENSE                     # Apache-2.0
+└── LICENSE                     # CC0-1.0
 ```
 
 Skills sit in a single flat `skills/` directory rather than nested under plugins. This keeps every skill installable on its own with any Agent Skills–compatible tool. The plugin groupings live only in `marketplace.json`.
@@ -108,7 +108,7 @@ name: cql-authoring
 description: Writes and reviews CQL libraries targeting FHIR, following CQL
   authoring conventions. Use when creating or editing .cql files, defining
   retrieves, value set and code declarations, or measure population criteria.
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 # CQL Authoring
@@ -156,6 +156,6 @@ To propose a new skill, open an issue that describes the tasks it should handle 
 
 ## License
 
-[Apache License 2.0](LICENSE). Unless otherwise noted, each skill is also licensed under Apache-2.0, as declared in its `SKILL.md` frontmatter.
+[CC0 1.0 Universal](LICENSE): to the extent possible under law, the authors have dedicated this work to the public domain. Unless otherwise noted, each skill is also CC0-1.0, as declared in its `SKILL.md` frontmatter. Material copied from other sources, such as specification or documentation pages, keeps the license its source gives it.
 
 HL7®, FHIR®, and the FHIR flame logo are registered trademarks of Health Level Seven International.

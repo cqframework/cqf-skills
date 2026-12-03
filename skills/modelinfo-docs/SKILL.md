@@ -1,7 +1,7 @@
 ---
 name: modelinfo-docs
 description: Generates, audits and maintains documentation for CQL ModelInfo XML files (urn:hl7-org:elm-modelinfo:r1), such as fhir-modelinfo-4.0.1.xml or a derived USCore, QICore or USQualityCore modelinfo. Produces a Markdown IG page listing retrievable types with base types, labels and primary code paths, implicit conversions (conversionInfo), contexts and context relationships, and non-retrievable data types, backbone elements and code types. Compares two copies of a ModelInfo by what they define (for example a detailed source against the copy embedded in a FHIR-ModelInfo Library), checks conversionInfo against FHIRHelpers overloads, flags malformed contextRelationship relatedKeyElement values, and edits typeInfo attributes such as primaryCodePath or retrievable in place. Use when documenting or publishing a ModelInfo in an implementation guide, correcting primary code paths, or checking that a ModelInfo, its documentation page and its Library agree.
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 # ModelInfo Docs

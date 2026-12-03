@@ -1,7 +1,7 @@
 ---
 name: trusted-ig-template
 description: Writes, reviews and audits HL7 FHIR IG Publisher templates on the trusted list, which may run Ant scripts and pre-process XSLT on the ci-build, against the 16 rules for authors of trusted templates (AUTHOR-RULES.md). Covers scripts/ and config.json (script, otherScripts, targets, pre-process), stylesheets, jars, loadproperties, inline JavaScript, variable injection, Jekyll plugins, escaping IG values in Liquid layouts and includes, get tasks and ig.networkprohibited, what child templates and IG authors can control, and how the publisher decides trust (the trusted list, released versions only, -trust-template for local builds). Use when someone edits or reviews a trusted template such as fhir2.base.template, hl7.fhir.template or cqf.fhir.template, or asks why a build won't run a template's scripts. Pinned to IG Publisher 3.0.9 and the rules in fhir2.base.template 1.0.0.
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 # Trusted IG Templates
