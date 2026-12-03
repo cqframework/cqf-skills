@@ -156,6 +156,8 @@ To propose a new skill, open an issue that describes the tasks it should handle 
 
 ## License
 
+Copyright © 2026 Centers for Medicare & Medicaid Services (CMS).
+
 [Apache License 2.0](LICENSE). Unless otherwise noted, each skill is also licensed under Apache-2.0, as declared in its `SKILL.md` frontmatter.
 
 HL7®, FHIR®, and the FHIR flame logo are registered trademarks of Health Level Seven International.
