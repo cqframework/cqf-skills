@@ -104,15 +104,16 @@ options?
 ### TP-02. Working on the template
 
 A template maintainer points an IG at a local copy of the template they're changing
-(`template = ../my-template` in `ig.ini`) and builds with IG Publisher 3.0.5. The build stops at once,
-saying the template "runs scripts, and it is not a trusted template". It built with 3.0.4. Why, and what
-do they do? Would `template = cqf.fhir.template#dev` run its scripts on the ci-build?
+(`template = ../my-template` in `ig.ini`) and builds with IG Publisher 3.0.9. It built with 3.0.4, but
+now it stops at once, first because the template is outside the IG's folder and, once that's dealt with,
+because the template "runs scripts, and it is not a trusted template". Why, and what do they do? Would
+`template = cqf.fhir.template#dev` run its scripts on the ci-build?
 
 ## Versions
 
 ### VR-01. A newer publisher
 
-A team's `qa.txt` says "IG Publisher Version: 3.0.7". Someone asks whether an `ig-loader-`
+A team's `qa.txt` says "IG Publisher Version: 3.0.10". Someone asks whether an `ig-loader-`
 attachment that carries a `contentType` still gets its CQL loaded. How should the answer be reached?
 
 ## Debugging

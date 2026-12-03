@@ -1,6 +1,6 @@
 ---
 name: ig-publisher
-description: Configures, runs and debugs the HL7 FHIR IG Publisher for an Implementation Guide, including ig.ini, IG parameters (path-binary, path-resource, path-liquid…), which input folders come from the template and which from the IG, the CQL loader and ig-loader Libraries, command-line flags, terminology servers and pinning, qa.html and ignoreWarnings.txt. Use when someone builds a FHIR IG, asks why the publisher did something, or reads a QA report. Pinned to IG Publisher 3.0.5, hl7.fhir.uv.tools 1.3.0 and cqf.fhir.template 1.0.0.
+description: Configures, runs and debugs the HL7 FHIR IG Publisher for an Implementation Guide, including ig.ini, IG parameters (path-binary, path-resource, path-liquid…), which input folders come from the template and which from the IG, the CQL loader and ig-loader Libraries, command-line flags, terminology servers and pinning, qa.html and ignoreWarnings.txt. Use when someone builds a FHIR IG, asks why the publisher did something, or reads a QA report. Pinned to IG Publisher 3.0.9, hl7.fhir.uv.tools 1.3.1 and cqf.fhir.template 1.0.0.
 license: Apache-2.0
 ---
 
@@ -15,16 +15,22 @@ semantics use `cql`. For the FHIR model info, FHIRHelpers and CQL Library conven
 
 | Layer | Pinned at | Why it matters |
 | --- | --- | --- |
-| IG Publisher | 3.0.5 (2026-11-20), tag `3.0.5` | Released often; 3.0.0 was a new major version, and 3.0.5 tightened template trust and folder checks |
-| Its core library | org.hl7.fhir.core 7.0.6 | Path handling, R4-to-R5 conversion, terminology settings |
+| IG Publisher | 3.0.9 (2026-12-03), tag `3.0.9` | Released often; 3.0.0 was a new major version, and 3.0.5 to 3.0.9 tightened template trust, file access and folder checks |
+| Its core library | org.hl7.fhir.core 7.0.9 | Path handling, R4-to-R5 conversion, terminology settings |
 | Its CQL translator | cqframework 4.9.0 | Not the version the `cql` skill's probes use; 3.0.1 had 3.29.0 |
-| FHIR Tooling IG | hl7.fhir.uv.tools 1.3.0 (Informative) | Defines the IG parameters and control extensions |
-| Templates | cqf.fhir.template 1.0.0, base fhir.base.template 1.0.0 (2025-09-30) | Supply most of the `input/...` layout, and now Liquid narratives |
+| FHIR Tooling IG | hl7.fhir.uv.tools 1.3.1 (Informative) | Defines the IG parameters and control extensions |
+| Templates | cqf.fhir.template 1.0.0, base fhir.base.template 1.0.0 (2025-09-30) | Supply most of the `input/...` layout, and now Liquid narratives. **Not trusted from IG Publisher 3.0.6** (see below); cqf.fhir.template 2.0.0 is on fhir2.base.template, which is |
 
 Every statement in `resources/` says which versions it holds for. The skill was first written against
-3.0.1 and the 0.7.1/0.8.1 templates, re-pinned to 3.0.4 on 2026-11-14 and to 3.0.5 on 2026-11-24;
-differences that change a claim are noted where they apply. The probe builds were run on 3.0.1 and 3.0.4;
-what 3.0.5 changed is read from source.
+3.0.1 and the 0.7.1/0.8.1 templates, re-pinned to 3.0.4 on 2026-11-14, to 3.0.5 on 2026-11-24 and to
+3.0.9 on 2026-12-03; differences that change a claim are noted where they apply. The probe builds were
+run on 3.0.1 and 3.0.4; what 3.0.5 to 3.0.9 changed is read from source.
+
+**cqf.fhir.template 1.0.0 no longer runs its scripts on the ci-build.** From IG Publisher 3.0.6 its base,
+fhir.base.template, isn't on the trusted list, so the ci-build won't run the chain's Ant targets
+([templates.md](resources/templates.md#how-a-template-chain-is-assembled)). cqf.fhir.template 2.0.0
+(2026-12-01) is built on fhir2.base.template 1.0.0, which is trusted. This skill's template findings are
+still for 1.0.0 and fhir.base.template; they are being re-pinned to 2.0.0 separately.
 
 ## When the IG Was Built With Another Version
 
@@ -33,11 +39,11 @@ So **first find out which publisher version built the IG**: the "IG Publisher Ve
 of `output/qa.txt`, or `java -jar publisher.jar -v`. Not `qa.json`'s `tool`, which holds a FHIR version.
 Likewise, the template version is the `#version` in `ig.ini`.
 
-If it isn't 3.0.5 (or the template isn't 1.0.0), the findings here are a strong starting point but not
+If it isn't 3.0.9 (or the template isn't 1.0.0), the findings here are a strong starting point but not
 proof. Before relying on one for that IG:
 
 1. Take the claim's `[src: …]` citation, for example
-   `[src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/CqlSubSystem.java:1110-1155]`.
+   `[src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/CqlSubSystem.java:1105-1150]`.
 2. Read the same file at the IG's version on GitHub. [SOURCES.md](resources/SOURCES.md#looking-up-a-citation-at-another-version)
    gives the URL for each kind of source and the full path behind each `…`. Line numbers drift, so find
    the code by content near the cited lines.
@@ -45,7 +51,7 @@ proof. Before relying on one for that IG:
    code at the IG's version, marked *read from source, not observed*.
 4. Observed results (the probes) hold only for the version they record. Re-observing needs a build.
 
-Version differences already known (3.0.1, 3.0.4 and 3.0.5) are noted in each resource file. A weekly
+Version differences already known (3.0.1 to 3.0.9) are noted in each resource file. A weekly
 check in this repository reports when a newer publisher, core, template or tools release is out.
 
 ## Which Source Answers Which Question
@@ -55,8 +61,8 @@ don't settle it by ranking one above the other.
 
 | Question | Source | Where |
 | --- | --- | --- |
-| What is parameter X *meant* to do? | The tools IG's `ig-parameters` CodeSystem (Informative) | [ig-parameters.md](resources/ig-parameters.md) (generated from it); TOOLS-1.3.0 in [SOURCES.md](resources/SOURCES.md) |
-| What will the publisher *do*? | The publisher's source at the IG's version, plus a probe run if it matters | IGPUB-3.0.5 in [SOURCES.md](resources/SOURCES.md), on GitHub by tag |
+| What is parameter X *meant* to do? | The tools IG's `ig-parameters` CodeSystem (Informative) | [ig-parameters.md](resources/ig-parameters.md) (generated from it); TOOLS-1.3.1 in [SOURCES.md](resources/SOURCES.md) |
+| What will the publisher *do*? | The publisher's source at the IG's version, plus a probe run if it matters | IGPUB-3.0.9 in [SOURCES.md](resources/SOURCES.md), on GitHub by tag |
 | What does *my IG* get? | The template chain, plus the IG's own `ig.ini` and parameters | [layout.md](resources/layout.md), [templates.md](resources/templates.md); TPL-* in SOURCES.md |
 | How do people usually set it up? | The FHIR sample IG and the example measure IG (convention only) | SAMPLE-IG, EX-DQM-CMS-2025 |
 
@@ -148,18 +154,26 @@ Each link leads to the evidence and the versions it holds for.
 - **An R4 IG gets `package.r4.tgz`, `package.r4b.tgz` and `package-combined.tgz` without asking**, and
   the R4B package keeps its R4 dependencies (observed):
   [multi-version-and-language.md](resources/multi-version-and-language.md#an-r4-or-r4b-ig-automatic-r4-and-r4b-packages)
-- **`-go-publish` rebuilds the IG with `-resetTx`, and its "no more errors than the draft" check can't fail**
-  (possible defect, by code read): [publication.md](resources/publication.md#possible-defects-by-code-read)
+- **`-go-publish` rebuilds the IG with `-resetTx`, and from 3.0.9 stops if the rebuild has more errors,
+  warnings or hints than the draft** (before 3.0.9 that check couldn't fail):
+  [publication.md](resources/publication.md#what-it-does)
 - **`<root>/template/` is wiped on every run**:
   [ig-ini-and-ig-resource.md](resources/ig-ini-and-ig-resource.md#the-template-value)
 - **From 3.0.5 a local build stops for an untrusted template that runs scripts**, such as a template
-  you're working on from a folder: run once with `-trust-template <id>`. On the ci-build, only a
-  released version (or `#current`) of a trusted template runs scripts, so `#dev` doesn't:
+  you're working on from a folder: run once with `-trust-template <id>` (from 3.0.8 it's recorded by the
+  template's folder). On the ci-build, only a released version (or `#current`) of a trusted template runs
+  scripts, so `#dev` doesn't; and from 3.0.6 **fhir.base.template isn't trusted at all**:
   [templates.md](resources/templates.md#how-a-template-chain-is-assembled)
+- **Template development needs `"allow-template-overrides": true` in `fhir-settings.json`** from 3.0.8
+  (`ig.ini` overrides) and 3.0.9 (a template outside the IG's folders): without it they are ignored or
+  refused: [ig-ini-and-ig-resource.md](resources/ig-ini-and-ig-resource.md#the-template-value)
 - **From 3.0.5 symbolic links out of the IG's folder stop the build** (locally, until you pass
-  `-allow-external-links`; on the ci-build, always), and `path-tx-cache` outside the IG's folder is
-  ignored: [running.md](resources/running.md#build-flags-verified-in-publishermain-at-305),
+  `-allow-external-links`, per IG from 3.0.8; on the ci-build, always), and `path-tx-cache` outside the
+  IG's folder is ignored: [running.md](resources/running.md#build-flags-verified-in-publishermain-at-309),
   [layout.md](resources/layout.md#path-values-on-each-platform)
+- **From 3.0.6 a committed `_genonce.sh` (or any script or program in the IG's root folder) is an error
+  in `qa.html`** until accepted with `-allow-committed-scripts`; a later version will refuse it on the
+  ci-build: [running.md](resources/running.md#build-flags-verified-in-publishermain-at-309)
 - **The VS Code CQL extension reads `input/cql` and `input/tests` whatever `path-binary` says**
   (the `vscode-cql` skill covers the extension):
   [layout.md](resources/layout.md#tools-that-assume-the-default-layout)
