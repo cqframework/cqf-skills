@@ -1,7 +1,7 @@
 ---
 name: cms-qmd
 description: Applies the CMS FHIR Quality Measure Development IG (cms.fhir.qmd, continuous build), the guidance for CMS digital quality measures written in CQL against US Quality Core 0.5.0. Covers the CQL style guide, logic layers, the Pattern Index and per-resource patterns (encounters, conditions, observations, medications, procedures, claims, coverage, billing), negation patterns, known issues, and the CQMCommon, CQMConcepts, CQMElements, ClaimCommon and MedicationCommon libraries. Use when authoring or reviewing CQL for a CMS eCQM or dQM, refactoring a QI-Core measure to US Quality Core, or using those libraries.
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 # CMS FHIR Quality Measure Development
@@ -27,7 +27,7 @@ Related skills:
 | [resources/libraries/README.md](resources/libraries/README.md) | CQMCommon, CQMConcepts, CQMElements, CQMInferences, ClaimCommon, ClaimElements, MedicationCommon and FHIRBuilders, with versions, models and includes |
 
 `scripts/build-ig.py` regenerates these files from cqframework/cms-qmd at the pinned commit. The
-IG declares its content CC0, and the repository is Apache-2.0.
+IG declares its content CC0, and the cms-qmd repository is Apache-2.0.
 
 Start with [pages/pattern_index.md](resources/pages/pattern_index.md). It lists every data element
 and pattern once, across this IG and the US CQL IG, with links.

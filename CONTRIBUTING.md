@@ -26,7 +26,7 @@ as a server package URL) and `version` together in one change.
 
 - `name`: lowercase letters, digits, and hyphens; at most 64 characters; no leading, trailing, or doubled hyphens. Use a domain prefix where it helps (`cql-`, `fhir-`, `ig-`).
 - `description`: at most 1024 characters, in the third person. State **what** the skill does and **when** to use it, including the keywords, file types (`.cql`, `.fsh`, `sushi-config.yaml`), and resource or operation names a user would mention. This is the only text the agent sees before it decides to load the skill.
-- `license`: `Apache-2.0`.
+- `license`: `CC0-1.0`.
 
 ### Body
 

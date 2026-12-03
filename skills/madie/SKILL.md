@@ -1,7 +1,7 @@
 ---
 name: madie
 description: Build, check and move US Quality Core measure test cases between VS Code and MADiE, the CMS Measure Authoring Development Integrated Environment. Use for building test cases in VS Code to import into MADiE, running MADiE-exported test cases in VS Code and checking them against their expected values, MADiE test case zips and the .madie file, MeasureReport expected values, import errors, validation, and what MADiE checks or rewrites in a measure's CQL. Each behaviour is cited to MADiE's, the VS Code extension's and fqm-execution's source code.
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 # MADiE

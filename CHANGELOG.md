@@ -51,6 +51,9 @@ All notable changes to this project are documented here. The format is based on
 
 ### Changed
 
+- License: the repository and every skill are now CC0 1.0 Universal (`CC0-1.0`) instead of Apache-2.0.
+  `LICENSE` holds the CC0 legal code, and each `SKILL.md` declares `license: CC0-1.0`. Material
+  copied from other sources keeps its own license, and the external `cql-mcp` plugin stays Apache-2.0.
 - `trusted-ig-template` skill: re-pinned the rules from the IG Publisher's `trusted-template-rules.md`
   (14 rules, at 3.0.5; deleted on 2026-11-30) to `AUTHOR-RULES.md` in HL7/ig-template-base2 at 132dfeb
   (BASE2-1.0.0, as in fhir2.base.template 1.0.0; 16 rules), and the publisher code from 3.0.5 to 3.0.9
