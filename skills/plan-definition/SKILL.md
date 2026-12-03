@@ -77,8 +77,9 @@ For another release:
 - **Results:** R4 `$apply` returns a CarePlan holding a RequestGroup; CPG 2.0.0 and R5 return a Bundle
   per subject; clinical-reasoning's `$r5.apply` returns Parameters holding such Bundles. None returns a
   GuidanceResponse.
-- **Run it locally:** `scripts/apply/run.sh <project> plan <PlanDefinition id> Patient/<id>`
-  ([apply.md](resources/apply.md#running-apply-locally)).
+- **Run it locally:** `scripts/apply/run.sh <project> plan <PlanDefinition id> Patient/<id>`, with
+  `-p "As Of=dateTime:2026-12-01"` for each CQL parameter; it filters value set retrieves in memory,
+  which the file repository needs ([apply.md](resources/apply.md#running-apply-locally)).
 
 ## Known Gotchas
 

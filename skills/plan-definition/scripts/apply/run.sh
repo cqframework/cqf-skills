@@ -2,10 +2,13 @@
 # Run PlanDefinition or ActivityDefinition $apply with clinical-reasoning (the version in pom.xml) on a folder in IG
 # layout (input/resources, input/tests, input/vocabulary), and print the result as JSON.
 #
-# Usage: scripts/apply/run.sh PROJECT plan|r5|activity ID SUBJECT
+# Usage: scripts/apply/run.sh PROJECT plan|r5|activity ID SUBJECT [-p NAME=TYPE:VALUE]...
 #   plan      PlanDefinition $apply (returns a CarePlan)
 #   r5        PlanDefinition $r5.apply (returns Parameters with a Bundle per subject)
 #   activity  ActivityDefinition $apply (returns the generated resource)
+#   -p        a CQL parameter, passed in the operation's parameters; TYPE is a FHIR primitive type,
+#             for example -p "As Of=dateTime:2026-12-01" or -p "Lookback Years=integer:2"
+# Value set retrieves are filtered in memory, which the file repository needs (see Apply.java).
 # Needs Java 17+ and Maven. The first run downloads the dependencies into scripts/apply/lib/, and
 # downloads them again when pom.xml names another clinical-reasoning version.
 set -euo pipefail
