@@ -1,7 +1,7 @@
 # Templates and Liquid
 
-Baseline: IG Publisher 3.0.5 (org.hl7.fhir.core 7.0.6), cqf.fhir.template 1.0.0, fhir.base.template 1.0.0. Untagged statements hold at these versions only.
-Sources: IGPUB-3.0.5, CORE-7.0.6, TPL-CQF-1.0.0, TPL-BASE-1.0.0, TOOLS-1.3.0, EX-DQM-CMS-2025, PROBES-2026-10-22, PROBES-2026-11-14
+Baseline: IG Publisher 3.0.9 (org.hl7.fhir.core 7.0.9), cqf.fhir.template 1.0.0, fhir.base.template 1.0.0. Untagged statements hold at these versions only.
+Sources: IGPUB-3.0.9, CORE-7.0.9, TPL-CQF-1.0.0, TPL-BASE-1.0.0, TOOLS-1.3.1, EX-DQM-CMS-2025, PROBES-2026-10-22, PROBES-2026-11-14
 
 A template supplies an IG's page layouts, includes, styles and build scripts, and many of its default
 parameters. Liquid templates are per-resource-type narrative templates. Since fhir.base.template 1.0.0,
@@ -10,44 +10,48 @@ and how versions are resolved, is in [ig-ini-and-ig-resource.md](ig-ini-and-ig-r
 
 ## How a template chain is assembled
 
-1. The publisher clears `<root>/template/` [src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/TemplateManager.java:137-142].
+1. The publisher clears `<root>/template/` [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/TemplateManager.java:178-183].
 2. It installs the named template. If that package's `package.json` names a `base`, it installs the base
    **first**, at the version listed in `dependencies`, recursively
-   [src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/TemplateManager.java:260-271].
+   [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/TemplateManager.java:427-438].
 3. Each package is unpacked into `template/` after its base
-   [src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/TemplateManager.java:275]. A file with the same name
+   [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/TemplateManager.java:442]. A file with the same name
    replaces the base's file. A file named `_append.<name>` is **appended** to the base's `<name>` instead
-   [src: CORE-7.0.6 org.hl7.fhir.utilities/…/npm/NpmPackage.java:1545-1583].
+   [src: CORE-7.0.9 org.hl7.fhir.utilities/…/npm/NpmPackage.java:1667-1705].
 
 **Scripts.** A template's `config.json` names an Ant script and its `onLoad`, `onGenerate` and, from
 fhir.base.template 1.0.0, `onCheck` targets [src: TPL-BASE-1.0.0 config.json#L2-L8]. `onCheck` runs
 after generation, and its Ant target writes `onCheck-validation.json`, whose messages are added to QA
-[src: TPL-BASE-1.0.0 scripts/ant.xml#L174-L185] [src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/templates/Template.java:772-779]
-[src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/PublisherGenerator.java:5073].
+[src: TPL-BASE-1.0.0 scripts/ant.xml#L174-L185] [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/templates/Template.java:773-780]
+[src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherGenerator.java:5136].
 
 **Which templates may run scripts** (changed in 3.0.5; the rules for template authors are in the
 `trusted-ig-template` skill):
 
 - **The trusted list** is in `TrustedTemplates.java`, with the GitHub repository each template is built
-  from. It includes `fhir.base.template` (whose entry carries the comment "no longer trusted: GG decision,
-  19-11-2026", though the entry is still there) and `cqf.fhir.template`, built from
-  `cqframework/cqf-ig-template` [src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/templates/TrustedTemplates.java:24-50].
+  from. It includes `fhir2.base.template` and `cqf.fhir.template`, built from `cqframework/cqf-ig-template`.
+  **`fhir.base.template` is not on it from 3.0.6** ("no longer trusted: GG decision, 19-11-2026"), and
+  3.0.9 dropped five more (`hl7.be.fhir.template`, `ihe.fhir.template`, `ans.fr.template`,
+  `ans.cda.fr.template`, `ch.fhir.ig.template`) [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/templates/TrustedTemplates.java:24-50].
 - **Only a released version is trusted**: `n.n.n`, `#current`, or no version. `#dev`, a branch build
   (`current$branch`) or a labelled version such as `-cibuild` isn't, and on the ci-build its scripts don't
-  run [src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/TemplateManager.java:566-594].
+  run [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/TemplateManager.java:755-783].
 - **On the ci-build**, a template that claims a trusted id must be built from that repository, and an IG
-  can't use a trusted template's package id [src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:1547-1580].
+  can't use a trusted template's package id [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:1565-1598].
 - **Locally, an untrusted template that runs scripts stops the build** (before 3.0.5 it just ran). That
   includes a template loaded from a folder or GitHub URL while you work on it. Run once with
   `-trust-template <id>` (the id as the IG names it, without a version) or `-trust-template all`; it is
-  recorded in `trustedTemplates` in `fhir-settings.json`, so later runs don't ask
-  [src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/TemplateManager.java:155-159]
-  [src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/TemplateManager.java:196-221].
+  recorded in `trustedTemplates` in `fhir-settings.json`, so later runs don't ask. From 3.0.8 a template in
+  a local folder is recorded by its absolute folder, not its name, so trust given by name before then is
+  asked for again [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/TemplateManager.java:196-200]
+  [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/TemplateManager.java:262-270]
+  [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/TemplateManager.java:345-378]. A template outside the IG's folders also needs `"allow-template-overrides": true`
+  in `fhir-settings.json` from 3.0.9 (see [ig-ini-and-ig-resource.md](ig-ini-and-ig-resource.md#the-template-value)).
 
 **Accessibility routines** (new in IG Publisher 3.0.x after 3.0.1). Each template can list JavaScript
 routine names under `accessibility-routines` in its `config.json`. The publisher writes calls to them
 into `content/assets/js/accessible.js` in place of a marker line, and rejects a name that isn't a valid
-JavaScript function name [src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/TemplateManager.java:454-491].
+JavaScript function name [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/TemplateManager.java:641-678].
 fhir.base.template 1.0.0 lists none.
 
 ## What each template in the cqf chain contributes
@@ -65,7 +69,7 @@ doesn't pin a version has been getting 1.0.0 since then; 0.7.1 and 0.8.1 date fr
 
 | Key | What it controls | Evidence |
 | --- | --- | --- |
-| `template-parameters` | Parameter codes passed to the template instead of being reported as unknown: `copyrightyear`, `excludelogbinaryformat`, `excludejson`, `excludemap`, `excludettl`, `excludexml`, `fmm-definition`, `globals-in-artifacts`, `releaselabel`, `shownav`. If a template lists none, a short built-in list applies | [src: TPL-BASE-1.0.0 config.json#L9] [src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/templates/Template.java:786-788] |
+| `template-parameters` | Parameter codes passed to the template instead of being reported as unknown: `copyrightyear`, `excludelogbinaryformat`, `excludejson`, `excludemap`, `excludettl`, `excludexml`, `fmm-definition`, `globals-in-artifacts`, `releaselabel`, `shownav`. If a template lists none, a short built-in list applies | [src: TPL-BASE-1.0.0 config.json#L9] [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/templates/Template.java:787-789] |
 | `extraTemplates` | Extra pages per artifact: mappings, testing, examples, format, profile history and change history | [src: TPL-BASE-1.0.0 config.json#L11-L39] |
 | `formats` | Order of the format pages (`xml`, `json`, `ttl`) | [src: TPL-BASE-1.0.0 config.json#L40-L45] |
 | `pre-process` | Folders copied into Jekyll's `_includes` and `_data` (see [layout.md](layout.md)) | [src: TPL-BASE-1.0.0 config.json#L47-L78] |
@@ -80,25 +84,25 @@ change-history pages [src: TPL-BASE-1.0.0 config.json#L237-L256].
 
 A Liquid template replaces the publisher's built-in narrative for every resource of one type: if one
 exists for the type, the renderer factory returns a Liquid renderer instead
-[src: CORE-7.0.6 org.hl7.fhir.services/…/renderers/RendererFactory.java:48-52]
-[src: CORE-7.0.6 org.hl7.fhir.services/…/renderers/RendererFactory.java:108-112].
+[src: CORE-7.0.9 org.hl7.fhir.services/…/renderers/RendererFactory.java:48-52]
+[src: CORE-7.0.9 org.hl7.fhir.services/…/renderers/RendererFactory.java:108-112].
 
 **Naming.** In each Liquid folder, `<Type>.liquid` is stored under the resource type, lowercased: the file
 name up to its first `.`. Files ending `.html` are stored under their full name, as include fragments.
-Sub-folders are not read [src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/IGPublisherLiquidTemplateServices.java:43-57].
+Sub-folders are not read [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/IGPublisherLiquidTemplateServices.java:44-58].
 The template for a resource is looked up by `fhirType()`, lowercased
-[src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/IGPublisherLiquidTemplateServices.java:59-63].
+[src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/IGPublisherLiquidTemplateServices.java:60-64].
 
 **Three parameters, loaded in a fixed order.** A later load of the same name **replaces** an earlier one
 (a map `put`), so the last folder loaded wins:
 
 | Order | Parameter | Defined in the tools CodeSystem? | Evidence |
 | --- | --- | --- | --- |
-| 1 | `path-liquid-template` | yes: "provided by the template" | [src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:533-535] [src: TOOLS-1.3.0 CodeSystem-ig-parameters.json#path-liquid-template] |
-| 2 | `path-liquid` | yes | [src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:530-532] [src: TOOLS-1.3.0 CodeSystem-ig-parameters.json#path-liquid] |
-| 3 | `path-liquid-ig` | **no** | [src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:536-538] |
+| 1 | `path-liquid-template` | yes: "provided by the template" | [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:538-540] [src: TOOLS-1.3.1 CodeSystem-ig-parameters.json#path-liquid-template] |
+| 2 | `path-liquid` | yes | [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:535-537] [src: TOOLS-1.3.1 CodeSystem-ig-parameters.json#path-liquid] |
+| 3 | `path-liquid-ig` | **no** | [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:541-543] |
 
-Within one parameter, folders load in parameter order [src: IGPUB-3.0.5 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:1048-1056].
+Within one parameter, folders load in parameter order [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:1068-1076].
 fhir.base.template adds `template/liquid` and then `input/liquid` as `path-liquid`, both *added alongside*
 the IG's own values [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L224-L237]. The template's defaults are
 written after the IG's parameters [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L93-L106]. So, by the code:
@@ -112,7 +116,7 @@ written after the IG's parameters [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L93-L
 - **`path-liquid-ig` wins over all of them.**
 
 The CodeSystem says the same thing for its two codes: "any liquid templates found in path-liquid override
-ones found in path-liquid-template" [src: TOOLS-1.3.0 CodeSystem-ig-parameters.json#path-liquid-template].
+ones found in path-liquid-template" [src: TOOLS-1.3.1 CodeSystem-ig-parameters.json#path-liquid-template].
 
 ### Example: one cqf measure IG
 

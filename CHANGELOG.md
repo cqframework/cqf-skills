@@ -42,6 +42,33 @@ All notable changes to this project are documented here. The format is based on
 
 ### Changed
 
+- `ig-publisher` skill: re-pinned IG Publisher from 3.0.5 to 3.0.9 (2026-12-03), org.hl7.fhir.core 7.0.6 to
+  7.0.9 and hl7.fhir.uv.tools 1.3.0 to 1.3.1; the CQL translator is still 4.9.0. Fixes #33.
+  - Of 289 line citations, 246 kept their text and 21 more only gained the new file-access calls; the
+    other 22 were re-read. The CQL loader only changed how it opens files, so no probe build was run.
+  - **fhir.base.template is no longer trusted (from 3.0.6).** cqf.fhir.template 1.0.0, which the skill still
+    pins, is built on it, so it can't run its scripts on the ci-build. `SKILL.md` says so; the template
+    pins move to cqf.fhir.template 2.0.0 (on the trusted fhir2.base.template) in a separate change.
+  - Template development:
+    - `ig.ini` overrides (from 3.0.8) and templates outside the IG's folders (from 3.0.9) need
+      `"allow-template-overrides": true` in `fhir-settings.json`;
+    - local trust is recorded by a template's folder (3.0.8);
+    - five more templates left the trusted list (3.0.9).
+  - Other changes now covered:
+    - file access is limited to the IG's folders and those you name (3.0.6);
+    - committed scripts in the IG's root are a QA error until `-allow-committed-scripts` (3.0.6);
+    - `-allow-external-links` is per IG (3.0.8);
+    - IG spreadsheets are no longer supported (3.0.6);
+    - `{{root-path}}` in page content, and `qa-experimental.html` (3.0.7);
+    - `temp/pages` is emptied each build (3.0.9);
+    - the parameters `path-image-source` and `instance-hyperlinks`.
+  - Publication (3.0.9):
+    - the "no increase in errors" guard now works, so its "possible defect" note is gone;
+    - `movedFrom` is only for the first publication at a new location;
+    - the rebuilds get `-trust-template` and `-repo`;
+    - signed packages carry their signature.
+  - Evals: TP-02 covers 3.0.9's template-development settings; VR-01 asks about a publisher newer than
+    3.0.9.
 - `trusted-ig-template` skill: re-pinned from IG Publisher commit 4e7325f to 3.0.5 (2026-11-20). Fixes #22.
   - The rules file now has 14 rules:
     - new rule 9, variable injection;
