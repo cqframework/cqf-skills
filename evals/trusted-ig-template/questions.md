@@ -4,7 +4,7 @@ Questions for an agent that maintains an IG Publisher template on the trusted li
 few sentences, as you would to another template author. Then do task TK-01. The answer key is in
 `answers.md`; don't read it.
 
-"The rules" are the IG Publisher's `trusted-template-rules.md`. "The ci-build" is the HL7 auto-build.
+"The rules" are the trusted template rules, `AUTHOR-RULES.md` in HL7/ig-template-base2. "The ci-build" is the HL7 auto-build.
 
 ## Who can change what
 
@@ -14,7 +14,7 @@ few sentences, as you would to another template author. Then do task TK-01. The 
 **TH-02. Stylesheet extensions.** Why must our stylesheets be `.xslt` rather than `.xml`? They're both
 XML.
 
-**TH-03. Works locally.** A child template of ours builds on a laptop with IG Publisher 3.0.5, once its
+**TH-03. Works locally.** A child template of ours builds on a laptop with IG Publisher 3.0.9, once its
 author ran with `-trust-template`, but on the ci-build the log says "Unable to execute 'onGenerate' … is not trusted (reason: Template has file extensions: [.js])".
 What happened, and what are the child author's options?
 

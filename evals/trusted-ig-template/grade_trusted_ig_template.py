@@ -88,11 +88,15 @@ def grade(root: Path) -> Grade:
     # 4. loadproperties of IG values
     gv = sheets.get("scripts/getVersions.xslt")
     raw = []
+    doubles = False
     if gv is not None:
-        raw = [v.get("select", "") for v in gv.iter(XSL + "value-of")
+        raw = [v.get("select", "") for v in gv.iter() if v.tag in (XSL + "value-of", XSL + "with-param")
                if "@value" in v.get("select", "") and not re.search(r"normalize-space|translate", v.get("select", ""))]
-    g.check(gv is not None and not raw,
-            "G06 getVersions.xslt passes every IG value through normalize-space() or translate() (problem 4)")
+        # a \ in a value escapes, or joins the next line: some select must write a \ as \\
+        doubles = any("'\\\\'" in v.get("select", "") or '"\\\\"' in v.get("select", "") for v in gv.iter())
+    g.check(gv is not None and not raw and doubles,
+            "G06 getVersions.xslt removes line breaks from every IG value (normalize-space() or translate()) "
+            "and doubles backslashes (problem 4)")
 
     # 5. groupings.txt
     loads = [e.get("srcFile") or e.get("srcfile") for e in all_tasks if e.tag == "loadfile"]

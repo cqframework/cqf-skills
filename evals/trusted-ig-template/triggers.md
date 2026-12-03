@@ -8,7 +8,7 @@ the skill installed and no other instructions, and record whether it loaded.
 1. Review this change to our IG template's `scripts/ant.xml` against the trusted template rules.
 2. Why won't the ci-build run my template's ant scripts? It says the template is not trusted.
 3. Can our template's onGenerate target pass the IG version to a jar?
-4. Add a pre-process transform to fhir.base.template that adds anchors to headings.
+4. Add a pre-process transform to fhir2.base.template that adds anchors to headings.
 5. What does `otherScripts` in a template's config.json do?
 6. Is it safe for the cqf.fhir.template to download schemas in onGenerate?
 

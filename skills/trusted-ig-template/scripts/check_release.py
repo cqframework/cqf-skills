@@ -1,8 +1,8 @@
 """Check whether the trusted template rules, or the publisher code this skill cites, have changed upstream.
 
-Every [src: …] citation of a git-pinned source is looked up upstream: the IG Publisher on its master
-branch (the rules and the publisher's checks change there first), and org.hl7.fhir.core at its latest
-GitHub release:
+Every [src: …] citation of a git-pinned source is looked up upstream: the rules (AUTHOR-RULES.md) on the
+main branch of HL7/ig-template-base2, the IG Publisher on its master branch (the publisher's checks change
+there first), and org.hl7.fhir.core at its latest GitHub release:
 
   same     the cited lines are identical at the same line numbers
   moved    the identical text is at one other place (the citation only needs new line numbers)
@@ -40,7 +40,7 @@ PIN_RE = re.compile(r"^\|\s*([A-Z][\w.\-]*)\s*\|.*?\|\s*([\w.\-]+/[\w.\-]+)@([0-
 SRC_RE = re.compile(r"\[src:\s*([A-Za-z0-9.\-]+)\s+([^\]]+?)\s*\]")
 LINE_LOC_RE = re.compile(r"^(.+?):(\d+)(?:-(\d+))?$")
 # "release" compares with the latest GitHub release; anything else names a branch
-BRANCHES = {"HL7/fhir-ig-publisher": "master", "hapifhir/org.hl7.fhir.core": "release"}
+BRANCHES = {"HL7/ig-template-base2": "main", "HL7/fhir-ig-publisher": "master", "hapifhir/org.hl7.fhir.core": "release"}
 DEFAULT_BRANCH = "release"
 MAX_ROWS = 150  # per source, so the report fits in an issue body (65,536 characters)
 NEEDS_REPIN = ("CHANGED", "missing", "multi")
@@ -138,7 +138,10 @@ def compare(cites: list[Citation], old_files, new_files, old_lines, new_lines) -
     return rows
 
 
-RULES = "trusted-template-rules.md"
+# The rules file, compared as a whole so a new rule is reported even before anything cites it. It moved from
+# HL7/fhir-ig-publisher (trusted-template-rules.md, deleted 2026-11-30) to the base template's repository.
+WHOLE_FILES = {"HL7/ig-template-base2": "AUTHOR-RULES.md"}
+RULES = WHOLE_FILES["HL7/ig-template-base2"]
 
 
 def whole_file(sid: str, path: str, old: list[str] | None, new: list[str] | None) -> tuple[str, Citation, str]:
@@ -279,8 +282,9 @@ def check(skill: Path, cache: Path) -> list[SourceResult]:
             g.fetch(r.head)
             r.rows = compare(mine, g.files(pin.sha), g.files(r.head),
                              lambda p: g.lines(pin.sha, p), lambda p: g.lines(r.head, p))
-            if pin.repo == "HL7/fhir-ig-publisher":
-                r.rows.append(whole_file(pin.sid, RULES, g.lines(pin.sha, RULES), g.lines(r.head, RULES)))
+            if pin.repo in WHOLE_FILES:
+                path = WHOLE_FILES[pin.repo]
+                r.rows.append(whole_file(pin.sid, path, g.lines(pin.sha, path), g.lines(r.head, path)))
         except Exception as e:  # noqa: BLE001 - reported, and the other sources are still checked
             r.error = f"{type(e).__name__}: {e}"
     return results

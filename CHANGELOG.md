@@ -42,6 +42,30 @@ All notable changes to this project are documented here. The format is based on
 
 ### Changed
 
+- `trusted-ig-template` skill: re-pinned the rules from the IG Publisher's `trusted-template-rules.md`
+  (14 rules, at 3.0.5; deleted on 2026-11-30) to `AUTHOR-RULES.md` in HL7/ig-template-base2 at 132dfeb
+  (BASE2-1.0.0, as in fhir2.base.template 1.0.0; 16 rules), and the publisher code from 3.0.5 to 3.0.9
+  with org.hl7.fhir.core 7.0.9. Fixes #32.
+  - `resources/rules.md` rewritten for the 16 rules, with a map from the old numbers (from rule 7 on,
+    one or two higher). New rule 7 (a strict check for a file name taken from IG content) and rule 11
+    (files and downloads a template is designed to produce from IG content); rule 8 now also requires
+    `\` to be escaped in a properties file; rule 14 allows includes built from publisher or template
+    values, `markdownify` of FHIR markdown, and asks for the template's own data to be escaped; rule 16
+    asks for review by another person and by AI.
+  - New probe record `resources/probes/2026-12-03/` (PROBES-2026-12-03): with Ant 1.10.18, an IG
+    version ending in `\` joins the stylesheet's next line onto it, so a property the template writes is
+    never set; doubling every `\` prevents it.
+  - `resources/publisher-trust.md`: 3.0.6 to 3.0.9 changes: fhir.base.template and five other templates
+    off the trusted list, local trust recorded by folder, `allow-template-overrides` for ig.ini overrides
+    and templates outside the IG, override templates not held to the active-content rules,
+    `.DS_Store` and pre-compressed copies. `resources/review.md` updated for these and the new rules.
+  - `scripts/audit_template.py`: rule numbers follow AUTHOR-RULES.md. A06 also checks `xsl:with-param`
+    and warns when a stylesheet doesn't double backslashes; A10 warns, instead of erroring, for a
+    property only in the path of a fixed-host URL (rule 11), noting a missing `ignoreerrors="true"`;
+    A13 warns, instead of erroring, for an include built from a value.
+  - `scripts/check_release.py` watches `AUTHOR-RULES.md` on ig-template-base2's `main` as a whole file.
+  - Evals: answers renumbered; IG-01 and TK-01 problem 4 include doubling `\`, and grader check G06
+    now requires it (the reference answer does it); VR-01 points to the new location.
 - `ig-publisher` skill: re-pinned the templates from cqf.fhir.template 1.0.0 (on fhir.base.template 1.0.0)
   to cqf.fhir.template 2.0.0 (on fhir2.base.template 1.0.0, which IG Publisher trusts), both packages
   dated 2026-12-02. fhir.base.template 1.0.0 stays as a superseded source (TPL-BASE-1.0.0), cited only
