@@ -7,7 +7,7 @@ Registry of every source the skill's resource files cite. Cite a claim inline as
   `[src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:209]`. A `…` elides the
   middle of a path; the rest must match one file.
 - **Local copy** (maintainers' copy of a published file): a file under the local copy folder, with an optional `#Lnn[-Lmm]` line anchor, for
-  example `[src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L265]`.
+  example `[src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L287]`.
 - **The IG parameters CodeSystem**: `CodeSystem-ig-parameters.json#<code>`, for example
   `[src: TOOLS-1.3.1 CodeSystem-ig-parameters.json#path-binary]`.
 
@@ -18,13 +18,15 @@ Registry of every source the skill's resource files cite. Cite a claim inline as
 | IGPUB-3.0.9 | implementation-source | n/a | IG Publisher 3.0.9, released 2026-12-03, commit 38ebb474 | HL7/fhir-ig-publisher@3.0.9 | <https://github.com/HL7/fhir-ig-publisher/tree/3.0.9> | none (git show 3.0.9:PATH; the fetch script caches a clone) | 2026-12-03 |
 | IGPUB-DOCS-3.0.9 | guide | informative | the repository's markdown documentation at 3.0.9 | HL7/fhir-ig-publisher@3.0.9 | <https://github.com/HL7/fhir-ig-publisher/blob/3.0.9/documentation.md> | `resources/sources/igpub-docs-3.0.9/` | 2026-12-03 |
 | CORE-7.0.9 | implementation-source | n/a | org.hl7.fhir.core 7.0.9, the core library IG Publisher 3.0.9 builds against | hapifhir/org.hl7.fhir.core@7.0.9 | <https://github.com/hapifhir/org.hl7.fhir.core/tree/7.0.9> | none (git show 7.0.9:PATH; the fetch script caches a clone) | 2026-12-03 |
-| TPL-CQF-1.0.0 | package | n/a | cqf.fhir.template 1.0.0 (2025-09-30), base fhir.base.template 1.0.0 | cqf.fhir.template#1.0.0 | <https://packages.fhir.org/cqf.fhir.template/1.0.0> | `resources/sources/tpl-cqf-1.0.0/` | 2026-11-14 |
-| TPL-BASE-1.0.0 | package | n/a | fhir.base.template 1.0.0 (2025-09-30) | fhir.base.template#1.0.0 | <https://packages.fhir.org/fhir.base.template/1.0.0> | `resources/sources/tpl-base-1.0.0/` | 2026-11-14 |
+| TPL-CQF-2.0.0 | package | n/a | cqf.fhir.template 2.0.0 (package dated 2026-12-02), base fhir2.base.template 1.0.0 | cqf.fhir.template#2.0.0 | <https://packages.fhir.org/cqf.fhir.template/2.0.0> | `resources/sources/tpl-cqf-2.0.0/` | 2026-12-03 |
+| TPL-BASE2-1.0.0 | package | n/a | fhir2.base.template 1.0.0 (package dated 2026-12-02), the successor to fhir.base.template, which IG Publisher no longer trusts from 3.0.6; source HL7/ig-template-base2 | fhir2.base.template#1.0.0 | <https://packages.fhir.org/fhir2.base.template/1.0.0> | `resources/sources/tpl-base2-1.0.0/` | 2026-12-03 |
+| TPL-BASE-1.0.0 | package | n/a | fhir.base.template 1.0.0 (2025-09-30), the base of cqf.fhir.template 1.0.0. Superseded: cited only to say how fhir2.base.template differs, for IGs still on cqf.fhir.template 1.0.0 | fhir.base.template#1.0.0 | <https://packages.fhir.org/fhir.base.template/1.0.0> | `resources/sources/tpl-base-1.0.0/` | 2026-11-14 |
 | SAMPLE-IG | convention | n/a | FHIR/sample-ig commit 74c54cd (2026-11-01) | FHIR/sample-ig@74c54cd5ffdf02b4ac96b32fb45ef1929bfc4963 | <https://github.com/FHIR/sample-ig> | `resources/sources/sample-ig/` | 2026-11-14 |
 | VSCQL | implementation-source | n/a | vscode-cql 1.0.0, released 2026-11-09, commit 855eac7b5f21c788d0e0e856d741cadc35e6bda9 | cqframework/vscode-cql@v1.0.0 | <https://github.com/cqframework/vscode-cql> | none (local checkout; see scripts/lint_skill_igpub.py) | 2026-11-14 |
 | EX-DQM-CMS-2025 | convention | n/a | dqm-content-cms-2025 commit 46b11c3 on branch consolidated-parity-fixes; publisher version used is unknown | raleigh-g-thompson/dqm-content-cms-2025@46b11c350448dca2974e144d49726512f70f88b2 | none | none (local checkout; see scripts/lint_skill_igpub.py) | 2026-10-22 |
 | PROBES-2026-10-22 | observed-behavior | n/a | IG Publisher 3.0.1 jar (sha256 2862e545…7ecc) run on a copy of EX-DQM-CMS-2025 at 46b11c3, tx.fhir.org | `resources/probes/2026-10-22/` | none | `resources/probes/2026-10-22/` | 2026-10-22 |
 | PROBES-2026-11-14 | observed-behavior | n/a | IG Publisher 3.0.4 jar (sha256 361b8aa8…e059) run on a copy of EX-DQM-CMS-2025 at 46b11c3 with its template set to `cqf.fhir.template#1.0.0`, tx.fhir.org | `resources/probes/2026-11-14/` | none | `resources/probes/2026-11-14/` | 2026-11-14 |
+| PROBES-2026-12-03 | observed-behavior | n/a | IG Publisher 3.0.9 jar (sha256 4f111b07…abb0) run on a copy of EX-DQM-CMS-2025 at 46b11c3 with its template set to `cqf.fhir.template#2.0.0`, tx.fhir.org; run 2 switches `path-liquid-ig` to `path-liquid` | `resources/probes/2026-12-03/` | none | `resources/probes/2026-12-03/` | 2026-12-03 |
 
 ## Looking up a citation at another version
 
@@ -36,7 +38,7 @@ version an IG was actually built with:
 | --- | --- |
 | IGPUB, IGPUB-DOCS | `https://github.com/HL7/fhir-ig-publisher/blob/<v>/<path>#L<a>-L<b>` (tags are the version numbers) |
 | CORE | `https://github.com/hapifhir/org.hl7.fhir.core/blob/<v>/<path>#L<a>-L<b>`. The core version a publisher release builds against is `core_version` in that release's root `pom.xml` |
-| TPL-CQF, TPL-BASE, TOOLS | `https://packages.fhir.org/<package>/<v>` (a `.tgz`); template files sit at the tarball root, the tools IG's resources under `package/` |
+| TPL-CQF, TPL-BASE2, TPL-BASE, TOOLS | `https://packages.fhir.org/<package>/<v>` (a `.tgz`); template files sit at the tarball root, the tools IG's resources under `package/` |
 | TOOLS-PAGES, SAMPLE-IG | `https://github.com/FHIR/fhir-tools-ig/blob/<commit>/input/pagecontent/<file>`, `https://github.com/FHIR/sample-ig/blob/<commit>/<path>` |
 
 Line numbers move between releases, so at another version, find the cited code by its content near
@@ -92,7 +94,7 @@ URLs need:
   [sources/README.md](sources/README.md).
 - **What each kind is evidence of.** TOOLS-1.3.1 says what a parameter or extension is *meant* to do.
   IGPUB-3.0.9 and CORE-7.0.9 show what the publisher *does* at that version: evidence of behaviour, not
-  of intent. TPL-CQF-1.0.0 and TPL-BASE-1.0.0 show what a template *adds or removes*. SAMPLE-IG and
+  of intent. TPL-CQF-2.0.0 and TPL-BASE2-1.0.0 show what a template *adds or removes*. SAMPLE-IG and
   EX-DQM-CMS-2025 show what one IG *configures*, never what is required.
 - **IGPUB-DOCS-3.0.9 is stale.** Its `documentation.md` lists command-line parameters that don't
   match `Publisher.java` at the same tag. Prefer IGPUB-3.0.9 for behaviour.
@@ -123,3 +125,7 @@ URLs need:
   calls (`ManagedFileAccess`) are allowed for, and the other 22 were re-read and rewritten where the
   behaviour changed (template overrides and local trust, the trusted list, external links, publication,
   committed scripts). The CQL loader only changed how it opens files. No probe build was run on 3.0.9.
+- **Templates re-pinned 2026-12-03** from cqf.fhir.template 1.0.0 (on fhir.base.template 1.0.0) to 2.0.0
+  (on fhir2.base.template 1.0.0). Of 36 template citations, 9 had the same text and 14 the same text at
+  new lines; the rest were re-read. TPL-BASE-1.0.0 stays registered, cited only to say what changed.
+  PROBES-2026-12-03 built one IG on 3.0.9 with the new template.

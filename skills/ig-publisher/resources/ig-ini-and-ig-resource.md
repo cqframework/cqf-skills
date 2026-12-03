@@ -1,7 +1,7 @@
 # ig.ini and the ImplementationGuide Resource
 
-Baseline: IG Publisher 3.0.9 (org.hl7.fhir.core 7.0.9), fhir.base.template 1.0.0. Untagged statements hold at these versions only.
-Sources: IGPUB-3.0.9, CORE-7.0.9, TPL-BASE-1.0.0, TPL-CQF-1.0.0, TOOLS-1.3.1, IGPUB-DOCS-3.0.9, SAMPLE-IG, EX-DQM-CMS-2025
+Baseline: IG Publisher 3.0.9 (org.hl7.fhir.core 7.0.9), fhir2.base.template 1.0.0. Untagged statements hold at these versions only.
+Sources: IGPUB-3.0.9, CORE-7.0.9, TPL-BASE2-1.0.0, TPL-CQF-2.0.0, TOOLS-1.3.1, IGPUB-DOCS-3.0.9, SAMPLE-IG, EX-DQM-CMS-2025
 
 An IG has two control files. `ig.ini` says where the ImplementationGuide resource is and which
 template to use. Everything else is set by IG parameters inside that resource.
@@ -48,7 +48,7 @@ IG-Publisher" [src: IGPUB-DOCS-3.0.9 documentation.md#L7-L18]. For example, EX-D
 
 | Value | Loaded from | Evidence |
 | --- | --- | --- |
-| `cqf.fhir.template#1.0.0` | That package version, from the package cache | [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/TemplateManager.java:814-816] |
+| `cqf.fhir.template#2.0.0` | That package version, from the package cache | [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/TemplateManager.java:814-816] |
 | `cqf.fhir.template` | `loadPackage(id, null)`: the package cache picks the version (not traced further) | [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/TemplateManager.java:810-812] |
 | `#my-template` | The folder `my-template` under the IG root. From 3.0.9 it may also be a path out of the IG's folders (`#../templates/x`) or absolute, but such a template is read only with `allow-template-overrides` (below), and never on the ci-build | [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/TemplateManager.java:797-808] |
 | a folder, a `.tgz`, or a GitHub URL | That folder or file; a GitHub URL is downloaded as a zip, with timeouts (30 seconds to connect, 5 minutes to read), at most 200 MB, and refused if an entry name contains `..` (new in 3.0.5) | [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/TemplateManager.java:817-854] [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/TemplateManager.java:907-919] |
@@ -66,8 +66,9 @@ The sample IG's comment, "if no version is specified, the publisher will take th
 
 A template's base template is loaded at the version listed in the template's own `package.json`
 `dependencies`, or the build fails [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/TemplateManager.java:427-438].
-So pinning `cqf.fhir.template#1.0.0` also pins `fhir.base.template#1.0.0` (and `#0.7.1` pins `#0.8.1`)
-[src: TPL-CQF-1.0.0 package/package.json#L8-L10].
+So pinning `cqf.fhir.template#2.0.0` also pins `fhir2.base.template#1.0.0`
+[src: TPL-CQF-2.0.0 package/package.json#L8-L10] (and `#1.0.0` pins `fhir.base.template#1.0.0`, `#0.7.1`
+pins `#0.8.1`).
 
 The publisher unpacks the template into `<root>/template/`, which it **clears on every run**
 [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/TemplateManager.java:178-183]. Don't edit files there.
@@ -89,17 +90,17 @@ versions are 5.0.0, 4.3.0, 4.0.1, 3.0.2, 1.0.2 and 6.0.0-snapshot1; the first `f
 [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:416-422].
 
 **The template then transforms it** before the publisher reads any parameter
-[src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:412-414]. fhir.base.template 1.0.0 (the same as 0.8.1 here):
+[src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:412-414]. fhir2.base.template 1.0.0 (the same as fhir.base.template 1.0.0 and 0.8.1 here):
 
 - stops the build if `ImplementationGuide.version` is missing
-  [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L29-L31];
+  [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L29-L31];
 - adds the default parameters listed in [layout.md](layout.md);
-- for an R2, R3 or R4 IG [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L20-L22], rewrites every
+- for an R2, R3 or R4 IG [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L20-L22], rewrites every
   `definition.parameter` whose code isn't one of R4's own codes into the
   `http://hl7.org/fhir/tools/StructureDefinition/ig-parameter` extension
-  [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L93-L114]. R4's own codes are `apply`, `path-resource`,
+  [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L93-L114]. R4's own codes are `apply`, `path-resource`,
   `path-pages`, `path-tx-cache`, `expansion-parameter`, `rule-broken-links`, `generate-xml`,
-  `generate-json`, `generate-turtle` and `html-template` [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L97-L98].
+  `generate-json`, `generate-turtle` and `html-template` [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L97-L98].
 
 The R4-to-R5 converter turns each `ig-parameter` extension back into a `definition.parameter`
 [src: CORE-7.0.9 org.hl7.fhir.convertors/…/ImplementationGuide40_50.java:245-251]. The net effect: an R4

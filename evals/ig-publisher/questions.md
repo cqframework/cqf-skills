@@ -14,7 +14,7 @@ build stops with "The IG Publisher was unable to find an ig.ini". Why?
 ### CF-02. An unpinned template
 
 An `ig.ini` says `template = cqf.fhir.template`. What version does the publisher use, and what
-should it say instead? Does that also fix the version of fhir.base.template?
+should it say instead? Does that also fix the version of its base template?
 
 ### CF-03. Where CQL comes from
 
@@ -108,6 +108,12 @@ A template maintainer points an IG at a local copy of the template they're chang
 now it stops at once, first because the template is outside the IG's folder and, once that's dealt with,
 because the template "runs scripts, and it is not a trusted template". Why, and what do they do? Would
 `template = cqf.fhir.template#dev` run its scripts on the ci-build?
+
+### TP-03. Moving to cqf.fhir.template 2.0.0
+
+An IG on `cqf.fhir.template#1.0.0` keeps its own Measure and Library narratives in `templates/liquid`,
+loaded with `path-liquid-ig`, and its QA report has two errors about that parameter on the IG resource.
+It moves to `cqf.fhir.template#2.0.0`. Can it drop the workaround, and what else changes?
 
 ## Versions
 

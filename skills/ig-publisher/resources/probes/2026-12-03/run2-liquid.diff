@@ -1,0 +1,19 @@
+--- a/input/dqm-content-cms-2025.xml
++++ b/input/dqm-content-cms-2025.xml
+@@ -178,7 +178,7 @@
+           <value value="input/cql"/>
+         </parameter>
+         <parameter>
+-          <code value="path-liquid-ig"/>
++          <code value="path-liquid"/>
+           <value value="templates/liquid"/>
+         </parameter>
+ 
+--- a/templates/liquid/Measure.liquid
++++ b/templates/liquid/Measure.liquid
+@@ -1,4 +1,5 @@
+ {%include narrative-start.html %}
++<p>PROBE-IG-LIQUID-MARKER</p>
+ {%include measure-metadata.html measure=Measure %}
+ {%include measure-contents.html measure=Measure %}
+ {%include measure-group.html measure=Measure %}

@@ -13,7 +13,7 @@ SKILL = Path(__file__).resolve().parent.parent
 
 def test_read_pins_from_this_skill():
     pins = C.read_pins((SKILL / "resources" / "SOURCES.md").read_text(encoding="utf-8"))
-    assert set(pins) == {"IGPUB", "CORE", "TPL-CQF", "TPL-BASE", "TOOLS"}
+    assert set(pins) == {"IGPUB", "CORE", "TPL-CQF", "TPL-BASE2", "TOOLS"}
     # The docs row (IGPUB-DOCS-x) must not be read as the publisher pin.
     assert pins["IGPUB"] == pins["IGPUB"].strip() and pins["IGPUB"][0].isdigit()
 
@@ -24,7 +24,7 @@ def test_pins_match_fetch_script():
     assert f'IGPUB_REF="{pins["IGPUB"]}"' in fetch
     assert f'|org.hl7.fhir.core|{pins["CORE"]}|' in fetch.replace("hapifhir/", "")
     assert f'|cqf.fhir.template|{pins["TPL-CQF"]}|' in fetch
-    assert f'|fhir.base.template|{pins["TPL-BASE"]}|' in fetch
+    assert f'|fhir2.base.template|{pins["TPL-BASE2"]}|' in fetch
     assert f'|hl7.fhir.uv.tools|{pins["TOOLS"]}|' in fetch
 
 
@@ -96,7 +96,7 @@ def test_pom_property():
 def test_citations_found_in_this_skill():
     cites = C.citations(SKILL)
     ids = {c.sid.rsplit("-", 1)[0] for c in cites}
-    assert {"IGPUB", "CORE", "TPL-BASE", "TOOLS"} <= ids
+    assert {"IGPUB", "CORE", "TPL-BASE2", "TOOLS"} <= ids
     assert all(c.line > 0 for c in cites)
 
 

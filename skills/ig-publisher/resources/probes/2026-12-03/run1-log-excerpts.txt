@@ -1,0 +1,8 @@
+FHIR IG Publisher Version 3.0.9 (Git# 38ebb4747eec). Built 2026-12-03T04:46:20.262Z (101 mins old)  
+Load Template from cqf.fhir.template#2.0.0
+ Load Template from fhir2.base.template#1.0.0
+Run Template
+Jekyll: done in 67.593 seconds.
+Built. Times: loading: 00:18.826, generate: 08:39.582, narrative generation: 00:10.202, realm-rules: 00:00.000, previous-version: 00:00.001, jekyll: 01:16.357, validation: 01:17.443 (#165), template: 00:02.411 (#3) (03:17.821 / 23:47.854, 2Gb)
+Errors: 1507, Warnings: 1503, Info: 248, Broken Links: 1 (00:01.960 / 23:49.815, 3Gb)
+real	23m51.471s

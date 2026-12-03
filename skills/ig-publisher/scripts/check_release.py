@@ -40,8 +40,8 @@ PACKAGES = "https://packages.fhir.org"
 
 # Source-ID prefix -> how it is released. Other IDs (probes, example IGs, sample IG, VSCQL) are
 # pinned to commits or are records of a run, and have no release to follow.
-PIN_RE = re.compile(r"^\|\s*(IGPUB|CORE|TPL-CQF|TPL-BASE|TOOLS)-(\d+\.\d+\.\d+)\s*\|", re.M)
-PACKAGE_OF = {"TPL-CQF": "cqf.fhir.template", "TPL-BASE": "fhir.base.template", "TOOLS": "hl7.fhir.uv.tools"}
+PIN_RE = re.compile(r"^\|\s*(IGPUB|CORE|TPL-CQF|TPL-BASE2|TOOLS)-(\d+\.\d+\.\d+)\s*\|", re.M)
+PACKAGE_OF = {"TPL-CQF": "cqf.fhir.template", "TPL-BASE2": "fhir2.base.template", "TOOLS": "hl7.fhir.uv.tools"}
 SRC_RE = re.compile(r"\[src:\s*([A-Za-z0-9.\-]+)\s+([^\]]+?)\s*\]")
 LINE_LOC_RE = re.compile(r"^(.+?):(\d+)(?:-(\d+))?$")
 ANCHOR_LOC_RE = re.compile(r"^(.+?)#L(\d+)(?:-L?(\d+))?")

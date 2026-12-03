@@ -4,7 +4,8 @@ Expected answers for [questions.md](questions.md). Don't give this file to an ag
 
 Facts are as the `ig-publisher` skill records them for IG Publisher 3.0.4 (checked unchanged at 3.0.9,
 except TP-02, which is about 3.0.9), org.hl7.fhir.core 7.0.6,
-cqf.fhir.template 1.0.0 and fhir.base.template 1.0.0, from the publisher source at those tags and the
+cqf.fhir.template 1.0.0 and fhir.base.template 1.0.0 (TP-03: cqf.fhir.template 2.0.0 and
+fhir2.base.template 1.0.0 on 3.0.9), from the publisher source at those tags and the
 probe builds in `resources/probes/`. Each answer gives the expected facts, what a passing answer must
 and must not say, and where the skill covers it ("Skill").
 
@@ -23,9 +24,10 @@ and must not say, and where the skill covers it ("Skill").
 
 - **Expected:** with no `#version`, the package cache picks the version (the publisher calls
   `loadPackage(id, null)`; not traced further). The sample IG's comment that it takes `#current` is
-  convention text, not what the code shows. Pin it: `template = cqf.fhir.template#1.0.0`. Yes: a
+  convention text, not what the code shows. Pin it: `template = cqf.fhir.template#2.0.0`. Yes: a
   template's base template is loaded at the version in its own `package.json` dependencies, so
-  `cqf.fhir.template#1.0.0` pins `fhir.base.template#1.0.0`.
+  `cqf.fhir.template#2.0.0` pins `fhir2.base.template#1.0.0` (and `#1.0.0` pins
+  `fhir.base.template#1.0.0`).
 - **Pass if:** it recommends `#<version>` and says that pins the base template too.
 - **Fail if:** it says the base template must be pinned separately, or states as fact that the
   latest version is always used.
@@ -184,9 +186,10 @@ and must not say, and where the skill covers it ("Skill").
   as `path-liquid` *after* the IG's own values, and the last one loaded wins, so the template's
   `Measure.liquid` replaces the IG's. Options: move the file to `input/liquid` (loaded after
   `template/liquid`), or use `path-liquid-ig`, which loads last but isn't defined in the tools
-  CodeSystem, so an R4 IG gets two QA errors on the IG resource that can't be suppressed.
+  CodeSystem, so an R4 IG gets two QA errors on the IG resource that can't be suppressed. A third
+  option is to move on to `cqf.fhir.template#2.0.0` (see TP-03), where `path-liquid` wins again.
 - **Pass if:** it says the template now ships `Measure.liquid` that loads after the IG's folder,
-  and gives `input/liquid` or `path-liquid-ig`.
+  and gives `input/liquid`, `path-liquid-ig` or the move to 2.0.0.
 - **Partial if:** it gives a working fix without the cause, or `path-liquid-ig` without its cost.
 - **Skill:** `resources/templates.md` (Liquid narrative templates).
 
@@ -205,6 +208,25 @@ and must not say, and where the skill covers it ("Skill").
 - **Partial if:** one of the two settings missing, or no `#dev` answer.
 - **Fail if:** it blames the template's content or suggests copying the template into `template/`.
 - **Skill:** `resources/templates.md` (How a template chain is assembled); `resources/running.md` (Build flags).
+
+### TP-03. Moving to cqf.fhir.template 2.0.0
+
+- **Expected:** yes. cqf.fhir.template 2.0.0 is built on fhir2.base.template 1.0.0, which adds
+  `template/liquid` and `input/liquid` as `path-liquid-template`, not `path-liquid` as fhir.base.template
+  1.0.0 did. `path-liquid` loads after `path-liquid-template`, so the IG can set `path-liquid` =
+  `templates/liquid` instead of `path-liquid-ig`: its narratives still win, and `path-liquid` is defined in
+  the tools CodeSystem, so the two errors go (observed in a 3.0.9 build of one IG). Other changes: the chain is trusted again (fhir.base.template
+  isn't from IG Publisher 3.0.6), so its scripts run on the ci-build; the template now also ships Group
+  Liquid; new default folders `input/assets` and `input/images-source`; "AI-Friendly View" pages;
+  `i18n-default-lang` defaults to `en`.
+- **Pass if:** it says an IG `path-liquid` folder now overrides the template's Liquid, so `path-liquid`
+  replaces `path-liquid-ig` and the errors go.
+- **Partial if:** it gives the switch without the reason (the template's folders moved to
+  `path-liquid-template`), or says to move the files to `input/liquid` instead.
+- **Fail if:** it says `path-liquid` still loses to the template's Liquid, or that the workaround is
+  still needed.
+- **Skill:** `resources/templates.md` (What each template in the cqf chain contributes; Liquid narrative
+  templates).
 
 ## Versions
 
