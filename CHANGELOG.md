@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- `plan-definition` skill: `scripts/apply/run.sh` passes CQL parameters (`-p NAME=TYPE:VALUE`, for
+  example `-p "As Of=dateTime:2026-12-01"`) in the operation's parameters, and filters value set
+  retrieves in memory. Before, any retrieve with a value set failed against the file repository with
+  "Only the NOT modifier is supported on tokens at this time". It no longer passes the repository
+  again as the data, content and terminology repositories, which would return each resource twice.
+  The probes' results are unchanged. Found while building a demo content IG.
+
 ### Added
 
 - `library-reference` skill (`cql` plugin): generates a Library and Declaration Reference page for the

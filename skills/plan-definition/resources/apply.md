@@ -172,7 +172,25 @@ Code CQL extension uses. It needs Java 17+ and Maven:
 scripts/apply/run.sh <project folder> plan <PlanDefinition id> Patient/<id>      # $apply
 scripts/apply/run.sh <project folder> r5 <PlanDefinition id> Patient/<id>        # $r5.apply
 scripts/apply/run.sh <project folder> activity <ActivityDefinition id> Patient/<id>
+scripts/apply/run.sh <project folder> plan <id> Patient/<id> -p "As Of=dateTime:2026-12-01"   # with a CQL parameter
 ```
+
+`-p NAME=TYPE:VALUE` (repeatable) passes a parameter in the operation's `parameters`, where the
+libraries' CQL parameters of that name pick it up. `TYPE` is a FHIR primitive type (`dateTime`, `date`,
+`string`, `boolean`, `integer`, `decimal`, `code`…). Use it to evaluate as of a fixed date instead of
+`Now()`, so results don't drift as the test data ages.
+
+The runner changes two settings from the processors' defaults, both needed with a file repository
+(found while running a content IG's test cases, 2026-12-03):
+
+- **Value set retrieves are filtered in memory** (`RetrieveSettings` terminology mode
+  `FILTER_IN_MEMORY`). By default the engine asks the repository to search by value set, which the file
+  repository can't do: any retrieve with a value set, such as `[Condition: "Diabetes"]`, fails with
+  *"Only the NOT modifier is supported on tokens at this time"*. A server such as HAPI FHIR, which can
+  search by value set, needn't do this.
+- **No separate data, content or terminology repository is passed.** Passing the same repository again
+  federates it with itself, every retrieve returns each resource twice, and a singleton such as
+  `Patient` fails with *"Expected a list with at most one element"*.
 
 It prints the result as JSON. A Library's CQL must be in its `content` (base64 `data`), as in the probes
 ([probes/2026-11-14/input/](probes/2026-11-14/input/resources)). To check the CQL itself against the test
