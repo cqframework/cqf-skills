@@ -42,6 +42,26 @@ All notable changes to this project are documented here. The format is based on
 
 ### Changed
 
+- `ig-publisher` skill: re-pinned the templates from cqf.fhir.template 1.0.0 (on fhir.base.template 1.0.0)
+  to cqf.fhir.template 2.0.0 (on fhir2.base.template 1.0.0, which IG Publisher trusts), both packages
+  dated 2026-12-02. fhir.base.template 1.0.0 stays as a superseded source (TPL-BASE-1.0.0), cited only
+  for what changed.
+  - **Liquid precedence.** fhir2.base.template adds `template/liquid` and `input/liquid` as
+    `path-liquid-template`, so an IG's own `path-liquid` folder now overrides the template's Liquid. On
+    fhir.base.template 1.0.0 it lost, which is why IGs used the undefined `path-liquid-ig`. The template
+    also adds a Group narrative.
+  - New defaults: `input/assets` (`path-pages`), `input/images-source` and `template/images-source`
+    (`path-image-source`), `i18n-default-lang` = `en`, `wantGen-*` = `false` when the matching
+    `exclude*` parameter is `true`, and an "AI-Friendly View" page (in the probe build, for Libraries only).
+  - `gen_ig_parameters.py` now reads fhir2.base.template, and reports the test of an enclosing `xsl:if`
+    ("only when …") instead of listing a conditional default as unconditional. This also corrects
+    `autoload-resources`, which was already conditional in 1.0.0.
+  - Of 36 template citations, 9 kept their text and 14 only moved; the rest were re-read.
+  - New probe record `resources/probes/2026-12-03/` (PROBES-2026-12-03): IG Publisher 3.0.9 built
+    EX-DQM-CMS-2025 on cqf.fhir.template 2.0.0. The chain ran its scripts; switching the IG from
+    `path-liquid-ig` to `path-liquid` kept its own Measure narrative and removed the two QA errors.
+  - Evals: new TP-03 (moving to cqf.fhir.template 2.0.0); CF-02 and TP-01 updated.
+  - `test_lint_skill_igpub.py` writes its fixture as UTF-8, so it passes on Windows.
 - `ig-publisher` skill: re-pinned IG Publisher from 3.0.5 to 3.0.9 (2026-12-03), org.hl7.fhir.core 7.0.6 to
   7.0.9 and hl7.fhir.uv.tools 1.3.0 to 1.3.1; the CQL translator is still 4.9.0. Fixes #33.
   - Of 289 line citations, 246 kept their text and 21 more only gained the new file-access calls; the

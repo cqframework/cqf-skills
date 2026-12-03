@@ -1,7 +1,7 @@
 # Terminology: Servers, Caches, Expansion Parameters and Pinning
 
-Baseline: IG Publisher 3.0.9 (org.hl7.fhir.core 7.0.9), fhir.base.template 1.0.0, hl7.fhir.uv.tools 1.3.1. Untagged statements hold at these versions only.
-Sources: IGPUB-3.0.9, CORE-7.0.9, TPL-BASE-1.0.0, TOOLS-1.3.1, TOOLS-PAGES-1.3.1, EX-DQM-CMS-2025, PROBES-2026-10-22, PROBES-2026-11-14
+Baseline: IG Publisher 3.0.9 (org.hl7.fhir.core 7.0.9), fhir2.base.template 1.0.0, hl7.fhir.uv.tools 1.3.1. Untagged statements hold at these versions only.
+Sources: IGPUB-3.0.9, CORE-7.0.9, TPL-BASE2-1.0.0, TOOLS-1.3.1, TOOLS-PAGES-1.3.1, EX-DQM-CMS-2025, PROBES-2026-10-22, PROBES-2026-11-14
 
 How the publisher talks to a terminology server, what it caches locally, and how an IG fixes which
 code system and value set versions are used. For running a build, see [running.md](running.md).
@@ -36,8 +36,8 @@ also logged the ecosystem in use [src: PROBES-2026-11-14 log-excerpts.txt].
 
 ## The local terminology cache
 
-The publisher keeps server answers in a folder: `path-tx-cache`, which fhir.base.template sets to
-`input-cache/txcache` unless the IG sets it [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L256-L261]. Without
+The publisher keeps server answers in a folder: `path-tx-cache`, which the base template sets to
+`input-cache/txcache` unless the IG sets it [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L278-L283]. Without
 the template default, it is `<root>/txCache` [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:431].
 From 3.0.5 it must be inside the IG's folder, or it is ignored (see [layout.md](layout.md#path-values-on-each-platform)),
 and it is cleared without following links.

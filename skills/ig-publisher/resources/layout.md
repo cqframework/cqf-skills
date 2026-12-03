@@ -1,15 +1,17 @@
 # IG Folder Layout, by Layer
 
-Baseline: IG Publisher 3.0.9, fhir.base.template 1.0.0, cqf.fhir.template 1.0.0. Untagged statements hold at these versions only.
-Sources: IGPUB-3.0.9, CORE-7.0.9, TOOLS-1.3.1, TPL-BASE-1.0.0, TPL-CQF-1.0.0, SAMPLE-IG, EX-DQM-CMS-2025, VSCQL
+Baseline: IG Publisher 3.0.9, fhir2.base.template 1.0.0, cqf.fhir.template 2.0.0. Untagged statements hold at these versions only.
+Sources: IGPUB-3.0.9, CORE-7.0.9, TOOLS-1.3.1, TPL-BASE2-1.0.0, TPL-CQF-2.0.0, SAMPLE-IG, EX-DQM-CMS-2025, VSCQL, PROBES-2026-12-03
 
 The usual `input/...` layout is not built into the publisher. Three layers each set part of it:
 
 1. **The publisher** finds `ig.ini`, runs SUSHI if there is FSH, and falls back to `resources/` and
    `pages/` only when nothing else sets a path.
 2. **The template** adds most of the `input/...` folders as IG parameters when the IG is loaded.
-   fhir.base.template is the base of cqf.fhir.template 1.0.0
-   [src: TPL-CQF-1.0.0 package/package.json#L8-L10], so every cqf IG gets these defaults.
+   fhir2.base.template is the base of cqf.fhir.template 2.0.0
+   [src: TPL-CQF-2.0.0 package/package.json#L8-L10], so every cqf IG on it gets these defaults.
+   cqf.fhir.template 1.0.0 was built on fhir.base.template 1.0.0, which sets the same folders except
+   where noted below.
 3. **The IG** adds its own folders with `path-*` parameters in its ImplementationGuide resource.
 
 `input/cql` belongs to layer 3: no layer sets a default for `path-binary`.
@@ -20,16 +22,17 @@ The usual `input/...` layout is not built into the publisher. Three layers each 
 | --- | --- | --- | --- |
 | `ig.ini` | Names the IG resource and the template | Publisher; its text must start with `[IG]` | [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:304-323] |
 | `fsh/` or `input/fsh/` | FSH source; if present, the publisher runs SUSHI first (unless `-no-sushi`; in watch mode, also not when only page content changed) | Publisher | [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:190-200] [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:216-220] |
-| `input/capabilities`, `input/examples`, `input/extensions`, `input/models`, `input/operations`, `input/profiles`, `input/resources`, `input/vocabulary`, `input/testing`, `input/history`, `fsh-generated/resources` | Resources to load (`path-resource`) | Template, added alongside the IG's own `path-resource` values | [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L127-L209] |
-| `input/maps` | Resources to load (`path-resource`) | Template, only if the IG sets no `path-resource` of its own | [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L183-L188] |
-| `input/pagecontent`, `input/intro-notes`, `input/pages` | Narrative pages, transformed into Jekyll includes | Template (`pre-process`) | [src: TPL-BASE-1.0.0 config.json#L47-L78] |
-| `input/includes`, `input/data`, `input/resourcedocs` | Jekyll includes and data | Template (`pre-process`) | [src: TPL-BASE-1.0.0 config.json#L47-L78] |
-| `input/includes/menu.xml` | The site's top menu, included on every page | Template | [src: TPL-BASE-1.0.0 includes/fragment-pagebegin.html#L96] |
-| `input/images` | Copied to the output untouched (`path-pages`) | Template, added alongside | [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L217-L223] |
-| `input/liquid` | Liquid narrative templates (`path-liquid`), loaded after the template's own `template/liquid`, so it overrides it (see [templates.md](templates.md#liquid-narrative-templates)) | Template, added alongside | [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L231-L237] |
-| `input/ignoreWarnings.txt` | Suppressed QA messages (`path-suppressed-warnings`) | Template, only if unset | [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L262-L267] |
-| `input-cache/txcache` | Terminology cache (`path-tx-cache`) | Template, only if unset | [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L256-L261] |
-| `temp/pages`, `temp/qa`, `output` | Jekyll work area, QA fragments, generated site (`path-temp`, `path-qa`, `path-output`). From 3.0.9 the Jekyll work area is emptied at the start of every build except Rapido, keeping `qa` and `diagrams` [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:1037-1048] | Template, only if unset | [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L238-L255] |
+| `input/capabilities`, `input/examples`, `input/extensions`, `input/models`, `input/operations`, `input/profiles`, `input/resources`, `input/vocabulary`, `input/testing`, `input/history`, `fsh-generated/resources` | Resources to load (`path-resource`) | Template, added alongside the IG's own `path-resource` values | [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L127-L209] |
+| `input/maps` | Resources to load (`path-resource`) | Template, only if the IG sets no `path-resource` of its own | [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L183-L188] |
+| `input/pagecontent`, `input/intro-notes`, `input/pages` | Narrative pages, transformed into Jekyll includes | Template (`pre-process`) | [src: TPL-BASE2-1.0.0 config.json#L53-L84] |
+| `input/includes`, `input/data`, `input/resourcedocs` | Jekyll includes and data | Template (`pre-process`) | [src: TPL-BASE2-1.0.0 config.json#L53-L84] |
+| `input/includes/menu.xml` | The site's top menu, included on every page from the language folder (`{{ include.lang }}/menu.xml`). In the probe build the file was copied, unchanged, to both `_includes/` and `_includes/en/` | Template | [src: TPL-BASE2-1.0.0 includes/fragment-pagebegin.html#L108] [src: PROBES-2026-12-03 run1-output-checks.txt] |
+| `input/assets`, `input/images` | Copied to the output untouched (`path-pages`). `input/assets` is new in fhir2.base.template | Template, added alongside | [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L217-L230] |
+| `input/liquid` | Liquid narrative templates (`path-liquid-template`), loaded after the template's own `template/liquid`, so it overrides it. A folder the IG gives as `path-liquid` overrides both. fhir.base.template 1.0.0 set these two folders as `path-liquid` instead (see [templates.md](templates.md#liquid-narrative-templates)) | Template, added alongside | [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L231-L244] |
+| `input/images-source` | PlantUML diagram sources the publisher renders to SVG includes (`path-image-source`), with `template/images-source`. New in fhir2.base.template | Template, added alongside | [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L245-L259] [src: TOOLS-1.3.1 CodeSystem-ig-parameters.json#path-image-source] |
+| `input/ignoreWarnings.txt` | Suppressed QA messages (`path-suppressed-warnings`) | Template, only if unset | [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L284-L289] |
+| `input-cache/txcache` | Terminology cache (`path-tx-cache`) | Template, only if unset | [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L278-L283] |
+| `temp/pages`, `temp/qa`, `output` | Jekyll work area, QA fragments, generated site (`path-temp`, `path-qa`, `path-output`). From 3.0.9 the Jekyll work area is emptied at the start of every build except Rapido, keeping `qa` and `diagrams` [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:1037-1048] | Template, only if unset | [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L260-L277] |
 | `input/cql` | CQL source and modelinfo (`path-binary`) | **The IG only.** No publisher or template default | See [cql-loader.md](cql-loader.md) |
 | `input/tests` | Test cases | **Not a publisher parameter.** A CQF/MADIE convention read by other tools. `path-test` is unrelated: it adds files to the package's `/test` folder | [src: TOOLS-1.3.1 CodeSystem-ig-parameters.json#path-test] |
 
@@ -54,16 +57,17 @@ process itself (`-go-publish`) is not covered yet; see SKILL.md, Not Yet Covered
 
 *Added alongside* and *only if unset* come from the template's `setParameter`: a default marked
 `supplement` is skipped only if the IG already has that exact value. Any other default is skipped if
-the IG has any value for the code [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L383-L417].
+the IG has any value for the code [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L453-L487].
 
 **Intro and notes for an artifact page.** For each artifact page, the publisher looks in the page
 folders' `_includes` for `<page>-intro.xml`, else `<page>-intro.md`, and `<page>-notes.xml`, else
 `<page>-notes.md`, where `<page>` is the page name without `.html`, for example
 `StructureDefinition-mypatient` [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherGenerator.java:4358-4388].
 The template's `pre-process` copies `input/pagecontent`, `input/intro-notes` and `input/pages` into
-`_includes` [src: TPL-BASE-1.0.0 config.json#L65-L78], and its layouts place the intro before the content
-and the notes after it, under "Notes:" [src: TPL-BASE-1.0.0 includes/fragment-intro.html#L1-L15]
-[src: TPL-BASE-1.0.0 includes/fragment-notes.html#L1-L14]. The suffix is `-notes`, plural.
+`_includes` [src: TPL-BASE2-1.0.0 config.json#L71-L84], and its layouts place the intro before the content
+and the notes after it, under a "Notes:" heading in the page's language, both included from the
+language folder [src: TPL-BASE2-1.0.0 includes/fragment-intro.html#L1-L15]
+[src: TPL-BASE2-1.0.0 includes/fragment-notes.html#L1-L14]. The suffix is `-notes`, plural.
 
 **Without a template default**, the publisher's own fallbacks apply: `resources/` and `pages/`
 [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:1079-1082], plus `temp/`,
@@ -124,5 +128,5 @@ EX-DQM-CMS-2025 shows what one IG configures, not what is required:
   but the tools CodeSystem doesn't define it (see [ig-parameters.md](ig-parameters.md)).
 - `find-other-resources` [src: EX-DQM-CMS-2025 input/dqm-content-cms-2025.xml:152-153]. The tools
   CodeSystem doesn't define it, and no publisher Java file mentions it. For an R4 IG, the base
-  template drops it [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L108] [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L115],
+  template drops it [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L108] [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L115],
   so it has no effect.

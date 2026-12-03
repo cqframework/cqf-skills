@@ -1,7 +1,7 @@
 # Running the Publisher and Reading QA
 
-Baseline: IG Publisher 3.0.9, fhir.base.template 1.0.0. Untagged statements hold at these versions only.
-Sources: IGPUB-3.0.9, IGPUB-DOCS-3.0.9, TPL-BASE-1.0.0, SAMPLE-IG, EX-DQM-CMS-2025, PROBES-2026-10-22, PROBES-2026-11-14
+Baseline: IG Publisher 3.0.9, fhir2.base.template 1.0.0. Untagged statements hold at these versions only.
+Sources: IGPUB-3.0.9, IGPUB-DOCS-3.0.9, TPL-BASE2-1.0.0, SAMPLE-IG, EX-DQM-CMS-2025, PROBES-2026-10-22, PROBES-2026-11-14
 
 ## Getting a pinned publisher
 
@@ -113,7 +113,7 @@ The help text says it plainly: "The most important output from the publisher is 
 ## ignoreWarnings.txt
 
 The base template points `path-suppressed-warnings` at `input/ignoreWarnings.txt` unless the IG sets
-another file [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L262-L267]. A missing file is an error
+another file [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L284-L289]. A missing file is an error
 [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:1726-1730].
 
 **Format** [src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/PublisherIGLoader.java:1731-1751]:

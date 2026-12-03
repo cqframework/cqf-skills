@@ -118,7 +118,7 @@ def skill(tmp_path):
 
 
 def run_lint(skill, repo, body, sources="GIT-1.0, TOOLS-9.9.9", capsys=None, extra=()):
-    (skill / "resources" / "topic.md").write_text(HEADER.format(sources=sources) + body)
+    (skill / "resources" / "topic.md").write_text(HEADER.format(sources=sources) + body, encoding="utf-8")
     args = ["--skill-dir", str(skill), "--cql-lint", str(CQL_LINT), *extra]
     if repo is not None:
         args += ["--repo", f"GIT-1.0={repo}"]

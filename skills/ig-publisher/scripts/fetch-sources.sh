@@ -22,7 +22,8 @@ PACKAGES="https://packages.fhir.org"
 # id | package | version | local folder
 PKGS=(
   "TOOLS-1.3.1|hl7.fhir.uv.tools|1.3.1|tools-1.3.1"
-  "TPL-CQF-1.0.0|cqf.fhir.template|1.0.0|tpl-cqf-1.0.0"
+  "TPL-CQF-2.0.0|cqf.fhir.template|2.0.0|tpl-cqf-2.0.0"
+  "TPL-BASE2-1.0.0|fhir2.base.template|1.0.0|tpl-base2-1.0.0"
   "TPL-BASE-1.0.0|fhir.base.template|1.0.0|tpl-base-1.0.0"
 )
 
