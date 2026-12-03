@@ -15,10 +15,12 @@ SOURCES = (SKILL / "resources" / "SOURCES.md").read_text(encoding="utf-8")
 def test_read_pins():
     pins = C.read_pins(SOURCES)
     assert [(p.sid, p.repo, p.branch) for p in pins] == [
-        ("PUB-3.0.5", "HL7/fhir-ig-publisher", "master"),
-        ("CORE-7.0.6", "hapifhir/org.hl7.fhir.core", "release")]
+        ("BASE2-1.0.0", "HL7/ig-template-base2", "main"),
+        ("PUB-3.0.9", "HL7/fhir-ig-publisher", "master"),
+        ("CORE-7.0.9", "hapifhir/org.hl7.fhir.core", "release")]
     assert all(re.fullmatch(r"[0-9a-f]{40}", p.sha) for p in pins)
-    assert pins[0].sha.startswith("cb04275")
+    assert pins[0].sha.startswith("132dfeb")
+    assert pins[1].sha.startswith("38ebb47")
 
 
 def test_pins_agree_across_the_skill():
@@ -37,7 +39,7 @@ def test_every_citation_names_a_registered_source():
 
 def test_cited_files_table_covers_every_elided_citation():
     section = SOURCES.split("**Cited files.**", 1)[1]
-    table = {prefix: re.findall(rf"^\| {prefix} \| `([^`]+)` \|$", section, re.M) for prefix in ("PUB", "CORE")}
+    table = {prefix: re.findall(rf"^\| {prefix} \| `([^`]+)` \|$", section, re.M) for prefix in ("BASE2", "PUB", "CORE")}
     for c in C.citations(SKILL):
         partial = C.split_loc(c.loc)[0]
         prefix = c.sid.split("-")[0]
@@ -46,15 +48,16 @@ def test_cited_files_table_covers_every_elided_citation():
 
 
 def test_probe_sections_exist():
-    results = (SKILL / "resources" / "probes" / "2026-11-17" / "RESULTS.md").read_text(encoding="utf-8")
-    sections = set(re.findall(r"^## (\d+)\.", results, re.M))
     for c in C.citations(SKILL):
         if c.sid.startswith("PROBES-"):
+            results = (SKILL / "resources" / "probes" / c.sid[len("PROBES-"):] / "RESULTS.md").read_text(encoding="utf-8")
+            sections = set(re.findall(r"^## (\d+)\.", results, re.M))
             n = re.search(r"§(\d+)", c.loc).group(1)
             assert n in sections, f"{c.file}:{c.line} cites missing §{n}"
 
 
 def test_whole_rules_file():
+    assert C.RULES == "AUTHOR-RULES.md"
     assert C.whole_file("PUB-x", C.RULES, ["a"], ["a"])[0] == "same"
     assert C.whole_file("PUB-x", C.RULES, ["a"], ["a", "13. A new rule"])[0] == "CHANGED"
     assert C.whole_file("PUB-x", C.RULES, ["a"], None)[0] == "missing"
