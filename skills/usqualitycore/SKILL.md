@@ -22,7 +22,7 @@ FHIRCommon.
 | [resources/pages/README.md](resources/pages/README.md) | The IG's pages: conformance, Must Support, USCDI+ Quality, negation, relationship with US Core and QI-Core, the QDM 5.6 mapping, ModelInfo and patterns |
 | [resources/modelinfo/README.md](resources/modelinfo/README.md) | The USQualityCore ModelInfo 0.5.0: every class, its label, base, primary code path and elements |
 | [resources/libraries/README.md](resources/libraries/README.md) | USQualityCoreCommon and its tests, as published CQL |
-| `resources/profiles/0.5.0/` | One element table per profile and extension. Build with `bash scripts/build-kb.sh`. |
+| `resources/profiles/0.5.0/` | One element table per profile and extension. Build with `bash scripts/build-kb.sh`, or on Windows `powershell -ExecutionPolicy Bypass -File scripts/build-kb.ps1`. |
 
 `scripts/build-ig.py` regenerates the pages, ModelInfo and libraries from the pinned package and
 the IG source (FHIR/us-quality-core at the 0.5.0 release, CC0). The element tables are built

@@ -17,6 +17,21 @@ All notable changes to this project are documented here. The format is based on
 
 ### Added
 
+- Windows PowerShell versions of every skill shell script, with the same base name beside each one,
+  so Windows users don't need Git Bash. They write the same files to the same places as the bash
+  scripts, and run in Windows PowerShell 5.1 and PowerShell 7+. Python is `PYTHON`, `py -3`,
+  `python` or `python3`, never the Microsoft Store placeholder. Downloads use the system proxy or
+  `HTTPS_PROXY`. Archives are extracted with Windows' `tar.exe`, or with .NET if tar is missing:
+  - `cpg`, `crmi`, `cql-ig`, `fhir-extensions`, `uscore`, `usqualitycore`: `scripts/build-kb.ps1`.
+  - `cql`: `scripts/fetch-spec.ps1`.
+  - `ig-publisher`, `madie`, `plan-definition`, `questionnaire`, `trusted-ig-template`,
+    `vscode-cql`: `scripts/fetch-sources.ps1`.
+  - `plan-definition`: `scripts/apply/run.ps1`; `questionnaire`: `scripts/sdc/run.ps1`.
+  - Each script is a single file, like its bash original, with the helpers it needs inside it.
+  - The affected `SKILL.md` files and the README give the Windows command beside the bash one, and
+    say to use `py -3` for `python3` on Windows. The README has a Windows note under Installation.
+  - `.gitattributes` checks out `.sh` and `.ps1` files with LF line endings.
+
 - `library-reference` skill (`cql` plugin): generates a Library and Declaration Reference page for the
   CQL libraries of a FHIR content IG (shared and test library indexes, and an alphabetical index of
   public declarations with grouped overloads, descriptions or italic summaries, and Discussed-in links

@@ -22,7 +22,7 @@ For CQL language semantics, see the `cql` skill. For the `cqf-` extensions this 
 | [resources/pages/README.md](resources/pages/README.md) | The IG's narrative pages: Using CQL, Patterns, Conformance, Using ELM, Using ModelInfo, Operations |
 | [resources/libraries/README.md](resources/libraries/README.md) | FHIRHelpers, FHIRCommon and their test libraries, as published CQL |
 | [resources/modelinfo/README.md](resources/modelinfo/README.md) | The FHIR ModelInfo: contexts, primary code paths, conversions, and every type's elements |
-| `resources/profiles/concise/` | The IG's profiles, operations and examples, rendered. Build with `bash scripts/build-kb.sh`; the format is in [format-guide.md](resources/format-guide.md). |
+| `resources/profiles/concise/` | The IG's profiles, operations and examples, rendered. Build with `bash scripts/build-kb.sh`, or on Windows `powershell -ExecutionPolicy Bypass -File scripts/build-kb.ps1`; the format is in [format-guide.md](resources/format-guide.md). |
 
 `scripts/build-ig.py` regenerates the committed pages, libraries and ModelInfo from the pinned
 package and IG source (all CC0). The knowledge base under `resources/profiles/` is built

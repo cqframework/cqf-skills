@@ -21,8 +21,10 @@ because web fetches truncate and paraphrase.
 
 The spec text is HL7 content and is not distributed with this skill, so the copy is built locally.
 If `resources/spec/1.5.3/INDEX.md` does not exist, build it once by running
-`bash scripts/fetch-spec.sh` from the skill folder. It needs bash, curl, tar, `python3` and network
-access to GitHub, and takes about a minute. If it can't be built, say so, then quote from
+`bash scripts/fetch-spec.sh` (macOS, Linux, Git Bash) or
+`powershell -ExecutionPolicy Bypass -File scripts/fetch-spec.ps1` (Windows) from the skill
+folder. It needs Python 3 (`python3`; on Windows `py -3` or `python`) and network access to
+GitHub, and takes about a minute; the bash script also needs curl and tar. If it can't be built, say so, then quote from
 cql.hl7.org and note that the quote came from a web fetch.
 
 | Version | Release | Published at |
@@ -123,7 +125,7 @@ For the source IDs used in `[src: …]` citations: see [resources/SOURCES.md](re
 For recorded probe runs (CQL, outputs, configuration): see [resources/probes/](resources/probes/2026-10-22/RESULTS.md) (5.4.0) and [2026-11-14](resources/probes/2026-11-14/RESULTS.md) (5.5.0), and [2026-11-25](resources/probes/2026-11-25/RESULTS.md) (5.5.0, with patient data)
 For authoring patterns and worked pitfalls (informative; never semantics): see [resources/guides/README.md](resources/guides/README.md)
 To check citation and version-tag conventions: `python3 scripts/lint_skill.py` (tests: `scripts/test_lint_skill.py`); to check spec quotes: `python3 scripts/check_citations.py <file.md>`
-To see what really changed in a cited section before tagging it: `python3 scripts/section_diff.py 'page|Heading > Path'`; to re-wrap long prose without changing text: `python3 scripts/reflow_md.py <file.md>`
+To see what really changed in a cited section before tagging it: `python3 scripts/section_diff.py 'page|Heading > Path'`; to re-wrap long prose without changing text: `python3 scripts/reflow_md.py <file.md>` (on Windows, `py -3` for `python3`)
 
 ## Types and the Translator
 

@@ -175,6 +175,8 @@ scripts/apply/run.sh <project folder> activity <ActivityDefinition id> Patient/<
 scripts/apply/run.sh <project folder> plan <id> Patient/<id> -p "As Of=dateTime:2026-12-01"   # with a CQL parameter
 ```
 
+On Windows, run `powershell -ExecutionPolicy Bypass -File scripts/apply/run.ps1` with the same arguments.
+
 `-p NAME=TYPE:VALUE` (repeatable) passes a parameter in the operation's `parameters`, where the
 libraries' CQL parameters of that name pick it up. `TYPE` is a FHIR primitive type (`dateTime`, `date`,
 `string`, `boolean`, `integer`, `decimal`, `code`…). Use it to evaluate as of a fixed date instead of

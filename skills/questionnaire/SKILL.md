@@ -135,6 +135,8 @@ scripts/sdc/run.sh <project> extract <QuestionnaireResponse id>
 scripts/sdc/run.sh <project> generate <StructureDefinition id>
 ```
 
+On Windows, run `powershell -ExecutionPolicy Bypass -File scripts/sdc/run.ps1` with the same arguments.
+
 Each `name=Type/id` becomes a `$populate` `context` parameter. Pass `patient=Patient/<id>` when the
 Questionnaire uses `%patient`. If the output starts with `THROWS` or `INVALID`, the operation failed or
 produced a resource HAPI can't serialize.
@@ -151,6 +153,6 @@ produced a resource HAPI can't serialize.
 | [resources/probes/2026-11-24/](resources/probes/2026-11-24/RESULTS.md) | The same probes on 4.16.0, compared with 4.13.0 |
 | [scripts/sdc/](scripts/sdc/run.sh) | Runs `$populate`, `$extract` and generation with clinical-reasoning 4.16.0 (Java 17+, Maven) |
 
-For maintainers: `scripts/fetch-sources.sh` caches the clinical-reasoning clone,
+For maintainers: `scripts/fetch-sources.sh` (Windows: `scripts/fetch-sources.ps1`) caches the clinical-reasoning clone,
 `scripts/lint_skill_questionnaire.py` checks citations, and `scripts/check_release.py` reports which
 citations a new release touches.
