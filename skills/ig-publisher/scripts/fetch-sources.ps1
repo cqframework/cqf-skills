@@ -214,10 +214,13 @@ function Read-TarData([IO.Stream]$Stream, [long]$Size, [IO.Stream]$Target) {
 
 # Fallback when tar isn't available: gzip with System.IO.Compression, tar (ustar, pax and GNU long
 # names) parsed here. Regular files and directories only; links are skipped with a warning.
+# Reads single-member gzip only (as FHIR packages and GitHub tarballs are): 5.1's GZipStream stops
+# at the end of the first member.
 function Expand-TgzDotNet {
     param([string]$Archive, [string]$Destination, [int]$StripComponents = 0)
     $root = [IO.Path]::GetFullPath($Destination)
     $file = [IO.File]::OpenRead($Archive)
+    $gz = $null
     try {
         $gz = New-Object IO.Compression.GZipStream($file, [IO.Compression.CompressionMode]::Decompress)
         $header = New-Object byte[] 512
@@ -273,6 +276,7 @@ function Expand-TgzDotNet {
             try { Read-TarData $gz $size $out } finally { $out.Dispose() }
         }
     } finally {
+        if ($gz) { $gz.Dispose() }
         $file.Dispose()
     }
 }
@@ -398,6 +402,6 @@ try {
 
     Write-Step 'Done. Now run: python3 scripts/gen_ig_parameters.py (on Windows: py -3 scripts/gen_ig_parameters.py)'
 } catch {
-    [Console]::Error.WriteLine("fetch-sources.ps1: $($_.Exception.Message)")
+    [Console]::Error.WriteLine("$(Split-Path -Leaf $PSCommandPath): $($_.Exception.Message)")
     exit 1
 }

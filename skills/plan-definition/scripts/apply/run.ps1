@@ -63,6 +63,6 @@ try {
     }
     Invoke-Native 'java' (@('-Dorg.slf4j.simpleLogger.defaultLogLevel=warn', '-cp', $classpath, 'Apply') + @($args))
 } catch {
-    [Console]::Error.WriteLine("run.ps1: $($_.Exception.Message)")
+    [Console]::Error.WriteLine("$(Split-Path -Leaf $PSCommandPath): $($_.Exception.Message)")
     exit 1
 }

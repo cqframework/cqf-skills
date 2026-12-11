@@ -166,10 +166,13 @@ function Read-TarData([IO.Stream]$Stream, [long]$Size, [IO.Stream]$Target) {
 
 # Fallback when tar isn't available: gzip with System.IO.Compression, tar (ustar, pax and GNU long
 # names) parsed here. Regular files and directories only; links are skipped with a warning.
+# Reads single-member gzip only (as FHIR packages and GitHub tarballs are): 5.1's GZipStream stops
+# at the end of the first member.
 function Expand-TgzDotNet {
     param([string]$Archive, [string]$Destination, [int]$StripComponents = 0)
     $root = [IO.Path]::GetFullPath($Destination)
     $file = [IO.File]::OpenRead($Archive)
+    $gz = $null
     try {
         $gz = New-Object IO.Compression.GZipStream($file, [IO.Compression.CompressionMode]::Decompress)
         $header = New-Object byte[] 512
@@ -225,6 +228,7 @@ function Expand-TgzDotNet {
             try { Read-TarData $gz $size $out } finally { $out.Dispose() }
         }
     } finally {
+        if ($gz) { $gz.Dispose() }
         $file.Dispose()
     }
 }
@@ -235,9 +239,10 @@ function Expand-TgzDotNet {
 function Find-Python {
     $candidates = @()
     if ($env:PYTHON) {
-        $parts = @($env:PYTHON.Trim() -split '\s+')
-        if ((Get-Command -Name $env:PYTHON -ErrorAction SilentlyContinue) -or $parts.Count -eq 1) {
-            $candidates += , @($env:PYTHON)
+        $raw = $env:PYTHON.Trim().Trim('"', "'")   # PYTHON="C:\Program Files\...\python.exe" with quotes
+        $parts = @($raw -split '\s+')
+        if ((Get-Command -Name $raw -ErrorAction SilentlyContinue) -or $parts.Count -eq 1) {
+            $candidates += , @($raw)
         } else {
             $candidates += , $parts   # e.g. PYTHON="py -3"
         }
@@ -285,7 +290,12 @@ function Invoke-Python {
             & $Python.Exe @allArgs
         }
         if ($LASTEXITCODE -ne 0) {
-            throw ('{0} failed with exit code {1}' -f (Split-Path -Leaf $ArgumentList[0]), $LASTEXITCODE)
+            $code = $LASTEXITCODE
+            if ($StdoutFile -and (Test-Path -LiteralPath $StdoutFile)) {
+                # Its stdout was going to a log in the work folder, which is about to be deleted.
+                Get-Content -LiteralPath $StdoutFile -Tail 20 | ForEach-Object { [Console]::Error.WriteLine($_) }
+            }
+            throw ('{0} failed with exit code {1}' -f (Split-Path -Leaf $ArgumentList[0]), $code)
         }
     } finally {
         $env:PYTHONUTF8 = $saved
@@ -321,6 +331,6 @@ try {
         Remove-Tree $Work
     }
 } catch {
-    [Console]::Error.WriteLine("build-kb.ps1: $($_.Exception.Message)")
+    [Console]::Error.WriteLine("$(Split-Path -Leaf $PSCommandPath): $($_.Exception.Message)")
     exit 1
 }

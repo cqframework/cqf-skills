@@ -60,6 +60,6 @@ try {
     }
     Write-Host 'Done.'
 } catch {
-    [Console]::Error.WriteLine("fetch-sources.ps1: $($_.Exception.Message)")
+    [Console]::Error.WriteLine("$(Split-Path -Leaf $PSCommandPath): $($_.Exception.Message)")
     exit 1
 }
