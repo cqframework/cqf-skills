@@ -1,7 +1,7 @@
 ---
 name: cql-ig
 description: Applies the Using CQL With FHIR IG (hl7.fhir.uv.cql 2.0.0), which publishes the FHIR ModelInfo, FHIRHelpers and FHIRCommon. Covers its conformance rules for CQL written against FHIR, packaging CQL as a FHIR Library (CQLLibrary and ELM profiles, relatedArtifact, parameters, dataRequirement), the CQL-to-FHIR type mapping, $cql and Library/$evaluate, and FHIR authoring patterns (primitives, choices, extensions, missing data, negation). Use when CQL uses FHIR, a FHIR Library carries CQL, or someone asks what FHIRHelpers, FHIRCommon or the FHIR ModelInfo provide.
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 # Using CQL With FHIR
@@ -110,6 +110,21 @@ element.
   values. Read [FHIRCommon.cql](resources/libraries/FHIRCommon.cql) for the exact definitions
   before relying on one. For example, `isActive()` on a Condition means a clinical status of
   active, recurrence or relapse.
+- **`references()` doesn't match a contained resource.** It compares the resource's `id` with the
+  last `/`-separated segment of the reference (`resource.id = Last(Split(reference.reference, '/'))`
+  in [FHIRCommon.cql](resources/libraries/FHIRCommon.cql)). A reference to a contained resource is
+  `#med-1` while the contained resource's `id` is `med-1`, so they never match. For a reference that
+  starts with `#`, search `contained` instead, and cast the match to the type you need:
+
+  ```cql
+  if MR.medication.reference.startsWith('#')
+    then MR.contained C where '#' + C.id = MR.medication.reference return C as Medication
+    else [Medication] M where MR.medication.references(M)
+  ```
+
+  This is tracked as [FHIR-59965](https://jira.hl7.org/browse/FHIR-59965). The us-cql-ig Query
+  Management page (in the `us-cql-ig` skill) says the shared libraries' `.references()` handles
+  contained references; with FHIRCommon 2.0.0 it doesn't.
 
 ## Packaging CQL in a FHIR Library
 

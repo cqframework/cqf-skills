@@ -1,0 +1,32 @@
+## template/liquid/*.liquid after run 1
+ActivityDefinition.liquid
+Group.liquid
+Library.liquid
+Measure.liquid
+PlanDefinition.liquid
+
+## files in template/liquid: 88
+
+## IG templates/liquid vs template/liquid, ignoring line endings (diff --strip-trailing-cr -rq)
+Only in template/liquid: knowledge-artifact-metadata-extensions.html
+Files templates/liquid/logic-definition.html and template/liquid/logic-definition.html differ
+Only in template/liquid: measure-group-scoring-copy.html
+Only in template/liquid: measure-identifier.html
+Only in template/liquid: measure-metadata-copy.html
+Only in template/liquid: measure-metadata-extensions.html
+Only in template/liquid: measure-population-criteria-extensions.html
+Only in template/liquid: measure-population-criteria-population.html
+Only in template/liquid: measure-population-criteria-stratifier.html
+Only in template/liquid: measure-population-criteria.html
+
+## menu.xml copies (cmp with input/includes/menu.xml)
+temp/pages/_includes/menu.xml identical
+temp/pages/_includes/en/menu.xml identical
+
+## .ai.html pages
+output/: 0
+output/en/: 74
+     74 Library
+
+## ELM generation failures in the log
+     95 Unknown FHIRTypes code 'Any'

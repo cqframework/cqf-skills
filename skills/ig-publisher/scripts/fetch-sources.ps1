@@ -32,23 +32,24 @@ $PackagesUrl = 'https://packages.fhir.org'
 
 # id | package | version | local folder
 $Pkgs = @(
-    'TOOLS-1.3.0|hl7.fhir.uv.tools|1.3.0|tools-1.3.0'
-    'TPL-CQF-1.0.0|cqf.fhir.template|1.0.0|tpl-cqf-1.0.0'
+    'TOOLS-1.3.1|hl7.fhir.uv.tools|1.3.1|tools-1.3.1'
+    'TPL-CQF-2.0.0|cqf.fhir.template|2.0.0|tpl-cqf-2.0.0'
+    'TPL-BASE2-1.0.0|fhir2.base.template|1.0.0|tpl-base2-1.0.0'
     'TPL-BASE-1.0.0|fhir.base.template|1.0.0|tpl-base-1.0.0'
 )
 
 # id | owner/repo | ref | cache name
 $Repos = @(
-    'IGPUB-3.0.4|HL7/fhir-ig-publisher|3.0.4|fhir-ig-publisher'
-    'CORE-7.0.6|hapifhir/org.hl7.fhir.core|7.0.6|org.hl7.fhir.core'
+    'IGPUB-3.0.9|HL7/fhir-ig-publisher|3.0.9|fhir-ig-publisher'
+    'CORE-7.0.9|hapifhir/org.hl7.fhir.core|7.0.9|org.hl7.fhir.core'
 )
 
-$IgpubRef = '3.0.4'
+$IgpubRef = '3.0.9'
 $IgpubDocs = @('README.md', 'documentation.md', 'multi-version-IGs.md', 'multi-lingual-IGs.md', 'hta-copyright-rules.md')
 
 # The tools IG's narrative pages; the package holds only the resources. No release tag exists:
-# 360be18 is "set up 1.3.0 release" (2026-10-05), the head when the 1.3.0 package was built.
-$ToolsSrcRef = '360be1883136300beee3ec3aca190c1bac54e8ad'
+# dc094ca is "qa clean up + publication request" (2026-12-01), the head when the 1.3.1 package was built.
+$ToolsSrcRef = 'dc094ca8b6f970489b597c654af2a1168b0aa026'
 
 $SampleRef = '74c54cd5ffdf02b4ac96b32fb45ef1929bfc4963'
 $SampleFiles = @(
@@ -355,12 +356,12 @@ try {
         }
         Write-LfFile (Join-Path $out 'REF') @("HL7/fhir-ig-publisher@$IgpubRef")
 
-        Write-Step "Fetching FHIR/fhir-tools-ig pages at $($ToolsSrcRef.Substring(0, 10)) (TOOLS-PAGES-1.3.0)"
+        Write-Step "Fetching FHIR/fhir-tools-ig pages at $($ToolsSrcRef.Substring(0, 10)) (TOOLS-PAGES-1.3.1)"
         $archive = Join-Path $downloads 'tools-ig.tar.gz'
         $extracted = Join-Path $Work 'tools-ig'
         Save-Url "https://codeload.github.com/FHIR/fhir-tools-ig/tar.gz/$ToolsSrcRef" $archive
         Expand-Tgz -Archive $archive -Destination $extracted -StripComponents 1
-        $out = Join-Path $SrcDir 'tools-pages-1.3.0'
+        $out = Join-Path $SrcDir 'tools-pages-1.3.1'
         Remove-Tree $out
         New-Dir $out
         $pages = Join-RelPath $extracted 'input/pagecontent'

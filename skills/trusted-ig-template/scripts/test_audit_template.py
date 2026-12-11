@@ -38,10 +38,26 @@ ANT = """<project name="template" default="onGenerate">
 </project>
 """
 COMMON = '<project name="common"><target name="noop"/></project>\n'
-VERSIONS = """<xsl:stylesheet version="1.0" xmlns:f="http://hl7.org/fhir" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+VERSIONS = r"""<xsl:stylesheet version="1.0" xmlns:f="http://hl7.org/fhir" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <xsl:output method="text"/>
   <xsl:template match="f:ImplementationGuide">
-    <xsl:value-of select="concat('igVersion=', normalize-space(f:version/@value), '&#xa;')"/>
+    <xsl:text>igVersion=</xsl:text>
+    <xsl:call-template name="prop-escape">
+      <xsl:with-param name="s" select="normalize-space(f:version/@value)"/>
+    </xsl:call-template>
+    <xsl:text>&#xa;</xsl:text>
+  </xsl:template>
+  <xsl:template name="prop-escape">
+    <xsl:param name="s"/>
+    <xsl:choose>
+      <xsl:when test="contains($s, '\')">
+        <xsl:value-of select="concat(substring-before($s, '\'), '\\')"/>
+        <xsl:call-template name="prop-escape">
+          <xsl:with-param name="s" select="substring-after($s, '\')"/>
+        </xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise><xsl:value-of select="$s"/></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 </xsl:stylesheet>
 """
@@ -143,6 +159,26 @@ def test_properties_from_raw_ig_value(tmp_path):
     assert codes(template(tmp_path, **{"scripts/versions.xslt": raw})) == {"A06"}
 
 
+def test_properties_backslash_not_doubled(tmp_path):
+    no_escape = VERSIONS.replace("'\\\\'", "'/'")
+    assert no_escape != VERSIONS
+    root = template(tmp_path, **{"scripts/versions.xslt": no_escape})
+    assert "A06" not in codes(root)
+    assert any(f.code == "A06" and "backslash" in f.message for f in A.audit(root) if f.level == "WARN")
+
+
+def test_properties_escaped_is_clean(tmp_path):
+    assert "A06" not in {f.code for f in A.audit(template(tmp_path))}
+
+
+def test_reads_document():
+    assert A.reads_document("normalize-space(f:version/@value)")
+    assert A.reads_document("@value")
+    assert not A.reads_document("$s")
+    assert not A.reads_document("concat(substring-before($s, '\\'), '\\\\')")
+    assert not A.reads_document("string-length($s) - 1")
+
+
 def test_inline_eval(tmp_path):
     ant = ANT.replace('self.project.setProperty(', 'eval(self.project.getProperty("x")); self.project.setProperty(')
     assert codes(template(tmp_path, **{"scripts/ant.xml": ant})) == {"A07"}
@@ -184,6 +220,28 @@ def test_get_url_from_property(tmp_path):
     assert codes(template(tmp_path, **{"scripts/ant.xml": ant})) == {"A10"}
 
 
+def test_get_rule_11_download(tmp_path):
+    ant = ANT.replace("https://hl7.org/fhir/R4/@{file}",
+                      "https://github.com/HL7/JIRA-Spec-Artifacts/raw/master/xml/${jira.name}.xml")
+    root = template(tmp_path, **{"scripts/ant.xml": ant})
+    assert "A10" not in codes(root)
+    warns = [f for f in A.audit(root) if f.code == "A10" and f.level == "WARN"]
+    assert len(warns) == 1 and warns[0].rule == "11" and "ignoreerrors" not in warns[0].message
+
+
+def test_get_rule_11_download_not_optional(tmp_path):
+    ant = ANT.replace("https://hl7.org/fhir/R4/@{file}",
+                      "https://github.com/HL7/JIRA-Spec-Artifacts/raw/master/xml/${jira.name}.xml")
+    ant = ant.replace(' ignoreerrors="true"', "")
+    warns = [f for f in A.audit(template(tmp_path, **{"scripts/ant.xml": ant})) if f.code == "A10"]
+    assert [f.level for f in warns] == ["WARN"] and "ignoreerrors" in warns[0].message
+
+
+def test_get_host_from_property(tmp_path):
+    ant = ANT.replace("https://hl7.org/fhir/R4/@{file}", "https://${host}/fhir/@{file}")
+    assert codes(template(tmp_path, **{"scripts/ant.xml": ant})) == {"A10"}
+
+
 def test_extension_namespace(tmp_path):
     ext = VERSIONS.replace('xmlns:f=', 'xmlns:j="http://xml.apache.org/xalan/java" xmlns:f=')
     assert codes(template(tmp_path, **{"scripts/versions.xslt": ext})) == {"A11"}
@@ -197,3 +255,57 @@ def test_result_document(tmp_path):
 def test_main_exit_status(tmp_path, capsys):
     assert A.main([str(template(tmp_path))]) == 0
     assert A.main([str(template(tmp_path / "b", **{"Gemfile": "x"}))]) == 1
+
+
+def warn_codes(root: Path) -> set[str]:
+    return codes(root, level="WARN")
+
+
+def test_path_from_ig_value(tmp_path):
+    ant = ANT.replace('<target name="diagrams">',
+                      '<target name="langs"><copy todir="${ig.temp}/_includes/${lang}"><fileset dir="${ig.template}/includes"/></copy></target>\n'
+                      '  <target name="diagrams">')
+    assert codes(template(tmp_path, **{"scripts/ant.xml": ant})) == {"A12"}
+
+
+def test_publisher_target_properties_are_fixed(tmp_path):
+    # <target>.ig.source and .ig.dest come from the publisher, so a path built from them is fine
+    assert "A12" not in codes(template(tmp_path))
+
+
+def test_echo_of_ig_value(tmp_path):
+    ant = ANT.replace('<target name="diagrams">',
+                      '<target name="stamp"><echo file="${ig.temp}/_includes/stamp.html" message="${igVersion}"/></target>\n'
+                      '  <target name="diagrams">')
+    root = template(tmp_path, **{"scripts/ant.xml": ant})
+    assert "A12" in warn_codes(root) and "A12" not in codes(root)
+
+
+def test_liquid_dynamic_include(tmp_path):
+    # allowed from publisher or template values (rule 14), so a warning to check where the value comes from
+    root = template(tmp_path, **{"includes/menu.html": "{% include {{ page.menu }} %}\n"})
+    assert codes(root) == set() and "A13" in warn_codes(root)
+
+
+def test_liquid_value_in_script(tmp_path):
+    root = template(tmp_path, **{"layouts/default.html": "<script>var t = {{ site.data.ig.title | jsonify }};</script>\n"})
+    assert codes(root) == {"A13"}
+
+
+def test_liquid_unescaped_value(tmp_path):
+    root = template(tmp_path, **{"layouts/default.html": "<h1>{{ site.data.ig.title }}</h1>\n<p>{{ page.x }}</p>\n"})
+    findings = [f for f in A.audit(root) if f.code == "A13"]
+    assert [f.level for f in findings] == ["WARN"] and "2 value(s)" in findings[0].message
+
+
+def test_liquid_escaped_and_commented(tmp_path):
+    html = ('<h1>{{ site.data.ig.title | escape }}</h1>\n<a href="{{ page.id | url_encode }}.html">x</a>\n'
+            '{{ content }} <!-- publisher HTML -->\n')
+    assert "A13" not in codes(template(tmp_path, **{"layouts/default.html": html})) | warn_codes(
+        template(tmp_path / "b", **{"layouts/default.html": html}))
+
+
+def test_liquid_publisher_placeholders_and_include_parameters(tmp_path):
+    html = ("{% include fragment-intro.html type='{{[type]}}' id='{{[id]}}' %}\n"
+            "{% include {{[id]}}-summary.xhtml %}\n")
+    assert "A13" not in codes(template(tmp_path, **{"layouts/layout-profile.html": html}))

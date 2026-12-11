@@ -1,7 +1,7 @@
 ---
 name: fhir-extensions
 description: Use when choosing, looking up or writing a standard FHIR R4 extension from the FHIR Extensions Pack (hl7.fhir.uv.extensions.r4 5.4.0) — whether a standard extension exists for some data, its canonical URL, value type or sub-extensions, which resources or elements it may be used on, its binding, and whether it is trial-use, draft or deprecated and what replaces it; for example patient-birthPlace, data-absent-reason, individual-genderIdentity or condition-assertedDate. Also covers the pack's value sets, code systems and search parameters. Not for base FHIR R4 resource definitions or for extensions defined in other implementation guides.
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 This skill is a navigator for a local knowledge base (KB) of everything in the FHIR Extensions Pack

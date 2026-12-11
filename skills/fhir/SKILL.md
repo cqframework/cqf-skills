@@ -1,7 +1,7 @@
 ---
 name: fhir
 description: Use when working with FHIR R4 resources or bundles — bundle types, transaction patterns, resource IDs, meta.profile, references, terminology system URIs, and per-resource element, cardinality and binding tables for the base R4 resources and data types under `resources/profiles/r4/`.
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 FHIR R4 (4.0.1) is the base standard for this work. This skill covers base FHIR R4: resources,

@@ -14,7 +14,7 @@ build stops with "The IG Publisher was unable to find an ig.ini". Why?
 ### CF-02. An unpinned template
 
 An `ig.ini` says `template = cqf.fhir.template`. What version does the publisher use, and what
-should it say instead? Does that also fix the version of fhir.base.template?
+should it say instead? Does that also fix the version of its base template?
 
 ### CF-03. Where CQL comes from
 
@@ -101,11 +101,25 @@ An IG has its own `Measure.liquid` in `input/my-liquid`, set as `path-liquid`. A
 `cqf.fhir.template#0.7.1` to `#1.0.0`, the Measure pages no longer use it. Why, and what are the
 options?
 
+### TP-02. Working on the template
+
+A template maintainer points an IG at a local copy of the template they're changing
+(`template = ../my-template` in `ig.ini`) and builds with IG Publisher 3.0.9. It built with 3.0.4, but
+now it stops at once, first because the template is outside the IG's folder and, once that's dealt with,
+because the template "runs scripts, and it is not a trusted template". Why, and what do they do? Would
+`template = cqf.fhir.template#dev` run its scripts on the ci-build?
+
+### TP-03. Moving to cqf.fhir.template 2.0.0
+
+An IG on `cqf.fhir.template#1.0.0` keeps its own Measure and Library narratives in `templates/liquid`,
+loaded with `path-liquid-ig`, and its QA report has two errors about that parameter on the IG resource.
+It moves to `cqf.fhir.template#2.0.0`. Can it drop the workaround, and what else changes?
+
 ## Versions
 
 ### VR-01. A newer publisher
 
-A team's `qa.txt` says "IG Publisher Version: 3.0.7". Someone asks whether an `ig-loader-`
+A team's `qa.txt` says "IG Publisher Version: 3.0.10". Someone asks whether an `ig-loader-`
 attachment that carries a `contentType` still gets its CQL loaded. How should the answer be reached?
 
 ## Debugging

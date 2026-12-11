@@ -1,0 +1,3 @@
+Built. Times: loading: 00:19.189, generate: 05:38.353, narrative generation: 00:06.335, realm-rules: 00:00.001, previous-version: 00:00.002, jekyll: 01:13.723, validation: 00:58.836 (#165), template: 00:02.261 (#3) (00:07.183 / 07:10.532, 2Gb)
+Errors: 1572, Warnings: 1503, Info: 248, Broken Links: 1 (00:01.959 / 07:12.492, 1Gb)
+real	7m14.407s

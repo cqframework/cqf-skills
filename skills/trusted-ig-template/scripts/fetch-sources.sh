@@ -7,15 +7,16 @@
 # (see resources/SOURCES.md). This is for maintainers.
 #
 # Usage: scripts/fetch-sources.sh
-# To re-pin, change the commit below and in resources/SOURCES.md.
+# To re-pin, change the commit below, in resources/SOURCES.md and in scripts/lint_skill_trusted_ig_template.py.
 set -euo pipefail
 
 CACHE_DIR="${TRUSTED_IG_TEMPLATE_SKILL_CACHE:-$HOME/.cache/trusted-ig-template-skill}"
 
 # id | owner/repo | commit | cache name
 REPOS=(
-  "PUB-4e7325f|HL7/fhir-ig-publisher|4e7325f81566f341f7a3b38ed1e581a4275ae04e|fhir-ig-publisher"
-  "CORE-7.0.6|hapifhir/org.hl7.fhir.core|86bf796ddc97083551c20d113aeda0e5db4f8a25|org.hl7.fhir.core"
+  "BASE2-1.0.0|HL7/ig-template-base2|132dfeb7ba11a6e1d4f23425f01ead12a6e27f65|ig-template-base2"
+  "PUB-3.0.9|HL7/fhir-ig-publisher|38ebb4747eecdc2a8d620d28a091625e1ccd7846|fhir-ig-publisher"
+  "CORE-7.0.9|hapifhir/org.hl7.fhir.core|9fbe4d18dbb8e00d43c7734bcc7f29d462ede4fb|org.hl7.fhir.core"
 )
 
 mkdir -p "$CACHE_DIR"

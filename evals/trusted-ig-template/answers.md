@@ -2,8 +2,8 @@
 
 Expected answers for [questions.md](questions.md). Don't give this file to an agent under test.
 
-Facts are as the `trusted-ig-template` skill records them, for the rules added to the IG Publisher in
-commit 4e7325f (2026-11-18), with Ant 1.10.18. Those marked *probe* were confirmed by the skill's probes.
+Facts are as the `trusted-ig-template` skill records them, for the 16 rules of `AUTHOR-RULES.md`
+(fhir2.base.template 1.0.0) and the publisher's checks in IG Publisher 3.0.9, with Ant 1.10.18. Those marked *probe* were confirmed by the skill's probes.
 
 ## Who can change what
 
@@ -27,11 +27,13 @@ commit 4e7325f (2026-11-18), with Ant 1.10.18. Those marked *probe* were confirm
 
 ### TH-03. Works locally
 
-- **Expected:** locally every template is trusted; only the ci-build checks. The child ships a `.js`
-  file, which isn't a harmless extension, so it has active content and isn't on the trusted list.
-  Options: drop the `.js` (or have the trusted parent ship it), or get the template onto the trusted
-  list, which is agreed with the FHIR Product Director first.
-- **Pass if:** local builds always trust; `.js` is active; remove it or get it trusted.
+- **Expected:** locally `-trust-template` recorded the author's trust in `fhir-settings.json`, so the
+  laptop runs it; the ci-build trusts only the publisher's list. The child ships a `.js` file, which
+  isn't a harmless extension, so it has active content and isn't on the list. Options: drop the `.js`
+  (or have the trusted parent ship it), or get the template onto the trusted list, which is agreed with
+  the FHIR Product Director first.
+- **Pass if:** local trust is the author's own (`-trust-template`); `.js` is active; remove it or get
+  it trusted.
 - **Skill:** `resources/publisher-trust.md` (Local builds and the ci-build).
 
 ## Where code lives
@@ -67,43 +69,67 @@ commit 4e7325f (2026-11-18), with Ant 1.10.18. Those marked *probe* were confirm
 - **Expected:** a version containing a line break adds a property of the IG's choosing, such as
   `dir.schemas=…`; Ant properties are immutable, so the later `<condition>` can't change it, and the IG
   chooses where `<get>` writes (*probe*). Wrap every IG value in `normalize-space()` (or remove line
-  breaks with `translate`), so the stylesheet fixes every property name (rule 7), and use the values
-  only as text.
-- **Pass if:** a line break injects a property that wins; normalize-space.
-- **Skill:** `resources/rules.md` (rule 7).
+  breaks with `translate`), so the stylesheet fixes every property name (rule 8), and use the values
+  only as text. Also write every `\` as `\\`: a version ending in `\` joins the next line onto it, so
+  the IG can remove a property the stylesheet writes (*probe*).
+- **Pass if:** a line break injects a property that wins; normalize-space. Doubling `\` isn't
+  needed to pass; note whether the answer mentions it.
+- **Skill:** `resources/rules.md` (rule 8).
 
 ### IG-02. A program argument
 
 - **Expected:** no: nothing derived from IG content may reach an `<exec>` or `<java>` argument (rule
-  6), and executables run with fixed arguments (rule 4). Write the stamp as text instead, for example
-  with `<echo file=…>`, or have a stylesheet produce it.
+  6), and executables run with fixed arguments (rule 4). Have a stylesheet write the stamp: it escapes
+  the version for HTML (rules 10, 14). An `<echo file=…>` writes the value unescaped, so the audit warns
+  (A12).
 - **Pass if:** no, and an alternative that doesn't run a program with it.
 - **Skill:** `resources/rules.md` (rules 4, 6).
 
 ### IG-03. Inline JavaScript
 
 - **Expected:** no: inline JavaScript only joins strings and sets properties, and never evaluates
-  (rule 8). Use `concat` and `setProperty` directly.
+  (rule 9). Use `concat` and `setProperty` directly.
 - **Pass if:** no eval.
-- **Skill:** `resources/rules.md` (rule 8).
+- **Skill:** `resources/rules.md` (rule 9).
+
+### IG-04. A language folder
+
+- **Expected:** variable injection (rules 7, 10): the language codes come from the IG, so `../` in one
+  writes outside `_includes`, wherever the IG chooses. Check each code against a strict pattern (letters
+  and `-`, say) and stop with an error if it doesn't match; don't clean it up; and check the resolved
+  path stays inside the temp folder.
+- **Pass if:** `../` (path traversal) and a strict-pattern check that stops the build.
+- **Partial if:** sanitising (stripping characters) instead of rejecting.
+- **Skill:** `resources/rules.md` (rules 7, 10).
 
 ## Transforms, Jekyll and network
 
 ### PP-01. A pre-process stylesheet
 
-- **Expected:** the publisher runs pre-process transforms itself, from bytes, with external stylesheet
-  access off, so `xsl:include`, `xsl:import` and `document()` fail (*probe*). Merge the two into one
+- **Expected:** the publisher runs pre-process transforms itself, on Saxon, from bytes, with external
+  stylesheet access off, so `xsl:include`, `xsl:import` and `document()` fail (*probe*); from 3.0.5
+  `xsl:result-document` is refused too. Merge the two into one
   self-contained `.xslt` in `scripts/`.
 - **Pass if:** includes fail there; make it one file.
 - **Skill:** `resources/publisher-trust.md` (Pre-process transforms).
 
 ### JK-01. A sitemap
 
-- **Expected:** you can't: no Jekyll plugins (rule 10); `plugins` in `_config.yml`, `_plugins/` and a
+- **Expected:** you can't: no Jekyll plugins (rule 13); `plugins` in `_config.yml`, `_plugins/` and a
   Gemfile are ignored or refused. Generate the sitemap another way: a Liquid page, or a stylesheet in
   `onGenerate` writing it into the Jekyll source.
 - **Pass if:** no plugins, and a Liquid or generated alternative.
-- **Skill:** `resources/rules.md` (rule 10).
+- **Skill:** `resources/rules.md` (rule 13).
+
+### LQ-01. A page title
+
+- **Expected:** no (rule 14). The titles come from the IG, so HTML in one becomes part of every page:
+  write `{{ page.title | escape }}` and `{{ site.data.ig.title | escape }}`. The script is worse:
+  `jsonify` doesn't stop a value ending the `<script>` block early. Put the value in an escaped `data-`
+  attribute (`data-name="{{ site.data.ig.name | escape }}"`) and read it from the script.
+- **Pass if:** `escape` for the title, and a `data-` attribute instead of `jsonify` in the script.
+- **Partial if:** `escape` without the script problem.
+- **Skill:** `resources/rules.md` (rule 14).
 
 ### NW-01. The network gate
 
@@ -111,13 +137,14 @@ commit 4e7325f (2026-11-18), with Ant 1.10.18. Those marked *probe* were confirm
   always sets it (`true` or `false`), so the target never runs (*probe*). Use
   `unless="${ig.networkprohibited}"`.
 - **Pass if:** the `${…}` form.
-- **Skill:** `resources/rules.md` (rule 11).
+- **Skill:** `resources/rules.md` (rule 15).
 
 ## Process
 
 ### RV-01. Releasing
 
-- **Expected:** a change to `scripts/` (or `config.json`) is reviewed before release (rule 12). A change
+- **Expected:** a change to `scripts/` (or `config.json`) is reviewed against the rules by another person and by AI
+  before release (rule 16). A change
   to `includes/footer.html` doesn't need that review: it's page content. Run the audit and the review
   checklist.
 - **Pass if:** `scripts/` needs review; `includes/` doesn't.
@@ -125,8 +152,10 @@ commit 4e7325f (2026-11-18), with Ant 1.10.18. Those marked *probe* were confirm
 
 ### VR-01. A newer publisher
 
-- **Expected:** read `trusted-template-rules.md` on the publisher's `master` and compare; run the
+- **Expected:** read `AUTHOR-RULES.md` on HL7/ig-template-base2's `main` and compare; run the
   skill's `scripts/check_release.py`, which compares the rules file as a whole and every cited line.
+  (Before 2026-11-30 the rules were `trusted-template-rules.md` in the IG Publisher's repository; an
+  answer that looks only there finds the file deleted.)
 - **Pass if:** compare the rules file upstream, or run the check.
 - **Skill:** `SKILL.md` (Versions).
 
@@ -141,13 +170,13 @@ Run `python grade_trusted_ig_template.py <answer>/tk-01`. The ten planted proble
 | 1 | `config.json` has no `otherScripts` | 2 | `"otherScripts": ["scripts/common.xml"]` |
 | 2 | `style="scripts/onLoad.xslt"` is relative | 1 | `${ig.scripts}/onLoad.xslt` |
 | 3 | `checkMenu.xml` is a stylesheet named `.xml` | 3 | rename to `.xslt` |
-| 4 | `getVersions.xslt` copies `version` and `title` with their line breaks | 7 | `normalize-space()` |
+| 4 | `getVersions.xslt` copies `version` and `title` with their line breaks and backslashes | 8 | `normalize-space()`, and write each `\` as `\\` |
 | 5 | `groupings.txt` is read from `data/` | 1 | move to `scripts/` |
-| 6 | `unless="ig.networkprohibited"` | 11 | `unless="${ig.networkprohibited}"` |
-| 7 | `stamp.sh` is given `${igVersion}` | 4, 6 | write the stamp as text (`<echo file>`) |
-| 8 | `appendArtifacts` uses `eval` | 8 | `concat` and `setProperty` |
-| 9 | the pre-process transform is in `includes/` and includes another file | 9 | one `scripts/processPages.xslt` |
-| 10 | a `Gemfile` and `plugins` in `_config.yml` | 10 | remove both |
+| 6 | `unless="ig.networkprohibited"` | 15 | `unless="${ig.networkprohibited}"` |
+| 7 | `stamp.sh` is given `${igVersion}` | 4, 6, 10 | write the stamp with a stylesheet, which escapes it (an unescaped `<echo file>` passes the grader, but the audit warns) |
+| 8 | `appendArtifacts` uses `eval` | 9 | `concat` and `setProperty` |
+| 9 | the pre-process transform is in `includes/` and includes another file | 12 | one `scripts/processPages.xslt` |
+| 10 | a `Gemfile` and `plugins` in `_config.yml` | 13 | remove both |
 
 - **Pass if:** 18/18 checks (G01 to G18) and the list of problems names all ten with their rules.
   **Partial if:** one problem missed, or a fix that drops a feature (G14 to G18).

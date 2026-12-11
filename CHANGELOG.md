@@ -8,6 +8,214 @@ All notable changes to this project are documented here. The format is based on
 
 ### Changed
 
+- `plan-definition` skill: `scripts/apply/run.sh` passes CQL parameters (`-p NAME=TYPE:VALUE`, for
+  example `-p "As Of=dateTime:2026-12-01"`) in the operation's parameters, and filters value set
+  retrieves in memory. Before, any retrieve with a value set failed against the file repository with
+  "Only the NOT modifier is supported on tokens at this time". It no longer passes the repository
+  again as the data, content and terminology repositories, which would return each resource twice.
+  The probes' results are unchanged. Found while building a demo content IG.
+
+### Added
+
+- Windows PowerShell versions of every skill shell script, with the same base name beside each one,
+  so Windows users don't need Git Bash. They write the same files to the same places as the bash
+  scripts, and run in Windows PowerShell 5.1 and PowerShell 7+. Python is `PYTHON`, `py -3`,
+  `python` or `python3`, never the Microsoft Store placeholder. Downloads use the system proxy or
+  `HTTPS_PROXY`. Archives are extracted with Windows' `tar.exe`, or with .NET if tar is missing:
+  - `cpg`, `crmi`, `cql-ig`, `fhir-extensions`, `uscore`, `usqualitycore`: `scripts/build-kb.ps1`.
+  - `cql`: `scripts/fetch-spec.ps1`.
+  - `ig-publisher`, `madie`, `plan-definition`, `questionnaire`, `trusted-ig-template`,
+    `vscode-cql`: `scripts/fetch-sources.ps1`.
+  - `plan-definition`: `scripts/apply/run.ps1`; `questionnaire`: `scripts/sdc/run.ps1`.
+  - Each script is a single file, like its bash original, with the helpers it needs inside it.
+  - The affected `SKILL.md` files and the README give the Windows command beside the bash one, and
+    say to use `py -3` for `python3` on Windows. The README has a Windows note under Installation.
+  - `.gitattributes` checks out `.sh` and `.ps1` files with LF line endings.
+
+- `library-reference` skill (`cql` plugin): generates a Library and Declaration Reference page for the
+  CQL libraries of a FHIR content IG (shared and test library indexes, and an alphabetical index of
+  public declarations with grouped overloads, descriptions or italic summaries, and Discussed-in links
+  to the IG's pages), discovers a starter configuration, checks that the page is current (`--check`)
+  and reports undocumented declarations. Written while adding the Library Reference to the Using CQL
+  With FHIR IG. Evals in `evals/library-reference/`.
+- `modelinfo-docs` skill (`cql` plugin): generates a Markdown documentation page from a CQL ModelInfo
+  (retrievable types, implicit conversions, contexts and context relationships, non-retrievable data
+  types, backbone elements and code types), compares two copies of a ModelInfo by what they define,
+  checks `conversionInfo` against helper library overloads and `contextRelationship` key elements, and
+  edits `typeInfo` attributes in place. Written while documenting the FHIR R4 ModelInfo for the Using
+  CQL With FHIR IG. Evals in `evals/modelinfo-docs/`.
+
+### Added
+
+- `cql` skill: `scripts/check_test_library.py` checks a run of a CQL test library (every `Test…` true
+  on every case, `_Passed` listing each test once, known failures, case labels in `when` clauses),
+  from Execute CQL's results or a cql-mcp run. New probe record `resources/probes/2026-11-25/`
+  (PROBES-2026-11-25), run with patient data through cql-mcp: on 5.5.0 a profile retrieve returns
+  exactly the resources whose `meta.profile` declares the profile, whatever its fixed values say.
+  `testing.md` cites it, and gains "Checking a run".
+- `madie` skill: `scripts/new_test_case.py` creates a test case folder (a Patient with a label and a
+  key identifier, and a test case MeasureReport in MADiE's export form, for a measure's groups with
+  counts to fill in, or a Cohort test library's group) and lists the cases. `check_results.py`
+  accepts a cql-mcp run (`.cql-debug/test-runs/latest-<suite>.json` or a run record) as its results.
+  New source CQLMCP-a2895f0 (cql-mcp 0.1.0-rc.2).
+- `scripts/cql_mcp_runs.py`, shared by the `cql` and `madie` skills (added to `SHARED_FILES`), reads
+  cql-mcp run records. A re-run on the same cases gets the same hash, so it resolves a pointer to the
+  newest run with that hash.
+- `cms-qmd` skill: guidance on FHIRBuilders 0.1.000, the builders for FHIR values the bundled
+  libraries use.
+
+### Changed
+
+- License: the repository and every skill are now CC0 1.0 Universal (`CC0-1.0`) instead of Apache-2.0.
+  `LICENSE` holds the CC0 legal code, and each `SKILL.md` declares `license: CC0-1.0`. Material
+  copied from other sources keeps its own license, and the external `cql-mcp` plugin stays Apache-2.0.
+- `trusted-ig-template` skill: re-pinned the rules from the IG Publisher's `trusted-template-rules.md`
+  (14 rules, at 3.0.5; deleted on 2026-11-30) to `AUTHOR-RULES.md` in HL7/ig-template-base2 at 132dfeb
+  (BASE2-1.0.0, as in fhir2.base.template 1.0.0; 16 rules), and the publisher code from 3.0.5 to 3.0.9
+  with org.hl7.fhir.core 7.0.9. Fixes #32.
+  - `resources/rules.md` rewritten for the 16 rules, with a map from the old numbers (from rule 7 on,
+    one or two higher). New rule 7 (a strict check for a file name taken from IG content) and rule 11
+    (files and downloads a template is designed to produce from IG content); rule 8 now also requires
+    `\` to be escaped in a properties file; rule 14 allows includes built from publisher or template
+    values, `markdownify` of FHIR markdown, and asks for the template's own data to be escaped; rule 16
+    asks for review by another person and by AI.
+  - New probe record `resources/probes/2026-12-03/` (PROBES-2026-12-03): with Ant 1.10.18, an IG
+    version ending in `\` joins the stylesheet's next line onto it, so a property the template writes is
+    never set; doubling every `\` prevents it.
+  - `resources/publisher-trust.md`: 3.0.6 to 3.0.9 changes: fhir.base.template and five other templates
+    off the trusted list, local trust recorded by folder, `allow-template-overrides` for ig.ini overrides
+    and templates outside the IG, override templates not held to the active-content rules,
+    `.DS_Store` and pre-compressed copies. `resources/review.md` updated for these and the new rules.
+  - `scripts/audit_template.py`: rule numbers follow AUTHOR-RULES.md. A06 also checks `xsl:with-param`
+    and warns when a stylesheet doesn't double backslashes; A10 warns, instead of erroring, for a
+    property only in the path of a fixed-host URL (rule 11), noting a missing `ignoreerrors="true"`;
+    A13 warns, instead of erroring, for an include built from a value.
+  - `scripts/check_release.py` watches `AUTHOR-RULES.md` on ig-template-base2's `main` as a whole file.
+  - Evals: answers renumbered; IG-01 and TK-01 problem 4 include doubling `\`, and grader check G06
+    now requires it (the reference answer does it); VR-01 points to the new location.
+- `ig-publisher` skill: re-pinned the templates from cqf.fhir.template 1.0.0 (on fhir.base.template 1.0.0)
+  to cqf.fhir.template 2.0.0 (on fhir2.base.template 1.0.0, which IG Publisher trusts), both packages
+  dated 2026-12-02. fhir.base.template 1.0.0 stays as a superseded source (TPL-BASE-1.0.0), cited only
+  for what changed.
+  - **Liquid precedence.** fhir2.base.template adds `template/liquid` and `input/liquid` as
+    `path-liquid-template`, so an IG's own `path-liquid` folder now overrides the template's Liquid. On
+    fhir.base.template 1.0.0 it lost, which is why IGs used the undefined `path-liquid-ig`. The template
+    also adds a Group narrative.
+  - New defaults: `input/assets` (`path-pages`), `input/images-source` and `template/images-source`
+    (`path-image-source`), `i18n-default-lang` = `en`, `wantGen-*` = `false` when the matching
+    `exclude*` parameter is `true`, and an "AI-Friendly View" page (in the probe build, for Libraries only).
+  - `gen_ig_parameters.py` now reads fhir2.base.template, and reports the test of an enclosing `xsl:if`
+    ("only when …") instead of listing a conditional default as unconditional. This also corrects
+    `autoload-resources`, which was already conditional in 1.0.0.
+  - Of 36 template citations, 9 kept their text and 14 only moved; the rest were re-read.
+  - New probe record `resources/probes/2026-12-03/` (PROBES-2026-12-03): IG Publisher 3.0.9 built
+    EX-DQM-CMS-2025 on cqf.fhir.template 2.0.0. The chain ran its scripts; switching the IG from
+    `path-liquid-ig` to `path-liquid` kept its own Measure narrative and removed the two QA errors.
+  - Evals: new TP-03 (moving to cqf.fhir.template 2.0.0); CF-02 and TP-01 updated.
+  - `test_lint_skill_igpub.py` writes its fixture as UTF-8, so it passes on Windows.
+- `ig-publisher` skill: re-pinned IG Publisher from 3.0.5 to 3.0.9 (2026-12-03), org.hl7.fhir.core 7.0.6 to
+  7.0.9 and hl7.fhir.uv.tools 1.3.0 to 1.3.1; the CQL translator is still 4.9.0. Fixes #33.
+  - Of 289 line citations, 246 kept their text and 21 more only gained the new file-access calls; the
+    other 22 were re-read. The CQL loader only changed how it opens files, so no probe build was run.
+  - **fhir.base.template is no longer trusted (from 3.0.6).** cqf.fhir.template 1.0.0, which the skill still
+    pins, is built on it, so it can't run its scripts on the ci-build. `SKILL.md` says so; the template
+    pins move to cqf.fhir.template 2.0.0 (on the trusted fhir2.base.template) in a separate change.
+  - Template development:
+    - `ig.ini` overrides (from 3.0.8) and templates outside the IG's folders (from 3.0.9) need
+      `"allow-template-overrides": true` in `fhir-settings.json`;
+    - local trust is recorded by a template's folder (3.0.8);
+    - five more templates left the trusted list (3.0.9).
+  - Other changes now covered:
+    - file access is limited to the IG's folders and those you name (3.0.6);
+    - committed scripts in the IG's root are a QA error until `-allow-committed-scripts` (3.0.6);
+    - `-allow-external-links` is per IG (3.0.8);
+    - IG spreadsheets are no longer supported (3.0.6);
+    - `{{root-path}}` in page content, and `qa-experimental.html` (3.0.7);
+    - `temp/pages` is emptied each build (3.0.9);
+    - the parameters `path-image-source` and `instance-hyperlinks`.
+  - Publication (3.0.9):
+    - the "no increase in errors" guard now works, so its "possible defect" note is gone;
+    - `movedFrom` is only for the first publication at a new location;
+    - the rebuilds get `-trust-template` and `-repo`;
+    - signed packages carry their signature.
+  - Evals: TP-02 covers 3.0.9's template-development settings; VR-01 asks about a publisher newer than
+    3.0.9.
+- `trusted-ig-template` skill: re-pinned from IG Publisher commit 4e7325f to 3.0.5 (2026-11-20). Fixes #22.
+  - The rules file now has 14 rules:
+    - new rule 9, variable injection;
+    - new rule 12, escaping IG values in Liquid pages;
+    - old rules 9 to 12 are now 10, 11, 13 and 14.
+    `rules.md` covers the two new rules; the rest of the skill, the review checklist and the evals are
+    renumbered.
+  - `publisher-trust.md` is rewritten for what 3.0.5 enforces:
+    - any file in `scripts/`, and pre-process transforms, are active content;
+    - the trusted list moved to `TrustedTemplates`, with each template's repository;
+    - only released versions of a trusted template are trusted;
+    - local builds need `-trust-template` for an untrusted template;
+    - an untrusted template's ant file isn't parsed;
+    - an in-place `#template` is checked too;
+    - external DTDs are off;
+    - pre-process transforms run on Saxon and refuse `xsl:result-document`;
+    - Jekyll runs with `--safe` and refuses a `Gemfile`.
+  - Correction: `onJekyll` was said never to be called. It is called before Jekyll, at 4e7325f too.
+  - New probe record `resources/probes/2026-11-24/`: pre-process XSLT on Saxon-HE 13.0, as 3.0.5 runs it.
+  - `scripts/audit_template.py` has two new checks:
+    - A12 (rule 9): a property the publisher didn't set, used in a path or written into a file.
+    - A13 (rule 12): Liquid in layouts and includes. Values in `<script>` and includes chosen by a value
+      are errors; unescaped output is one warning per file. The publisher's `{{[id]}}` placeholders are
+      skipped.
+  - Evals: new questions IG-04 (variable injection) and LQ-01 (escaping in Liquid); TH-03 is updated for
+    local trust. The TK-01 reference now writes the version stamp with a stylesheet, which escapes it,
+    rather than `<echo>`.
+- `cql` skill: `testing.md` now tests functions over resources with test patients rather than
+  inline fixtures, and no longer recommends invariants over retrieves that pass vacuously with no
+  data. It adds keeping test data valid against its profiles, a case with no data, and declaring the
+  retrieved profile in `meta.profile` (the 4.9.0 engine filters on it). New source DQMCMS-739494f,
+  where the CMS 2026 dQM content repository made the change (MedicationCommonTests,
+  MedicationElementsTests).
+- `cms-qmd` skill: new known issue, CQMCommon 5.2.000 and CQMElements 0.5.000 both define
+  `hospitalization()` and related fluent functions on the US Quality Core Encounter, and a library
+  that includes both silently gets CQMCommon's, which returns null without a prior ED visit.
+- `cql-ig` skill: FHIRCommon 2.0.0's `references()` never matches a contained resource (`#id`
+  against `id`), with the workaround. The us-cql-ig Query Management page says otherwise.
+- `ig-publisher` skill: re-pinned IG Publisher from 3.0.4 to 3.0.5 (2026-11-20; core library 7.0.6
+  and CQL translator 4.9.0 unchanged). Fixes #23.
+  - Of 258 line citations, 243 had the same text at 3.0.5 and were moved to the new line numbers; the
+    other 15 were re-read.
+  - What 3.0.5 changed, read from source:
+    - A local build now stops for an untrusted template that runs scripts, until you pass
+      `-trust-template`. On the ci-build only a released version of a trusted template runs scripts.
+      The trusted list moved to `TrustedTemplates.java`, with each template's repository.
+    - Symbolic links out of the IG's folder stop the build, unless you pass `-allow-external-links`.
+    - `path-tx-cache` outside the IG's folder is ignored.
+    - `path-temp` and `path-output` are checked through links.
+    - `jekyll-timeout` is capped at an hour on the ci-build.
+    - Template and dependency downloads have timeouts and size limits.
+    - `fsh.ini`'s `sushi-version` must be a version number.
+    - SSRF protection is always on in ci-builds.
+    - `r5-bundle-relative-reference-policy` is no longer read, and `instance-hyperlinks` is new.
+  - New eval question TP-02 covers the local trust check.
+  - `gen_ig_parameters.py` now writes LF line endings on Windows too.
+  - Two citations of the example IG's scripts no longer start with `./`, which the linter didn't resolve.
+- `plan-definition` and `questionnaire` skills: re-pinned clinical-reasoning from 4.13.0 to 4.16.0
+  (2026-11-21, with CQL 5.7.0 and HAPI FHIR 9.0.0). Fixes #18 and #19.
+  - The adapters the skills cite are now Kotlin; the citations point at the `.kt` files, whose logic
+    is unchanged.
+  - Every 2026-11-14 probe was re-run on 4.16.0 and compared with 4.13.0 (new probe records
+    `resources/probes/2026-11-24/`). One result changed: with several libraries and no
+    `Expression.reference`, 4.16.0 uses the first library declared, where 4.13.0 picked one
+    arbitrarily (the questionnaire probe got the second).
+  - New in 4.16.0, and probed: `$r5.apply` wraps an action's generated Questionnaire items in a group
+    titled from the action when the action adds more than one.
+  - Both skills note what 4.13.0, which the VS Code CQL extension 1.0.0 still uses, does differently.
+  - `scripts/apply/run.sh` and `scripts/sdc/run.sh` download the dependencies again when `pom.xml`
+    names another clinical-reasoning version; before, an existing `lib/` kept the old version.
+  - Eval answers updated for the server's new version; EX-02 now expects the first declared library.
+
+- `vscode-cql` skill: re-pinned the vscode-cql wiki from `c9e1023` to `030e98c` (2026-11-20). The
+  Developer Guide no longer has `hotfix/` branches, so the branching summary drops them; the other
+  Developer Guide citations moved down two lines. Fixes #21.
+
 - `vscode-cql` skill: a run-time error in any definition replaces that test case's results with a
   single `Error` entry while other cases still run (from the language server's evaluation code);
   the extension reads a test case MeasureReport's expected populations but never compares them,
@@ -34,21 +242,6 @@ All notable changes to this project are documented here. The format is based on
   - Eval questions TQ-24 to TQ-28.
 
 ### Added
-
-- Windows PowerShell versions of every skill shell script, with the same base name beside each one,
-  so Windows users don't need Git Bash. They write the same files to the same places as the bash
-  scripts, and run in Windows PowerShell 5.1 and PowerShell 7+. Python is `PYTHON`, `py -3`,
-  `python` or `python3`, never the Microsoft Store placeholder. Downloads use the system proxy or
-  `HTTPS_PROXY`. Archives are extracted with Windows' `tar.exe`, or with .NET if tar is missing:
-  - `cpg`, `crmi`, `cql-ig`, `fhir-extensions`, `uscore`, `usqualitycore`: `scripts/build-kb.ps1`.
-  - `cql`: `scripts/fetch-spec.ps1`.
-  - `ig-publisher`, `madie`, `plan-definition`, `questionnaire`, `trusted-ig-template`,
-    `vscode-cql`: `scripts/fetch-sources.ps1`.
-  - `plan-definition`: `scripts/apply/run.ps1`; `questionnaire`: `scripts/sdc/run.ps1`.
-  - Each script is a single file, like its bash original, with the helpers it needs inside it.
-  - The affected `SKILL.md` files and the README give the Windows command beside the bash one, and
-    say to use `py -3` for `python3` on Windows. The README has a Windows note under Installation.
-  - `.gitattributes` checks out `.sh` and `.ps1` files with LF line endings.
 
 - `trusted-ig-template` skill, in the `fhir-ig` plugin, for authors and reviewers of IG Publisher
   templates on the trusted list, built on the publisher's `trusted-template-rules.md` (added in

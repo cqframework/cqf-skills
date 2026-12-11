@@ -25,7 +25,7 @@ $CacheDir = if ($env:PD_SKILL_CACHE) { $env:PD_SKILL_CACHE } else { Join-Path (J
 
 # id | owner/repo | commit | cache name
 $Repos = @(
-    'CR-4.13.0|cqframework/clinical-reasoning|ccba474a2fba73329353b41d270f9d0001d6cb52|clinical-reasoning'
+    'CR-4.16.0|cqframework/clinical-reasoning|472ae350d14831e340136d41e9dd7183deab5e78|clinical-reasoning'
 )
 
 # Run git; fail if it exits non-zero. The local 'Continue' stops Windows PowerShell 5.1 from

@@ -1,0 +1,9 @@
+## Pages containing PROBE-IG-LIQUID-MARKER (the line added to the IG's templates/liquid/Measure.liquid)
+    135 (root)
+    335 en/
+
+Measure resources in the IG output (Measure-<id>.json at output/): 74
+
+## QA lines mentioning path-liquid: 0
+
+## Errors from the marker: 67 ('Elements of type tbody ... cannot have the following children: p' on Measure.text.div)

@@ -45,6 +45,12 @@ XSLT = textwrap.dedent("""\
           <xsl:with-param name="code" select="'path-qa'"/>
           <xsl:with-param name="value" select="'temp/qa'"/>
         </xsl:call-template>
+        <xsl:if test="f:parameter[f:code/@value='excludejson']">
+          <xsl:call-template name="setParameter">
+            <xsl:with-param name="code" select="'wantGen-json'"/>
+            <xsl:with-param name="value" select="'false'"/>
+          </xsl:call-template>
+        </xsl:if>
       </xsl:template>
       <xsl:template name="other">
         <xsl:call-template name="setParameter">
@@ -84,7 +90,8 @@ def test_template_parameters():
 
 def test_template_defaults_only_in_add_parameters():
     d = G.template_defaults(XSLT)
-    assert d == {"path-resource": [("input/resources", True, 4)], "path-qa": [("temp/qa", False, 9)]}
+    assert d == {"path-resource": [("input/resources", True, 4, "")], "path-qa": [("temp/qa", False, 9, "")],
+                 "wantGen-json": [("false", False, 14, "f:parameter[f:code/@value='excludejson']")]}
 
 
 @pytest.mark.parametrize("select, value", [
@@ -103,19 +110,22 @@ def test_render_layers_and_findings():
                       {"code": "path-qa", "display": "q", "definition": "QA."}]}
     cases, a, b = G.loader_cases(LOADER)
     out = G.render(cs, cases, (a, b), G.template_parameters(CONFIG), G.template_defaults(XSLT))
-    assert "| `logging` | a\\|b | yes [src: IGPUB-3.0.4 " in out
-    assert "| `releaselabel` | r | no | yes [src: TPL-BASE-1.0.0 config.json#L3] | none |" in out
-    assert "`temp/qa` (only if unset) [src: TPL-BASE-1.0.0 scripts/onLoad.xslt#L9]" in out
+    assert "| `logging` | a\\|b | yes [src: IGPUB-3.0.9 " in out
+    assert "| `releaselabel` | r | no | yes [src: TPL-BASE2-1.0.0 config.json#L3] | none |" in out
+    assert "`temp/qa` (only if unset) [src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L9]" in out
     # findings: read but undefined; template-only codes and defaults not in the CodeSystem
-    assert "| `path-binary` | [src: IGPUB-3.0.4 " in out
+    assert "| `path-binary` | [src: IGPUB-3.0.9 " in out
     assert "| `made-up` | template parameter" in out
     assert "| `path-resource` | default `input/resources`" in out
+    assert ("`false` (only if unset; only when `f:parameter[f:code/@value='excludejson']`) "
+            "[src: TPL-BASE2-1.0.0 scripts/onLoad.xslt#L14]") not in out  # wantGen-json isn't in this CodeSystem
+    assert "| `wantGen-json` | default `false`" in out
     # definitions are verbatim, inside a fence
     assert "```text\nKinds of log.\n* ```init```\n```" in out
 
 
 CACHE = G.CACHE_DIR / "fhir-ig-publisher.git"
-SOURCES = Path(G.__file__).resolve().parent.parent / "resources" / "sources" / "tools-1.3.0"
+SOURCES = Path(G.__file__).resolve().parent.parent / "resources" / "sources" / "tools-1.3.1"
 
 
 @pytest.mark.skipif(not (CACHE.exists() and SOURCES.exists()), reason="run scripts/fetch-sources.sh first")

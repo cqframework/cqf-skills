@@ -1,7 +1,7 @@
 ---
 name: my-skill-name
 description: Does X for Y. Use when the user is working on Z, mentions A or B, or edits files of type .ext.
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 # My Skill Name

@@ -13,7 +13,7 @@ SKILL = Path(__file__).resolve().parent.parent
 
 def test_read_pins_from_this_skill():
     pins = C.read_pins((SKILL / "resources" / "SOURCES.md").read_text(encoding="utf-8"))
-    assert set(pins) == {"IGPUB", "CORE", "TPL-CQF", "TPL-BASE", "TOOLS"}
+    assert set(pins) == {"IGPUB", "CORE", "TPL-CQF", "TPL-BASE2", "TOOLS"}
     # The docs row (IGPUB-DOCS-x) must not be read as the publisher pin.
     assert pins["IGPUB"] == pins["IGPUB"].strip() and pins["IGPUB"][0].isdigit()
 
@@ -24,7 +24,7 @@ def test_pins_match_fetch_script():
     assert f'IGPUB_REF="{pins["IGPUB"]}"' in fetch
     assert f'|org.hl7.fhir.core|{pins["CORE"]}|' in fetch.replace("hapifhir/", "")
     assert f'|cqf.fhir.template|{pins["TPL-CQF"]}|' in fetch
-    assert f'|fhir.base.template|{pins["TPL-BASE"]}|' in fetch
+    assert f'|fhir2.base.template|{pins["TPL-BASE2"]}|' in fetch
     assert f'|hl7.fhir.uv.tools|{pins["TOOLS"]}|' in fetch
 
 
@@ -79,9 +79,9 @@ def test_compare_tools_codes():
     cs_new = {"concept": [{"code": "path-binary", "definition": "new"}, {"code": "kept", "concept": [{"code": "nested"}]}]}
     old = {"package/CodeSystem-ig-parameters.json": json.dumps(cs_old)}
     new = {"package/CodeSystem-ig-parameters.json": json.dumps(cs_new)}
-    cites = [C.Citation("r.md", 1, "TOOLS-1.3.0", "CodeSystem-ig-parameters.json#path-binary"),
-             C.Citation("r.md", 2, "TOOLS-1.3.0", "CodeSystem-ig-parameters.json#gone"),
-             C.Citation("r.md", 3, "TOOLS-1.3.0", "StructureDefinition-ig-parameter.json")]
+    cites = [C.Citation("r.md", 1, "TOOLS-1.3.1", "CodeSystem-ig-parameters.json#path-binary"),
+             C.Citation("r.md", 2, "TOOLS-1.3.1", "CodeSystem-ig-parameters.json#gone"),
+             C.Citation("r.md", 3, "TOOLS-1.3.1", "StructureDefinition-ig-parameter.json")]
     assert [s for s, _, _ in C.compare_tools(cites, old, new)] == ["CHANGED", "missing", "missing"]
     assert C.codesystem_codes(cs_new) == {"path-binary", "kept", "nested"}
 
@@ -96,22 +96,22 @@ def test_pom_property():
 def test_citations_found_in_this_skill():
     cites = C.citations(SKILL)
     ids = {c.sid.rsplit("-", 1)[0] for c in cites}
-    assert {"IGPUB", "CORE", "TPL-BASE", "TOOLS"} <= ids
+    assert {"IGPUB", "CORE", "TPL-BASE2", "TOOLS"} <= ids
     assert all(c.line > 0 for c in cites)
 
 
 def test_render_report():
     cur = C.SourceResult("TOOLS", "1.3.0", "1.3.0")
     new = C.SourceResult("IGPUB", "3.0.4", "3.0.5", notes=["3.0.5 builds against CQL translator 4.9.0"])
-    new.rows = [("same", C.Citation("a.md", 1, "IGPUB-3.0.4", "x:1"), ""),
-                ("CHANGED", C.Citation("b.md", 7, "IGPUB-3.0.4", "y:2-3"), "")]
+    new.rows = [("same", C.Citation("a.md", 1, "IGPUB-3.0.9", "x:1"), ""),
+                ("CHANGED", C.Citation("b.md", 7, "IGPUB-3.0.9", "y:2-3"), "")]
     err = C.SourceResult("CORE", "7.0.6", None, error="URLError: offline")
     text = C.render_report([new, cur, err])
     assert "| IGPUB | 3.0.4 | 3.0.5 | **newer release** |" in text
     assert "| TOOLS | 1.3.0 | 1.3.0 | current |" in text
     assert "error: URLError: offline" in text
     assert "1 same, 1 CHANGED" in text
-    assert "| CHANGED | `b.md:7` | `IGPUB-3.0.4 y:2-3` |" in text
+    assert "| CHANGED | `b.md:7` | `IGPUB-3.0.9 y:2-3` |" in text
 
 
 def test_cited_files_table_covers_every_git_citation():

@@ -60,6 +60,12 @@ def test_raw_ig_value(tmp_path):
     assert failed(root) == {"G06"}
 
 
+def test_backslash_not_doubled(tmp_path):
+    root = copy(tmp_path)
+    replace(root, Path("scripts") / "getVersions.xslt", "'\\\\'", "'/'")
+    assert failed(root) == {"G06"}
+
+
 def test_gate_by_name(tmp_path):
     root = copy(tmp_path)
     replace(root, ANT, 'unless="${ig.networkprohibited}"', 'unless="ig.networkprohibited"')
@@ -68,9 +74,9 @@ def test_gate_by_name(tmp_path):
 
 def test_exec_with_ig_value(tmp_path):
     root = copy(tmp_path)
-    replace(root, ANT, '<echo file="${dir.temp.includes}/stamp.html"',
+    replace(root, ANT, '<xslt in="${onGenerate.ig.source}xml" out="${dir.temp.includes}/stamp.html"',
             '<exec executable="${ig.scripts}/stamp.sh"><arg value="${igVersion}"/></exec>'
-            '<echo file="${dir.temp.includes}/stamp.html"')
+            '<xslt in="${onGenerate.ig.source}xml" out="${dir.temp.includes}/stamp.html"')
     assert failed(root) == {"G09"}
 
 

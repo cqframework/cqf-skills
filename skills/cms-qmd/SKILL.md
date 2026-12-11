@@ -1,7 +1,7 @@
 ---
 name: cms-qmd
 description: Applies the CMS FHIR Quality Measure Development IG (cms.fhir.qmd, continuous build), the guidance for CMS digital quality measures written in CQL against US Quality Core 0.5.0. Covers the CQL style guide, logic layers, the Pattern Index and per-resource patterns (encounters, conditions, observations, medications, procedures, claims, coverage, billing), negation patterns, known issues, and the CQMCommon, CQMConcepts, CQMElements, ClaimCommon and MedicationCommon libraries. Use when authoring or reviewing CQL for a CMS eCQM or dQM, refactoring a QI-Core measure to US Quality Core, or using those libraries.
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 # CMS FHIR Quality Measure Development
@@ -27,7 +27,7 @@ Related skills:
 | [resources/libraries/README.md](resources/libraries/README.md) | CQMCommon, CQMConcepts, CQMElements, CQMInferences, ClaimCommon, ClaimElements, MedicationCommon and FHIRBuilders, with versions, models and includes |
 
 `scripts/build-ig.py` regenerates these files from cqframework/cms-qmd at the pinned commit. The
-IG declares its content CC0, and the repository is Apache-2.0.
+IG declares its content CC0, and the cms-qmd repository is Apache-2.0.
 
 Start with [pages/pattern_index.md](resources/pages/pattern_index.md). It lists every data element
 and pattern once, across this IG and the US CQL IG, with links.
@@ -111,6 +111,18 @@ these libraries.
 - **Claims, coverage and billing** (`pattern_claim.md`, `pattern_coverage.md`,
   `pattern_billingrelated.md`): use ClaimCommon and ClaimElements for claim diagnoses,
   procedures and encounter items.
+- **Building FHIR values** ([FHIRBuilders.cql](resources/libraries/FHIRBuilders.cql) 0.1.000,
+  `include FHIRBuilders version '0.1.000' called Build`): when logic constructs a FHIR element from
+  CQL values, as CQMElements does for its normalized encounters, or a test library does for
+  fixtures, use its builders rather than writing selectors by hand. There is one per FHIR primitive,
+  named for the type (`Build.string('x')`, `Build.dateTime(@2026-03-01T12:00:00Z)`, `Build.id`,
+  `Build.uri`, `Build.code`…), and builders for `Period` (from an `Interval<DateTime>`), `Quantity`,
+  `Coding` (from a `Code`), `CodeableConcept` (from a `Code` or a `Concept`), `Identifier(system,
+  value)` and `Reference('Patient/x')`. Each single-argument builder except `Quantity` also has a
+  fluent form named `toFHIR…` (`'x'.toFHIRString()`, `Interval[a, b].toFHIRPeriod()`). Name any new
+  fluent builder the same way: a fluent function named like a FHIRPath function (`toString`,
+  `toBoolean`…) is never called (see the `cql` skill). Every builder returns null for a null input,
+  and the string-valued ones for an empty string, which FHIR doesn't allow.
 
 ## Known issues
 
@@ -121,6 +133,18 @@ these libraries.
   The vital-signs profiles deliberately have none, because the profile fixes the code.
 - **Fluent functions on choice types** can't always be resolved.
 - **Fluent function overloads** need care.
+- **Don't include CQMCommon 5.2.000 alongside CQMElements 0.5.000.** Both define fluent
+  `edVisit()`, `hospitalization()`, `hospitalizationLocations()` and `hospitalizationLengthOfStay()`
+  on the US Quality Core Encounter (CQMCommon's `Encounter` parameter resolves to
+  `USQualityCore.Encounter` because it declares that model first). The translator picks one without
+  a warning; see "A fluent call resolves to the first included library with a compatible overload"
+  in the `cql` skill. CQMCommon's `hospitalization()` queries over `TheEncounter."edVisit"()`, so it
+  returns null when there is no prior ED visit, and it doesn't use CQMElements' included encounters.
+  In the HOB measure, including both sent every call to CQMCommon's, and each stay without an ED
+  visit fell out of every population, with no diagnostic. When a CQMElements function works in a
+  test library but not in a measure, compare their includes. Read
+  [CQMCommon.cql](resources/libraries/CQMCommon.cql) and
+  [CQMElements.cql](resources/libraries/CQMElements.cql).
 - **Type references** that look ambiguous are allowed, as described above.
 - **FHIRCommon 2.0.0's `prevalenceInterval()`** mishandles an inactive condition or allergy with
   no abatement date. Use CQMConcepts' `prevalencePeriod()` (0.4.000 or later) until Using CQL With

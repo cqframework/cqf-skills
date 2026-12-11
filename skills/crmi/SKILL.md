@@ -1,7 +1,7 @@
 ---
 name: crmi
 description: Use when working with the CRMI (Canonical Resource Management Infrastructure) 2.0.0 implementation guide — which shareable, publishable, computable or executable profile a Library, PlanDefinition, ActivityDefinition, Measure, Questionnaire or ValueSet should claim and what each requires; artifact lifecycle and packaging operations such as $package, $release, $approve and $data-requirements; manifest libraries; and the cqf- and artifact- extensions these use (FHIR Extensions R4 5.4.0). Looks answers up in a local knowledge base of the published definitions. Not for base FHIR R4 resource definitions or CPG clinical guideline profiles.
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 This skill is a navigator for a local knowledge base (KB) of everything published in the CRMI

@@ -1,0 +1,9 @@
+--- a/ig.ini
++++ b/ig.ini
+@@ -1,5 +1,5 @@
+ [IG]
+ ig = input/dqm-content-cms-2025.xml
+-template = cqf.fhir.template#0.7.1
++template = cqf.fhir.template#2.0.0
+ usage-stats-opt-out = false
+ fhir-version=4.0.1

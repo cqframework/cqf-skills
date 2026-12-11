@@ -1,7 +1,7 @@
 ---
 name: cpg
 description: Use when working with the CPG (Clinical Practice Guidelines) 2.0.0 implementation guide — choosing and applying its profiles for computable guidelines, such as recommendation, strategy and pathway PlanDefinitions, computable activities, case feature definitions, metrics and CPG Questionnaires; their required and mustSupport elements and bindings; CPG extensions such as directionOfRecommendation; and the cqf- extensions CPG profiles use (FHIR Extensions R4 5.4.0). Looks answers up in a local knowledge base of the published definitions. Not for base FHIR R4 resource definitions or CRMI artifact lifecycle and packaging.
-license: Apache-2.0
+license: CC0-1.0
 ---
 
 This skill is a navigator for a local knowledge base (KB) of everything published in the CPG

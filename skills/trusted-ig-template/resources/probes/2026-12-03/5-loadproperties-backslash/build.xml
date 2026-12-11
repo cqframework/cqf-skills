@@ -1,0 +1,14 @@
+<project name="probe5" default="both" basedir=".">
+  <property name="ig.template" value="${basedir}/template"/>
+  <property name="ig.scripts" value="${ig.template}/scripts"/>
+  <target name="run">
+    <xslt in="ig.xml" out="${ig.template}/out-${which}.txt" style="${ig.scripts}/${which}.xslt"/>
+    <loadproperties srcfile="${ig.template}/out-${which}.txt"/>
+    <condition property="R4.set" value="yes" else="NO"><isset property="R4"/></condition>
+    <echo message="${which}: igVersion=[${igVersion}] R4 set=${R4.set}"/>
+  </target>
+  <target name="both">
+    <antcall target="run" inheritall="false"><param name="which" value="versions-nl"/></antcall>
+    <antcall target="run" inheritall="false"><param name="which" value="versions-escaped"/></antcall>
+  </target>
+</project>

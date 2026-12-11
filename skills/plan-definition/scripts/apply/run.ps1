@@ -1,19 +1,23 @@
 <#
 .SYNOPSIS
-Run PlanDefinition or ActivityDefinition $apply with clinical-reasoning 4.13.0 (Windows equivalent of run.sh).
+Run PlanDefinition or ActivityDefinition $apply with clinical-reasoning (Windows equivalent of run.sh).
 
 .DESCRIPTION
-Runs PlanDefinition or ActivityDefinition $apply with clinical-reasoning 4.13.0 on a folder in IG
-layout (input/resources, input/tests, input/vocabulary), and prints the result as JSON.
+Runs PlanDefinition or ActivityDefinition $apply with clinical-reasoning (the version in pom.xml) on a
+folder in IG layout (input/resources, input/tests, input/vocabulary), and prints the result as JSON.
 
 Usage:
-  scripts/apply/run.ps1 PROJECT plan|r5|activity ID SUBJECT
+  scripts/apply/run.ps1 PROJECT plan|r5|activity ID SUBJECT [-p NAME=TYPE:VALUE]...
     plan      PlanDefinition $apply (returns a CarePlan)
     r5        PlanDefinition $r5.apply (returns Parameters with a Bundle per subject)
     activity  ActivityDefinition $apply (returns the generated resource)
+    -p        a CQL parameter, passed in the operation's parameters; TYPE is a FHIR primitive type,
+              for example -p "As Of=dateTime:2026-12-01" or -p "Lookback Years=integer:2"
+Value set retrieves are filtered in memory, which the file repository needs (see Apply.java).
 
 Needs Java 17+ (java and javac) and Maven (mvn). The first run downloads the dependencies into
-scripts/apply/lib/. Arguments are passed to Apply unchanged, as run.sh does.
+scripts/apply/lib/, and downloads them again when pom.xml names another clinical-reasoning
+version. Arguments are passed to Apply unchanged, as run.sh does.
 
 .EXAMPLE
 powershell -ExecutionPolicy Bypass -File scripts/apply/run.ps1 . plan my-plan Patient/example
@@ -41,7 +45,12 @@ try {
             throw "$tool was not found on PATH. Install a JDK 17+ (for example https://adoptium.net/) and add its bin folder to PATH."
         }
     }
-    if (-not (Test-Path -LiteralPath $Lib -PathType Container)) {
+    # Download the dependencies again when pom.xml names another clinical-reasoning version.
+    $pom = [IO.File]::ReadAllText((Join-Path $Here 'pom.xml'))
+    $m = [regex]::Match($pom, '<artifactId>cqf-fhir-cr</artifactId><version>([^<]*)</version>')
+    $ver = if ($m.Success) { $m.Groups[1].Value } else { '' }
+    if (-not (Test-Path -LiteralPath (Join-Path $Lib "cqf-fhir-cr-$ver.jar") -PathType Leaf)) {
+        foreach ($d in @($Lib, $Out)) { if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force } }
         if (-not (Get-Command -Name 'mvn' -ErrorAction SilentlyContinue)) {
             throw 'mvn was not found on PATH. Install Maven from https://maven.apache.org/download.cgi; it is needed once, to download the dependencies.'
         }

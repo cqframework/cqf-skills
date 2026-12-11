@@ -1,0 +1,13 @@
+id: example.demo
+name: DemoIG
+pages:
+  index.md:
+    title: Home
+  patterns.md:
+    title: Patterns
+    patterns-demo.md:
+      title: Demo Patterns
+  changes.md:
+    title: Changes
+menu:
+  Home: index.html
