@@ -169,11 +169,12 @@ For `-go-publish`: `publication-request.json` fields, the checks, what it rebuil
 For the source IDs used in `[src: …]` citations: see [resources/SOURCES.md](resources/SOURCES.md)
 For recorded publisher runs (version, checksum, command, QA and log excerpts): see [the 3.0.4 probe](resources/probes/2026-11-14/RESULTS.md) and [the 3.0.1 probe](resources/probes/2026-10-22/RESULTS.md)
 For maintainers only (not needed to answer questions):
-- Local copies of the published sources, for the linter and the generator: `scripts/fetch-sources.sh` (see [resources/sources/README.md](resources/sources/README.md))
+- Local copies of the published sources, for the linter and the generator: `scripts/fetch-sources.sh` or, on Windows, `scripts/fetch-sources.ps1` (see [resources/sources/README.md](resources/sources/README.md))
 - Regenerate ig-parameters.md: `python3 scripts/gen_ig_parameters.py` (`--check` to verify)
 - Check citations, versions and line ranges: `python3 scripts/lint_skill_igpub.py`
 - See whether a newer release is out and which citations it touches: `python3 scripts/check_release.py`
 - Tests: `scripts/test_*.py`
+- On Windows, run `py -3` (or `python`) where these say `python3`.
 
 ## Not Yet Covered
 

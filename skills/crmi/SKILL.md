@@ -21,8 +21,10 @@ CodeSystems, SearchParameters, OperationDefinitions and example instances.
 
 The KB is generated and isn't distributed with the skill. If
 `resources/profiles/concise/VERSIONS` doesn't exist, build it once by running
-`bash scripts/build-kb.sh` from the skill folder. It needs bash, curl, tar, `python3` and network
-access to packages.fhir.org, and takes about a minute. It writes:
+`bash scripts/build-kb.sh` (macOS, Linux, Git Bash) or
+`powershell -ExecutionPolicy Bypass -File scripts/build-kb.ps1` (Windows) from the skill
+folder. It needs Python 3 (`python3`; on Windows `py -3` or `python`) and network access to
+packages.fhir.org, and takes about a minute; the bash script also needs curl and tar. It writes:
 
 - `resources/profiles/concise/`: one markdown rendering per resource. Use these.
 - `resources/profiles/full-source/`: the package JSON the renderings came from. Use it for text

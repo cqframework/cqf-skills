@@ -70,7 +70,8 @@ uses (4.15.0 keeps declaration order). For another release:
 - **Results:** R4 `$apply` returns a CarePlan holding a RequestGroup; CPG 2.0.0 and R5 return a Bundle
   per subject; clinical-reasoning's `$r5.apply` returns Parameters holding such Bundles. None returns a
   GuidanceResponse.
-- **Run it locally:** `scripts/apply/run.sh <project> plan <PlanDefinition id> Patient/<id>`
+- **Run it locally:** `scripts/apply/run.sh <project> plan <PlanDefinition id> Patient/<id>` (Windows:
+  `powershell -ExecutionPolicy Bypass -File scripts/apply/run.ps1` with the same arguments)
   ([apply.md](resources/apply.md#running-apply-locally)).
 
 ## Known Gotchas
@@ -116,6 +117,6 @@ In the specifications:
 | [resources/probes/2026-11-14/](resources/probes/2026-11-14/RESULTS.md) | The probe project and what `$apply` returned for it |
 | [scripts/apply/](scripts/apply/run.sh) | Runs `$apply` with clinical-reasoning 4.13.0 (Java 17+, Maven) |
 
-For maintainers: `scripts/fetch-sources.sh` caches the clinical-reasoning clone,
+For maintainers: `scripts/fetch-sources.sh` (Windows: `scripts/fetch-sources.ps1`) caches the clinical-reasoning clone,
 `scripts/lint_skill_pd.py` checks citations, and `scripts/check_release.py` reports which citations a new
 release touches.

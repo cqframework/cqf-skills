@@ -162,6 +162,8 @@ scripts/apply/run.sh <project folder> r5 <PlanDefinition id> Patient/<id>       
 scripts/apply/run.sh <project folder> activity <ActivityDefinition id> Patient/<id>
 ```
 
+On Windows, run `powershell -ExecutionPolicy Bypass -File scripts/apply/run.ps1` with the same arguments.
+
 It prints the result as JSON. A Library's CQL must be in its `content` (base64 `data`), as in the probes
 ([probes/2026-11-14/input/](probes/2026-11-14/input/resources)). To check the CQL itself against the test
 data first, use the VS Code CQL extension (the `vscode-cql` skill), which runs the same CQL engine family.

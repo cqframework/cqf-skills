@@ -132,4 +132,4 @@ All confirmed by probes (`resources/probes/2026-11-17/`) or the publisher's code
 | [resources/probes/2026-11-17/RESULTS.md](resources/probes/2026-11-17/RESULTS.md) | The Ant and XSLT probes, with their files |
 | [scripts/audit_template.py](scripts/audit_template.py) | Static audit of a template folder against the rules (A01 to A11) |
 | [scripts/check_release.py](scripts/check_release.py) | Weekly check: has the rules file, or the cited publisher code, changed? |
-| [scripts/lint_skill_trusted_ig_template.py](scripts/lint_skill_trusted_ig_template.py) | Lints this skill's citations; `scripts/fetch-sources.sh` caches the sources it checks against |
+| [scripts/lint_skill_trusted_ig_template.py](scripts/lint_skill_trusted_ig_template.py) | Lints this skill's citations; `scripts/fetch-sources.sh` (Windows: `scripts/fetch-sources.ps1`) caches the sources it checks against |
