@@ -59,7 +59,7 @@
     },
     {
       "name": "fhir-ig",
-      "description": "Author, publish, and package FHIR content Implementation Guides (FSH, IG Publisher, CRMI)",
+      "description": "Author, publish, and package FHIR content Implementation Guides (FSH, IG Publisher, trusted IG templates)",
       "source": "./",
       "strict": false,
       "skills": ["./skills/fsh", "./skills/ig-publisher", "./skills/trusted-ig-template"]

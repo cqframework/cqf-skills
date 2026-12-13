@@ -15,6 +15,13 @@ All notable changes to this project are documented here. The format is based on
   again as the data, content and terminology repositories, which would return each resource twice.
   The probes' results are unchanged. Found while building a demo content IG.
 
+### Fixed
+
+- README: the Claude Code install block now includes `/plugin install fhir-ig@cqf-skills`, and the
+  catalog rows for `ig-publisher` and `trusted-ig-template` give their current pins (IG Publisher
+  3.0.9; the 16 rules in `AUTHOR-RULES.md`). The `fhir-ig` plugin's description in `marketplace.json`
+  no longer lists CRMI, which is in `clinical-reasoning`. Fixes #41.
+
 ### Added
 
 - `library-reference` skill (`cql` plugin): generates a Library and Declaration Reference page for the
