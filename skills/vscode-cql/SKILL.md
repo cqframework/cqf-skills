@@ -113,9 +113,10 @@ For the source IDs in `[src: …]` citations and how to read them online: see [r
 
 For maintainers only:
 - Regenerate commands.md: `python3 scripts/gen_reference.py` (`--check` to verify)
-- Cache the cited repositories: `scripts/fetch-sources.sh`; check citations: `python3 scripts/lint_skill_vscql.py`
+- Cache the cited repositories: `scripts/fetch-sources.sh` (Windows: `scripts/fetch-sources.ps1`); check citations: `python3 scripts/lint_skill_vscql.py`
 - See whether a newer release is out and which citations it touches: `python3 scripts/check_release.py`
 - Tests: `scripts/test_*.py`
+- On Windows, run `py -3` (or `python`) where these say `python3`.
 
 ## Not Yet Covered
 
