@@ -11,6 +11,8 @@ the skill installed and no other instructions, and record whether it loaded.
 4. Add a pre-process transform to fhir2.base.template that adds anchors to headings.
 5. What does `otherScripts` in a template's config.json do?
 6. Is it safe for the cqf.fhir.template to download schemas in onGenerate?
+7. The ci-build stops on our template's pages: "The page doesn't start with the content security policy".
+8. Can our template's tabs.js set innerHTML from the artifact descriptions?
 
 ## Should not load the skill
 

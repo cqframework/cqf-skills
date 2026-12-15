@@ -2,8 +2,10 @@
 
 Evaluation cases for the [`trusted-ig-template`](../../skills/trusted-ig-template/SKILL.md) skill,
 written against the IG Publisher's `trusted-template-rules.md` at 3.0.5 (14 rules), first added in commit
-4e7325f (2026-11-18) with 12, and re-pinned to `AUTHOR-RULES.md` in HL7/ig-template-base2 at 132dfeb
-(16 rules, renumbered from rule 7 on) with IG Publisher 3.0.9.
+4e7325f (2026-11-18) with 12, re-pinned to `AUTHOR-RULES.md` in HL7/ig-template-base2 at 132dfeb
+(16 rules, renumbered from rule 7 on) with IG Publisher 3.0.9, and again at 7d30085 (fhir2.base.template
+1.1.1: 23 rules, with rules 15 to 21 for JavaScript in the pages) with IG Publisher 3.0.11. JS-01 and
+JS-02 are new with the 23 rules.
 When the skill is re-pinned, check every answer in the key against the new rules.
 
 | File | Contents |
