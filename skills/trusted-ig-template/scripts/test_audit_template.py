@@ -65,6 +65,16 @@ PAGES = """<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/T
   <xsl:template match="@*|node()"><xsl:copy><xsl:apply-templates select="@*|node()"/></xsl:copy></xsl:template>
 </xsl:stylesheet>
 """
+PAGEBEGIN = """<html>
+  <head>{% comment %}The content security policy, first (rule 18){% endcomment %}{% if site.data.fhir.csp %}<meta http-equiv="Content-Security-Policy" content="{{site.data.fhir.csp | escape}}"/>{% endif %}
+    <title>{{ site.data.fhir.ig.title | escape }}</title>
+    <script type="text/javascript" src="fhir-table-scripts.js"> </script>
+    <script type="text/javascript" src="fhir-publisher-scripts.js"> </script>
+    <script type="text/javascript" src="assets/js/tabs.js"> </script>
+    <script type="application/json" id="info">{"a": 1}</script>
+  </head>
+  <body><a href="#" data-fhir-action="toggle" data-fhir-target="{{ page.id | escape }}">x</a>
+"""
 CONFIG = {
     "script": "scripts/ant.xml",
     "otherScripts": ["scripts/common.xml"],
@@ -84,6 +94,8 @@ def template(tmp_path: Path, **override) -> Path:
         "scripts/groupings.txt": "a=b\n",
         "content/assets/css/site.css": "body {}\n",
         "includes/header.html": "<div/>\n",
+        "includes/fragment-pagebegin.html": PAGEBEGIN,
+        "content/assets/js/tabs.js": "document.querySelectorAll('[data-fhir-action]').forEach(function (e) {});\n",
     }
     files.update(override)
     root = tmp_path / "t"
@@ -200,6 +212,17 @@ def test_jekyll_plugin(tmp_path):
     assert codes(root) == {"A09"}
 
 
+def test_jekyll_config_ignored(tmp_path):
+    # from 3.0.10 a template's _config.yml is ignored: a warning to remove it (rule 13)
+    root = template(tmp_path, **{"content/_config.yml": "title: x\n"})
+    assert codes(root) == set() and "A09" in warn_codes(root)
+
+
+def test_server_side_file(tmp_path):
+    root = template(tmp_path, **{"content/x.php.txt": "<?php ?>\n", "content/.htaccess": "x\n"})
+    assert codes(root) == {"A09"} and sum(f.code == "A09" for f in A.audit(root)) == 2
+
+
 def test_jekyll_config_plugins(tmp_path):
     root = template(tmp_path, **{"content/_config.yml": "title: x\nplugins:\n  - jekyll-x\n"})
     assert codes(root) == {"A09"}
@@ -288,8 +311,15 @@ def test_liquid_dynamic_include(tmp_path):
 
 
 def test_liquid_value_in_script(tmp_path):
+    # an inline script is refused whatever is in it (rule 15)
     root = template(tmp_path, **{"layouts/default.html": "<script>var t = {{ site.data.ig.title | jsonify }};</script>\n"})
-    assert codes(root) == {"A13"}
+    assert codes(root) == {"A14"}
+
+
+def test_liquid_value_in_data_block(tmp_path):
+    # a data block doesn't run, but a value can still end it (rule 14)
+    html = '<script type="application/json">{"t": {{ site.data.ig.title | jsonify }}}</script>\n'
+    assert codes(template(tmp_path, **{"layouts/default.html": html})) == {"A13"}
 
 
 def test_liquid_unescaped_value(tmp_path):
@@ -309,3 +339,95 @@ def test_liquid_publisher_placeholders_and_include_parameters(tmp_path):
     html = ("{% include fragment-intro.html type='{{[type]}}' id='{{[id]}}' %}\n"
             "{% include {{[id]}}-summary.xhtml %}\n")
     assert "A13" not in codes(template(tmp_path, **{"layouts/layout-profile.html": html}))
+
+
+# ---- the pages' scripts (rules 15 to 21)
+
+def test_clean_pages_have_no_page_findings(tmp_path):
+    findings = A.audit(template(tmp_path))
+    assert [str(f) for f in findings if f.code in ("A14", "A15", "A16", "A17")] == []
+
+
+def test_inline_script(tmp_path):
+    findings = [f for f in A.audit(template(tmp_path, **{"includes/x.html": "<script>init();</script>\n"}))
+                if f.level == "ERROR"]
+    assert [(f.code, f.rule) for f in findings] == [("A14", "15")]
+
+
+def test_script_sources(tmp_path):
+    html = ('<script src="https://example.org/x.js"></script>\n'
+            '<script src="https://www.googletagmanager.com/gtm.js?id=GTM-ABC"></script>\n'
+            '<script src="/assets/js/x.js"></script>\n'
+            '<script src="assets/js/%2e%2e/x.js"></script>\n'
+            '<script src="JaVa\tScript:alert(1)"></script>\n'
+            '<script src="https://www.googletagmanager.com/gtag/js?id=G-ABC123"></script>\n'
+            '<script src="https://hl7.org/fhir/history-cm.js"></script>\n'
+            '<script src="{{site.data.info.assets | escape}}assets/js/x.js"></script>\n')
+    findings = [f for f in A.audit(template(tmp_path, **{"includes/x.html": html})) if f.code == "A14"]
+    assert [(f.level, f.rule, f.where) for f in findings] == [("ERROR", "16", f"includes/x.html:{n}") for n in range(1, 6)]
+
+
+def test_analytics_id_from_a_value(tmp_path):
+    html = '<script src="https://www.googletagmanager.com/gtag/js?id={{ site.data.ga | url_encode }}"></script>\n'
+    root = template(tmp_path, **{"includes/x.html": html})
+    assert "A14" not in codes(root) and "A14" in warn_codes(root)
+
+
+def test_publisher_scripts_missing(tmp_path):
+    page = PAGEBEGIN.replace('    <script type="text/javascript" src="fhir-publisher-scripts.js"> </script>\n', "")
+    findings = [f for f in A.audit(template(tmp_path, **{"includes/fragment-pagebegin.html": page})) if f.code == "A14"]
+    assert [(f.level, f.rule) for f in findings] == [("ERROR", "17"), ("WARN", "17")]
+
+
+def test_event_handler(tmp_path):
+    html = '<a href="#" onClick="toggle()">x</a>\n<button ONLOAD=x>y</button>\n'
+    findings = [f for f in A.audit(template(tmp_path, **{"includes/x.html": html})) if f.level == "ERROR"]
+    assert [(f.code, f.rule) for f in findings] == [("A15", "18"), ("A15", "18")]
+
+
+def test_csp_not_first(tmp_path):
+    page = PAGEBEGIN.replace("{% if site.data.fhir.csp %}", '<meta charset="utf-8"/>{% if site.data.fhir.csp %}')
+    assert codes(template(tmp_path, **{"includes/fragment-pagebegin.html": page})) == {"A15"}
+
+
+def test_csp_missing_from_a_page_with_its_own_head(tmp_path):
+    html = "<html><head><title>Search</title></head><body/></html>\n"
+    findings = [f for f in A.audit(template(tmp_path, **{"content/searchform.html": html})) if f.level == "ERROR"]
+    assert [(f.code, f.where) for f in findings] == [("A15", "content/searchform.html:1")]
+
+
+def test_urls_that_run_script(tmp_path):
+    html = ('<a href=" JAVA&#9;script:x">a</a>\n<a href="vbscript:x">b</a>\n<base href="https://example.org/"/>\n'
+            '<iframe srcdoc="x"></iframe>\n<iframe src="data:text/html,x"></iframe>\n'
+            '<meta http-equiv="refresh" content="0; url=javascript:x"/>\n<a href="https://example.org/">ok</a>\n')
+    findings = [f for f in A.audit(template(tmp_path, **{"includes/x.html": html})) if f.code == "A16"]
+    assert [f.where for f in findings] == [f"includes/x.html:{n}" for n in (1, 2, 3, 4, 5, 6)]
+
+
+def test_files_that_are_not_pages(tmp_path):
+    root = template(tmp_path, **{"content/a.xml": '<?xml version="1.0"?>\n<?xml-stylesheet href="x.xsl"?>\n<a/>\n',
+                                 "content/b.svgz": "x", "content/c.dat": "  <html><script>x</script></html>\n",
+                                 "content/d.dat": "plain\n"})
+    findings = [(f.level, f.where) for f in A.audit(root) if f.code == "A16"]
+    assert sorted(findings) == [("ERROR", "content/a.xml"), ("ERROR", "content/b.svgz"), ("WARN", "content/c.dat")]
+
+
+def test_markdownify_in_js_and_data(tmp_path):
+    root = template(tmp_path, **{"content/assets/js/d.js": "---\n---\nvar d = {{ site.data.ig.description | markdownify | jsonify }};\n",
+                                 "data/x.yml": "d: '{{ page.description | markdownify }}'\n"})
+    findings = [(f.code, f.rule, f.level) for f in A.audit(root) if f.code == "A17"]
+    assert sorted(findings) == [("A17", "14", "ERROR"), ("A17", "20", "ERROR")]
+
+
+def test_front_matter_values_need_jsonify(tmp_path):
+    js = "---\n---\nvar a = {{ site.data.ig.title | jsonify }};\nvar b = '{{ site.data.ig.name }}';\n"
+    findings = [f for f in A.audit(template(tmp_path, **{"content/assets/js/d.js": js})) if f.code == "A17"]
+    assert [(f.level, f.rule, f.where) for f in findings] == [("WARN", "20", "content/assets/js/d.js:4")]
+
+
+def test_script_inserts_html(tmp_path):
+    js = ("cell.innerHTML = row.title;\n$('#x').html(row.d);\ncell.textContent = row.title;\n"
+          "x.innerHTML === y;\nvar r = /eval(?:cmd)?/;\nel.insertAdjacentHTML('beforeend', '<a onclick=\"x\">');\n")
+    findings = [(f.code, f.rule, f.message.split(' ')[0]) for f in A.audit(template(tmp_path, **{"content/assets/js/t.js": js}))
+                if f.code in ("A15", "A17")]
+    assert sorted(findings) == [("A15", "18", "1"), ("A17", "21", "3")]

@@ -14,6 +14,19 @@ All notable changes to this project are documented here. The format is based on
   "Only the NOT modifier is supported on tokens at this time". It no longer passes the repository
   again as the data, content and terminology repositories, which would return each resource twice.
   The probes' results are unchanged. Found while building a demo content IG.
+- `trusted-ig-template` skill: re-pinned to the 23 rules of `AUTHOR-RULES.md` in HL7/ig-template-base2
+  at 7d30085 (BASE2-1.1.1, as in fhir2.base.template 1.1.1), IG Publisher 3.0.11 and org.hl7.fhir.core
+  7.0.10. The rules add rules 15 to 21 for JavaScript in the pages (no inline scripts, scripts only from
+  the template's `content/`, `fhir-publisher-scripts.js` on every page, no event handlers, the content
+  security policy first in `<head>`, no URL that runs script, `jsonify` in front-matter scripts, no
+  HTML built from IG data in scripts), widen rule 13 to Jekyll configuration and files a web server
+  runs, say kramdown is not trusted (rule 14), and renumber the last two (now 22 and 23; review covers
+  `.js` files). `rules.md`, `publisher-trust.md` (Jekyll's own configuration, the pages' script checks,
+  the trusted list), `review.md` and `SKILL.md` follow, and every publisher citation is re-read at 3.0.11.
+  `scripts/audit_template.py` adds A14 to A17 for the pages' scripts, and A09 reports a `_config.yml`
+  and server files; tests for each. The evals' answers are updated, with two new questions (JS-01,
+  JS-02), and the TK-01 reference no longer ships a `_config.yml`. The probes still hold: 3.0.11 uses the
+  same Ant and Saxon. Fixes #45.
 
 ### Fixed
 

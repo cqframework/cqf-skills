@@ -15,12 +15,12 @@ SOURCES = (SKILL / "resources" / "SOURCES.md").read_text(encoding="utf-8")
 def test_read_pins():
     pins = C.read_pins(SOURCES)
     assert [(p.sid, p.repo, p.branch) for p in pins] == [
-        ("BASE2-1.0.0", "HL7/ig-template-base2", "main"),
-        ("PUB-3.0.9", "HL7/fhir-ig-publisher", "master"),
-        ("CORE-7.0.9", "hapifhir/org.hl7.fhir.core", "release")]
+        ("BASE2-1.1.1", "HL7/ig-template-base2", "main"),
+        ("PUB-3.0.11", "HL7/fhir-ig-publisher", "master"),
+        ("CORE-7.0.10", "hapifhir/org.hl7.fhir.core", "release")]
     assert all(re.fullmatch(r"[0-9a-f]{40}", p.sha) for p in pins)
-    assert pins[0].sha.startswith("132dfeb")
-    assert pins[1].sha.startswith("38ebb47")
+    assert pins[0].sha.startswith("7d30085")
+    assert pins[1].sha.startswith("faaea65")
 
 
 def test_pins_agree_across_the_skill():
