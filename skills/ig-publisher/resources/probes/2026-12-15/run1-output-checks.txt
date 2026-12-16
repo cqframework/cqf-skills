@@ -1,0 +1,58 @@
+# Checks on the run 1 output (commands, then results; paths relative to the IG copy)
+
+## template/liquid
+$ ls template/liquid | wc -l; ls template/liquid/*.liquid
+80
+template/liquid/ActivityDefinition.liquid
+template/liquid/Group.liquid
+template/liquid/Library.liquid
+template/liquid/Measure.liquid
+template/liquid/PlanDefinition.liquid
+
+## Jekyll configuration files in the IG and template (none)
+$ find . -name '_config.y*' -not -path './output/*'
+0
+
+## Where cql.js comes from
+$ grep -n cql.js input/includes/fragment-header.html; ls input/images/cql.js
+5:<script type="text/javascript" src="cql.js"> </script>
+input/images/cql.js
+
+## Pages: root (language redirects) and en/
+$ ls output/*.html | wc -l; ls output/en/*.html | wc -l
+986
+1053
+$ grep -c 'src="cql.js"' output/index.html output/en/index.html
+output/index.html:0
+output/en/index.html:1
+
+## Content security policy in the pages (none in this local build)
+$ grep -l Content-Security-Policy output/en/*.html | wc -l
+0
+
+## ignoreWarnings.txt, before (EX-DQM-CMS-2025 at 46b11c3) and after the build
+$ diff <(git show 46b11c35:input/ignoreWarnings.txt) input/ignoreWarnings.txt | cut -c1-260
+5c5
+< ERROR: ImplementationGuide/cms.madie: ImplementationGuide.definition.extension[10].extension[0].value.ofType(string): The value provided ('path-liquid-ig') was not found in the value set 'ig-parameters Codes ValueSet' (http://hl7.org/fhir/tools/ValueSet/ig-p
+---
+> ERROR: ImplementationGuide/cms.madie: ImplementationGuide.definition.extension[10].extension[0].value.ofType(string): The value provided ('path-liquid-ig') is not in the value set 'ig-parameters Codes ValueSet' (http://hl7.org/fhir/tools/ValueSet/ig-paramete
+7c7
+< ERROR: ImplementationGuide/cms.madie: ImplementationGuide.definition.extension[42].extension[0].value.ofType(code): The value provided ('path-liquid-ig') was not found in the value set 'ig-parameters Codes ValueSet' (http://hl7.org/fhir/tools/ValueSet/ig-par
+---
+> ERROR: ImplementationGuide/cms.madie: ImplementationGuide.definition.extension[42].extension[0].value.ofType(code): The value provided ('path-liquid-ig') is not in the value set 'ig-parameters Codes ValueSet' (http://hl7.org/fhir/tools/ValueSet/ig-parameters
+
+## qa.compare.txt counts (suppressed messages included) and qa.json
+err = 1510, warn = 3843, info = 6532, broken links = 27
+"errs" : 1510
+"warnings" : 2555
+"hints" : 248
+"suppressed-hints" : 6453
+"suppressed-warnings" : 1288
+
+## CQL: ELM generation failures
+$ grep -c "Unknown FHIRTypes code 'Any'" run1-log.txt
+95
+
+## FHIRPath messages
+$ grep -ci fhirpath output/qa.txt
+0

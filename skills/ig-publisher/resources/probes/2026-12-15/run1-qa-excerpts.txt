@@ -1,0 +1,31 @@
+# Lines from output/qa.txt (paths shortened to <probe>)
+
+## Header
+DraftDQMContentCMSDerived : Validation Results
+=========================================
+
+err = 1510, warn = 2555, info = 248, broken links = 1
+IG Publisher Version: 3.0.11
+Generated Tue Dec 15 17:46:04 MST 2026. FHIR version 4.0.1 for madie.cms.gov.dqms#2025.1.0 (canonical = https://madie.cms.gov)
+
+## The three DESCRIPTION_RAW_HTML errors, with their files
+== input\resources\measure\CMS832FHIRHHAKI.json ==
+ERROR: Measure.group[0].population[2].description: The description contains raw html, which isn't allowed (descriptions are markdown, and reach the pages in ways that can't be checked)
+== input\resources\measure\CMS871FHIRHHHyper.json ==
+ERROR: Measure.group[0].population[0].description: The description contains raw html, which isn't allowed (descriptions are markdown, and reach the pages in ways that can't be checked)
+== input\resources\measure\CMS871FHIRHHHyper.json ==
+ERROR: Measure.group[0].population[3].description: The description contains raw html, which isn't allowed (descriptions are markdown, and reach the pages in ways that can't be checked)
+
+## The path-liquid-ig errors
+ERROR: ImplementationGuide/madie.cms.gov.dqms: ImplementationGuide.definition.extension[13].extension[0].value.ofType(code): The System URI could not be determined for the code 'path-liquid-ig' in the ValueSet 'http://hl7.org/fhir/tools/ValueSet/ig-parameters|1.3.1'
+ERROR: ImplementationGuide/madie.cms.gov.dqms: ImplementationGuide.definition.extension[13].extension[0].value.ofType(code): The value provided ('path-liquid-ig') is not in the value set 'ig-parameters Codes ValueSet' (http://hl7.org/fhir/tools/ValueSet/ig-parameters|1.3.1), and a code is required from this value set  (error message = The System URI could not be determined for the code 'path-liqui
+
+## Committed scripts
+ERROR: ImplementationGuide: The IG's repository has 21 scripts or programs in its root folder (<probe>\ig): _build.bat, _bundlescripts.bat, _extractAllMATBundles.bat, _extractAllMATBundles.sh, _extractBundleResources.bat, _extractBundleResources.sh, _extractMATBundle.bat, _extractMATBundle.sh, _gencontinuous.bat, _gencontinuous.sh, .... Scripts and programs don't belong in an IG's repository: they arrive with every pull, and people run them out of habit, so anyone who can change the repository can run code on the computer of everyone who builds the IG. Remove them from the repository (people w
+
+## Script warnings: count, scripts named, and the first three
+1052
+   1052 The script 'cql.js'
+WARNING: <probe>\ig\output\en\ImplementationGuide-madie.cms.gov.dqms.change.history.html#/html/body/div/div/script: The script 'cql.js' did not come from a trusted template or the IG publisher: an IG can't provide its own scripts (this is not allowed on the HL7 ci-build)
+WARNING: <probe>\ig\output\en\ImplementationGuide-madie.cms.gov.dqms.html#/html/body/div/div/script: The script 'cql.js' did not come from a trusted template or the IG publisher: an IG can't provide its own scripts (this is not allowed on the HL7 ci-build)
+WARNING: <probe>\ig\output\en\ImplementationGuide-madie.cms.gov.dqms.json.html#/html/body/div/div/script: The script 'cql.js' did not come from a trusted template or the IG publisher: an IG can't provide its own scripts (this is not allowed on the HL7 ci-build)

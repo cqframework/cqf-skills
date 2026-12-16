@@ -27,6 +27,22 @@ All notable changes to this project are documented here. The format is based on
   and server files; tests for each. The evals' answers are updated, with two new questions (JS-01,
   JS-02), and the TK-01 reference no longer ships a `_config.yml`. The probes still hold: 3.0.11 uses the
   same Ant and Saxon. Fixes #45.
+- `ig-publisher` skill: re-pinned to IG Publisher 3.0.11, org.hl7.fhir.core 7.0.10 and
+  cqf.fhir.template 2.2.0 on fhir2.base.template 1.1.1 (hl7.fhir.uv.tools 1.3.1 and the CQL translator,
+  4.9.0, are unchanged). Of 344 citations of the publisher, core, its docs and the templates, 329 had the
+  same text (184 at new lines); the other 15 were re-read. New: a "Active content in pages" section in
+  `running.md` (what 3.0.10 refuses in an IG's own pages, files and descriptions, and how strict each
+  build is), the `-publish-allow-active-content` flag, the language check on `i18n-default-lang` and
+  `i18n-lang`, FHIRPath type names being case-sensitive (and `fhirpath-types-case-insensitive`), the
+  `ignoreWarnings.txt` changes (old wording rewritten on load, fatal messages never suppressed,
+  `qa.compare.txt`), the publication process's server-file check and escaped publish box, the
+  special-code-systems token, the trusted list in 3.0.10 and 3.0.11, and what fhir2.base.template 1.1.x
+  changes (it needs 3.0.10 or later). The stale-file bug in `-go-publish` is marked fixed in 3.0.10.
+  `ig-parameters.md` is regenerated and lists `fhirpath-types-case-insensitive` and
+  `signatures-agent-who`. PROBES-2026-12-15 builds the example IG on 3.0.11 with cqf.fhir.template 2.2.0:
+  the chain loads, the IG's own `cql.js` gives 1052 warnings that would stop the ci-build, three Measure
+  descriptions with raw HTML are new errors, and the publisher rewrites two lines of its
+  `ignoreWarnings.txt`. Fixes #46.
 
 ### Fixed
 

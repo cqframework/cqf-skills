@@ -1,0 +1,11 @@
+# Lines from the run 1 log (paths shortened to <probe>; timings dropped)
+1:FHIR IG Publisher Version 3.0.11 (Git# faaea65c941a). Built 2026-12-09T22:18:56.871Z (6 days old)
+4:Parameters: -ig <probe>/ig -no-errors -package-cache-folder <probe>/pkgcache
+15:Load Template from cqf.fhir.template#2.2.0
+22: Load Template from fhir2.base.template#1.1.1
+31:Updated suppressed messages in <probe>\ig\input\ignoreWarnings.txt to match changed validator message wording
+43:Connect to Terminology Server at https://tx.fhir.org (ecosystem: https://ecosystem.hl7.org/tx-reg)
+468:Run Template
+478:Run jekyll: jekyll build --safe --source "<probe>\ig\temp\pages" --config "<probe>\tmp\jekyll-publisher-17527989481578058693.yml" --destination "<probe>\ig\output" (in folder <probe>\ig\temp\pages)
+494:Jekyll: done in 66.976 seconds.
+643:Errors: 1510, Warnings: 2555, Info: 248, Broken Links: 1
