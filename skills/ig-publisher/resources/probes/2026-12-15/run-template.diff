@@ -1,0 +1,13 @@
+--- a/ig.ini	2026-12-15 17:13:02.025209900 -0700
++++ b/ig.ini	2026-12-15 17:13:02.093674600 -0700
+@@ -1,5 +1,5 @@
+-[IG]
+-ig = input/dqm-content-cms-2025.xml
+-template = cqf.fhir.template#0.7.1
+-usage-stats-opt-out = false
+-fhir-version=4.0.1
++[IG]
++ig = input/dqm-content-cms-2025.xml
++template = cqf.fhir.template#2.2.0
++usage-stats-opt-out = false
++fhir-version=4.0.1
