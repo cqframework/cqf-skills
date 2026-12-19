@@ -19,14 +19,14 @@
     {
       "name": "cql-mcp",
       "description": "CQL MCP server (validate, run, inspect ELM, run test suites, step-through debugging) with its usage skill, maintained in cqframework/cql-mcp",
-      "version": "0.1.0-rc.2",
+      "version": "0.1.0-rc.3",
       "homepage": "https://github.com/cqframework/cql-mcp",
       "license": "Apache-2.0",
       "source": {
         "source": "github",
         "repo": "cqframework/cql-mcp",
-        "ref": "v0.1.0-rc.2",
-        "sha": "a2895f0ca2632845b305e70e274bce7c447cfbcf"
+        "ref": "v0.1.0-rc.3",
+        "sha": "5998b20c32ef42b39c764999506fb5bdd23d8c4e"
       },
       "skills": ["./skills/cql-mcp"],
       "mcpServers": {
@@ -34,7 +34,7 @@
           "command": "npx",
           "args": [
             "-y",
-            "--package=https://github.com/cqframework/cql-mcp/releases/download/v0.1.0-rc.2/cqframework-cql-mcp-0.1.0-rc.2.tgz",
+            "--package=https://github.com/cqframework/cql-mcp/releases/download/v0.1.0-rc.3/cqframework-cql-mcp-0.1.0-rc.3.tgz",
             "cql-mcp"
           ],
           "env": {

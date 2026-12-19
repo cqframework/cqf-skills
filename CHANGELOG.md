@@ -8,6 +8,24 @@ All notable changes to this project are documented here. The format is based on
 
 ### Changed
 
+- `vscode-cql` skill: re-pinned to vscode-cql 1.1.0 (released 2026-12-18 as a VS Code Marketplace
+  pre-release; the stable release is still 1.0.0) and the cql-language-server 5.2.0 it downloads (CQL
+  5.9.0, clinical reasoning 4.18.0), and to the wiki at 926c7d7. The skill says 1.1.0 is a pre-release
+  and marks where 1.0.0 differs. New in the text: test case validation (the Validate Test Case
+  Resources command, the `validation` settings in `config.jsonc` for on-save and before-execution
+  checks, and FHIR profile validation), and the PlanDefinition and Questionnaire viewer. Also: 1.1.0
+  reads a MeasureReport's `cqm-testCaseDescription` as well as `cqfm-testCaseDescription`; the
+  `config.jsonc` schema now applies to `config.json` too and knows `validation`, but still flags six
+  valid keys; the debugger runs the `beforeExecute` check; the build adds a vite webview. Ten
+  extension citations and one language server citation changed and were re-read; the rest only moved.
+- `madie` skill: re-pinned to vscode-cql 1.1.0 (VSCQL-8053226), cql-language-server 5.2.0
+  (CQLLS-b8f4b05) and cql-mcp 0.1.0-rc.3 (CQLMCP-5998b20). `vscode.md` says that 1.1.0 reads MADiE's
+  CQM test case description, and that cql-mcp's lookup by hash now returns the newest run.
+- `cql-mcp` plugin: moved to cqframework/cql-mcp `v0.1.0-rc.3` (a pre-release, 2026-12-18), which
+  runs cql-language-server 5.2.0. From rc.3 its `latest-` and `previous-` run pointers also hold the
+  run's timestamp; `cql_mcp_runs.py` (shared by the `cql` and `madie` skills) now reads the run with
+  that hash and timestamp, so a `previous-` pointer no longer resolves to a newer re-run. Pointers
+  without a timestamp still resolve to the newest run with the hash.
 - `plan-definition` and `questionnaire` skills: re-pinned to clinical-reasoning 4.18.0 (released
   2026-12-15, with the CQL translator and engine 5.9.0). Every cited line of its code is unchanged, so
   only the source ID and commit change (CR-4.18.0). From 4.18.0, `cqf-fhir-cql` and `cqf-fhir-utility`

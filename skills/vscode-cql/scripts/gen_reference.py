@@ -20,8 +20,8 @@ from pathlib import Path
 SKILL = Path(__file__).resolve().parent.parent
 OUT = SKILL / "resources" / "commands.md"
 REPO = "cqframework/vscode-cql"
-REF = "v1.0.0"
-SOURCE_ID = "VSCQL-1.0.0"
+REF = "v1.1.0"
+SOURCE_ID = "VSCQL-1.1.0"
 URL = f"https://raw.githubusercontent.com/{REPO}/{REF}/package.json"
 
 # Where a menu contribution puts a command, in words.

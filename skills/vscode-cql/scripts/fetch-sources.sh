@@ -14,9 +14,9 @@ CACHE_DIR="${VSCQL_SKILL_CACHE:-$HOME/.cache/vscode-cql-skill}"
 
 # id | owner/repo | ref | cache name
 REPOS=(
-  "VSCQL-1.0.0|cqframework/vscode-cql|v1.0.0|vscode-cql"
-  "CQLLS-5.0.0|cqframework/cql-language-server|v5.0.0|cql-language-server"
-  "WIKI-030e98c|cqframework/vscode-cql.wiki|030e98c76e8452e67f99d9507768fb2eb4814e2e|vscode-cql.wiki"
+  "VSCQL-1.1.0|cqframework/vscode-cql|v1.1.0|vscode-cql"
+  "CQLLS-5.2.0|cqframework/cql-language-server|v5.2.0|cql-language-server"
+  "WIKI-926c7d7|cqframework/vscode-cql.wiki|926c7d78c00c4756c6035b319ad723893682c2b1|vscode-cql.wiki"
 )
 
 mkdir -p "$CACHE_DIR"

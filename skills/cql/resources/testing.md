@@ -107,8 +107,10 @@ python3 scripts/check_test_library.py input/cql/MyLibraryTests.cql .cql-debug/te
 
 A cql-mcp run's per-case `status` says only whether the case errored, not whether its tests passed,
 so check the run with this script too. cql-mcp names a suite's latest run by a hash of the suite, the
-library and the patient ids, which a re-run on the same cases repeats; the script reads the newest
-run with that hash (see [`scripts/cql_mcp_runs.py`](../scripts/cql_mcp_runs.py)).
+library and the patient ids, which a re-run on the same cases repeats. From cql-mcp 0.1.0-rc.3 the
+`latest-` and `previous-` pointers also hold the run's timestamp, and the script reads that run; with
+an older pointer it reads the newest run with the hash (see
+[`scripts/cql_mcp_runs.py`](../scripts/cql_mcp_runs.py)).
 
 ## Expected values that surprise
 
