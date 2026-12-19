@@ -8,6 +8,15 @@ All notable changes to this project are documented here. The format is based on
 
 ### Changed
 
+- `plan-definition` and `questionnaire` skills: re-pinned to clinical-reasoning 4.18.0 (released
+  2026-12-15, with the CQL translator and engine 5.9.0). Every cited line of its code is unchanged, so
+  only the source ID and commit change (CR-4.18.0). From 4.18.0, `cqf-fhir-cql` and `cqf-fhir-utility`
+  are Kotlin Multiplatform modules, so `scripts/apply/pom.xml` and `scripts/sdc/pom.xml` also name
+  their `-jvm` artifacts; without them the harnesses don't compile. New probe records
+  (PROBES-2026-12-19) re-run every earlier probe on 4.18.0: one result changed, as `'abc'.matches('b')`
+  in `text/fhirpath` is now true (the CQL engine 5.9.0 matches partially), and expression compile errors
+  now give a position in the generated library. The skills say that cql-language-server 5.2.0 (VS Code
+  CQL 1.1.0, a pre-release) uses 4.18.0, while 5.0.0 (the stable extension) still uses 4.13.0.
 - `cql` skill: re-pinned to the cqframework translator and engine 5.9.0 (CQFW-5.9.0). A new probe
   record, PROBES-2026-12-19, re-runs every 2026-10-22 and 2026-11-14 library on 5.4.0, 5.5.0, 5.6.1,
   5.7.0, 5.8.0 and 5.9.0 with the same harness. 5.9.0 fixes eight gotchas: Integer and Long overflow
