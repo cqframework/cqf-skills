@@ -1,7 +1,7 @@
 # CQL Intervals: Bounds, Null Bounds and Validity
 
 Baseline: CQL 1.5.3. Untagged statements hold in 1.4, 1.5.3 and 2.0.0.
-Sources: CQL-1.4, CQL-1.5.3, CQL-2.0.0, CQL-TESTS, CQFW-5.4.0, PROBES-2026-10-22, CQLWIKI
+Sources: CQL-1.4, CQL-1.5.3, CQL-2.0.0, CQL-TESTS, CQFW-5.9.0, CQFW-5.4.0, PROBES-2026-10-22, PROBES-2026-12-19, CQLWIKI
 
 Open and closed bounds, null bounds, the "maximum" and "unknown" intervals, invalid intervals, and
 how interval operators treat null bounds. Source IDs are in [SOURCES.md](SOURCES.md). The interval
@@ -9,7 +9,9 @@ operators themselves (`before`, `meets`, `starts`, `union`, …) are summarised 
 [operators.md](operators.md#timing--interval-operators).
 
 Observed behaviour comes from translator and engine 5.4.0 through a language server that compiles
-with list promotion and demotion disabled [src: PROBES-2026-10-22 RESULTS.md §1].
+with list promotion and demotion disabled [src: PROBES-2026-10-22 RESULTS.md §1]. The same probes
+were re-run on 5.5.0, 5.6.1, 5.7.0, 5.8.0 and 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Method]; a
+result holds at 5.9.0 unless the text says it changed.
 
 ## Bounds
 
@@ -71,19 +73,24 @@ over the low bound.
   than or equal to the starting boundary (@2026-01-01).`
 - **Probe:** `testTqIntervalMixedDate`, against `testTqIntervalMixedDateLocal` (the high bound at
   `-04:00`) and `testTqIntervalMixedDateLater` (a later day), which both build the interval;
-  `@2026-01-01 <= @2026-01-02T00:00:00Z` is `null` [src: PROBES-2026-10-22 RESULTS.md §46].
+  `@2026-01-01 <= @2026-01-02T00:00:00Z` is `null` [src: PROBES-2026-10-22 RESULTS.md §46]. Engine
+  5.9.0 builds the interval (`Interval[@2026-01-01, @2026-01-02T00:00:00]`): it rejects an interval
+  only when the start is known to be after the end
+  [src: CQFW-5.9.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/runtime/Interval.kt:126-145]
+  [src: PROBES-2026-12-19 RESULTS.md §Mixed Date and DateTime bounds].
 - **Spec:** the end "must be greater than or equal to the starting boundary" (above); silent on a
   comparison that is null. At 1.5.3 it is null: normalised to `-04:00`, the high bound is 20:00 on
   1 January, the day matches, and the converted Date has no hour. **1.4:** the Date is midnight, so
   the interval is valid.
 - **Well-formed?** Yes.
-- **Layer:** spec gap; the engine treats a null bound comparison as invalid, and whether it is null
-  depends on the evaluation offset (environment).
+- **Layer:** spec gap; engine 5.4.0 to 5.8.0 treats a null bound comparison as invalid, and whether
+  it is null depends on the evaluation offset (environment).
 - **Evidence:** the ELM is correct; the controls differ by one value each.
 - **Workaround:** give both bounds the same type and precision, with explicit offsets, for example
   two DateTimes such as `Interval[@2026-03-01T00:00:00Z, @2026-04-01T00:00:00Z]`
   [src: PROBES-2026-10-22 RESULTS.md §48].
-- **Affects:** engine 5.4.0; depends on the evaluation offset.
+- **Affects:** engine 5.4.0 to 5.8.0, depending on the evaluation offset; fixed in 5.9.0
+  [src: PROBES-2026-12-19 RESULTS.md §Mixed Date and DateTime bounds].
 
 ## A null bound: `Interval[x, null]` vs `Interval[x, null)`
 
@@ -185,22 +192,25 @@ selector rule is an inference, not spec text.
 
 #### Gotcha: an interval with a null bound fails `is Interval<T>`
 
-- **Symptom:** `Interval[1, null] is Interval<Integer>` is `false`, open or closed. Logic that tests
-  the type before using the interval skips it silently.
+- **Symptom:** on engine 5.4.0, `Interval[1, null] is Interval<Integer>` is `false`, open or closed.
+  Logic that tests the type before using the interval skips it silently. From 5.5.0 it is `true`;
+  `Interval[null as Integer, null as Integer] is Interval<Integer>` stays `false` until 5.9.0, which
+  gives `true` [src: PROBES-2026-12-19 RESULTS.md §Null bounds and is].
 - **Probe:** `testTqIntervalNullBoundIs`, against `Interval[1, 5] is Interval<Integer>`, which is
   `true` [src: PROBES-2026-10-22 RESULTS.md §47].
 - **Spec:** silent (above).
 - **Well-formed?** Yes.
 - **Layer:** spec gap; engine 5.4.0's choice.
-- **Evidence:** the engine tests both bounds against the point type, and a null bound fails
+- **Evidence:** engine 5.4.0 tests both bounds against the point type, and a null bound fails
   [src: CQFW-5.4.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/IsEvaluator.kt:104-121].
-  Upstream changed this after 5.4.0 so that the bound that is present decides, in a commit dated
-  2026-10-08 that is in no release yet. With both bounds null the result is also `false`, because
-  the engine treats that interval as null (below).
+  From 5.5.0 the bound that is present decides; with both bounds null, 5.5.0 to 5.8.0 still give
+  `false`, because they treat that interval as null (below). 5.9.0 lets the interval's declared
+  point type decide [src: CQFW-5.9.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/IsEvaluator.kt:104-121].
 - **Workaround:** test the bound that is present instead of the interval: `Interval[1, null].low is
   Integer` is `true` [src: PROBES-2026-10-22 RESULTS.md §52]. Or avoid the type test where the
   static type already says it.
-- **Affects:** engine 5.4.0.
+- **Affects:** engine 5.4.0; with both bounds null, 5.4.0 to 5.8.0
+  [src: PROBES-2026-12-19 RESULTS.md §Null bounds and is].
 
 ## Both bounds null: the maximum and the unknown interval
 
@@ -230,9 +240,14 @@ Sources: [src: CQL-TESTS CqlIntervalOperatorsTest.xml TestIntegerInMaxIntervalTr
 
 #### Gotcha: an interval with both bounds null evaluates to null
 
-- **Symptom:** `5 in Interval[null as Integer, null as Integer]` is `false`, and `overlaps`,
-  `starts`, `union`, `start of` and `point from` on it are all `null`, whether the brackets are open
-  or closed and whether the nulls are typed.
+- **Symptom:** on engine 5.4.0 to 5.8.0, `5 in Interval[null as Integer, null as Integer]` is
+  `false`, and `overlaps`, `starts`, `union`, `start of` and `point from` on it are all `null`,
+  whether the brackets are open or closed and whether the nulls are typed. Engine 5.9.0 builds the
+  interval, and with typed nulls follows the spec: `in` is `true`, `overlaps` is `true`, `start of`
+  is the minimum Integer, and `point from` raises the error. With untyped nulls
+  (`Interval[null, null]`, point type `Any`), `in` is `true` but `overlaps`, `starts`, `union` and
+  `start of` are still `null`, because `Any` has no minimum or maximum
+  [src: PROBES-2026-12-19 RESULTS.md §Both bounds null].
 - **Probe:** `testIvSuiteDisputes`, `testIvTypedMax`, `testIvPointFromMax`; a single null bound is
   not affected [src: PROBES-2026-10-22 RESULTS.md §17].
 - **Spec:** decides. Closed null bounds mean the minimum and maximum of the point type
@@ -240,15 +255,17 @@ Sources: [src: CQL-TESTS CqlIntervalOperatorsTest.xml TestIntegerInMaxIntervalTr
   [src: CQL-1.5.3 04-logicalspecification > Interval Operators > Interval].
 - **Well-formed?** Yes.
 - **Layer:** engine. The ELM is a correct `Interval` with two `Null` bounds.
-- **Evidence:** the engine returns null by design, with a TODO
+- **Evidence:** engine 5.4.0 returns null by design, with a TODO
   [src: CQFW-5.4.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/IntervalEvaluator.kt:41-47];
-  CQL-TESTS expects the spec's answers (table above).
+  CQL-TESTS expects the spec's answers (table above). 5.9.0 builds the interval with the point type
+  the ELM declares [src: CQFW-5.9.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/IntervalEvaluator.kt:46-56].
 - **Workaround:** write the bounds: `Interval[minimum Integer, maximum Integer]` (`5 in` it is
   `true`; the Date form works too) [src: PROBES-2026-10-22 RESULTS.md §33]. When one bound is a
-  value, a single null bound is fine.
-- **Affects:** engine 5.4.0.
+  value, a single null bound is fine. On 5.9.0, typing the nulls is enough.
+- **Affects:** engine 5.4.0 to 5.8.0; with untyped nulls, also 5.9.0
+  [src: PROBES-2026-12-19 RESULTS.md §Both bounds null].
 
-The source:
+The 5.4.0 source:
 
 ```kotlin
 // An interval with no boundaries is not an interval
@@ -260,7 +277,10 @@ if (low == null && high == null) {
 }
 ```
 
-This engine therefore matches neither the spec text nor CQL-TESTS on the maximum interval. A single
+Engine 5.4.0 to 5.8.0 therefore matches neither the spec text nor CQL-TESTS on the maximum
+interval. One difference remains on 5.9.0 for typed nulls: `Interval[null as Integer, null as
+Integer] union Interval[1, 10]` prints `Interval[-2147483648, 2147483647]`, the same interval as
+`Interval[null, null]` with the bounds written out. A single
 null bound is not affected: `Interval[1, 10] intersect Interval[5, null)` gives `[5, null)`, as
 CQL-TESTS expects.
 
@@ -278,7 +298,7 @@ Observed [src: PROBES-2026-10-22 RESULTS.md §18]: `Interval[1, 1)`, `Interval[1
 `Interval[1, 1]` is valid and `point from Interval[1, 1]` is `1`. The check compares `start` and
 `end`, that is after applying successor and predecessor, so a half-open interval whose bounds are
 equal fails
-[src: CQFW-5.4.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/runtime/Interval.kt:55-69].
+[src: CQFW-5.9.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/runtime/Interval.kt:126-145].
 
 The trap: computed bounds. An expression that builds `Interval[a, b)` from values that can be equal
 (for example a same-day start and end, or a duration of zero) fails at run time for those inputs.
@@ -294,9 +314,9 @@ Pattern: use a closed bound, or guard it:
 - **Well-formed?** No: the interval is invalid by the Author's Guide rule above.
 - **Layer:** engine (message only; the error itself is correct).
 - **Evidence:** the check compares the adjusted end (the predecessor of an open high bound, here 0)
-  but prints the raw bounds (`runtime/Interval.kt:55-69`, cited above).
+  but prints the raw bounds (`runtime/Interval.kt:126-145`, cited above).
 - **Workaround:** don't "fix" an interval whose printed bounds look correct; check its brackets.
-- **Affects:** engine 5.4.0.
+- **Affects:** engine 5.4.0 to 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Method].
 
 #### Gotcha: one run-time error fails every define in the run
 

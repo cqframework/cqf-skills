@@ -8,6 +8,20 @@ All notable changes to this project are documented here. The format is based on
 
 ### Changed
 
+- `cql` skill: re-pinned to the cqframework translator and engine 5.9.0 (CQFW-5.9.0). A new probe
+  record, PROBES-2026-12-19, re-runs every 2026-10-22 and 2026-11-14 library on 5.4.0, 5.5.0, 5.6.1,
+  5.7.0, 5.8.0 and 5.9.0 with the same harness. 5.9.0 fixes eight gotchas: Integer and Long overflow
+  is null, `Matches` matches partially, seconds and milliseconds compare as one precision, calendar
+  quantities in different units convert, `Combine` ignores nulls, an interval with typed null bounds is
+  the maximum interval, tuple `=` with one null element is `false` when another element differs, and
+  a Date bound with a DateTime bound no longer fails. Also, `months between` counts end-of-month
+  spans as 2.0.0 says. 5.5.0 fixed `is Interval<T>` for one null bound, and 5.9.0 for two. Translator
+  5.9.0 lets a `Choice` argument bind to an overload on a supertype of every component, and prefers
+  that to an overload on one component; `types-and-engine.md` and `SKILL.md` describe both behaviours.
+  The fixed gotchas stay, with **Affects** lines narrowed to the releases that show them, because
+  other tools bundle older engines (the stable VS Code extension runs 5.5.0, and IG Publisher 3.0.11
+  runs 4.9.0). Explanations of the old behaviour still cite the 5.4.0 source; the rest now cite 5.9.0.
+  The eval answers note the 5.9.0 results.
 - `plan-definition` skill: `scripts/apply/run.sh` passes CQL parameters (`-p NAME=TYPE:VALUE`, for
   example `-p "As Of=dateTime:2026-12-01"`) in the operation's parameters, and filters value set
   retrieves in memory. Before, any retrieve with a value set failed against the file repository with

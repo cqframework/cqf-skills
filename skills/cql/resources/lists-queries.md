@@ -1,7 +1,7 @@
 # CQL Lists and Queries
 
 Baseline: CQL 1.5.3. Untagged statements hold in 1.4, 1.5.3 and 2.0.0.
-Sources: CQL-1.5.3, CQL-2.0.0, CQL-TESTS, CQFW-5.4.0, PROBES-2026-10-22, CQLWIKI
+Sources: CQL-1.5.3, CQL-2.0.0, CQL-TESTS, CQFW-5.9.0, PROBES-2026-10-22, PROBES-2026-12-19, CQLWIKI
 
 `singleton from`, duplicates and the set operators, empty lists, query result shapes, multi-source
 queries, relationships and sorting. Source IDs are in [SOURCES.md](SOURCES.md). Null handling in
@@ -9,7 +9,7 @@ these operators is in [nulls.md](nulls.md#list-membership-and-set-operators); ty
 operators over different element types is in
 [type-system.md](type-system.md#set-operators-observed-typing).
 
-The spec text below is the rule. Blocks marked **Gotcha** record where translator or engine 5.4.0
+The spec text below is the rule. Blocks marked **Gotcha** record where the translator or engine
 departs from it or depends on a setting, each with a workaround; see
 [diagnosing.md](diagnosing.md) for how the layer was decided.
 
@@ -150,7 +150,7 @@ choice-typed element, cast it to the type to sort by: `sort by (result as Quanti
   compile error.
 - **Workaround:** for a list of simple values, use `sort asc` or `sort desc`; for tuples or
   classes, sort by the element name (`sort by a`) or `$this.a`.
-- **Affects:** engine 5.4.0.
+- **Affects:** engine 5.4.0 to 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Method].
 
 ## Empty lists and indexing
 
@@ -177,12 +177,12 @@ Observed: `First` and `Sum` of an empty list are `null`; `Count` is `0`; `exists
 - **Well-formed?** Yes.
 - **Layer:** engine. The ELM is a plain `Equal` of two `List` nodes.
 - **Evidence:** the list comparison returns null as soon as either list is empty
-  [src: CQFW-5.4.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/EqualEvaluator.kt:262-268].
+  [src: CQFW-5.9.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/EqualEvaluator.kt:280-286].
 - **Workaround:** to test for an empty list, use `not exists L` or `Count(L) = 0`; to compare two
   lists that may be empty, use `~` (`List<Integer> { } ~ List<Integer> { }` is `true`), noting that
   `~` also changes string, quantity and null semantics
   ([nulls.md](nulls.md#equality-and-equivalence)).
-- **Affects:** engine 5.4.0.
+- **Affects:** engine 5.4.0 to 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Method].
 
 ## Where the spec is silent
 

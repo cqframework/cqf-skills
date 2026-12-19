@@ -1,0 +1,1473 @@
+=== LibA
+=== LibB
+=== testAllTrueNull
+kotlin-logging: initializing... active logger factory: Slf4jLoggerFactory
+  AllTrueWithNull = true
+  AndWithNull = null
+  AllTrueOnlyNull = true
+=== testBackboneId
+  C = FHIR.Observation.Component {
+  id: 'x',
+  extension: null,
+  modifierExtension: null,
+  code: null,
+  value: null,
+  dataAbsentReason: null,
+  interpretation: null,
+  referenceRange: null
+}
+  Id = 'x'
+  WithoutId = FHIR.Observation.Component {
+  id: null,
+  extension: null,
+  modifierExtension: null,
+  code: FHIR.CodeableConcept {
+    id: null,
+    extension: null,
+    coding: null,
+    text: FHIR.string {
+      id: null,
+      extension: null,
+      value: 'x'
+    }
+  },
+  value: null,
+  dataAbsentReason: null,
+  interpretation: null,
+  referenceRange: null
+}
+=== testBlankMatches
+  Empty = true
+  Spaces = true
+  NotBlank = true
+  AnchoredNotBlank = false
+=== testCallSource
+  Error (line 4): Syntax error at X
+=== testCallSourceParen
+  Parenthesised = {
+  11,
+  12
+}
+=== testChoiceAny
+  Str = 'any'
+=== testChoiceConvertible
+  Int = 'dec'
+  Str = 'null-dec'
+=== testChoiceOneExact
+  Int = 'int'
+  Str = 'null-int'
+=== testChoiceSubtypeRuntime
+  Cond = 'domain'
+  Allergy = 'domain'
+  BareCond = 'domain'
+=== testChoiceSubtypeSilent
+=== testChoiceSupertypeOnly
+=== testChoiceTwoExact
+  Error (line 6): Call to operator f(choice<System.Integer,System.String>) is ambiguous with: 
+  - f(System.String)
+  - f(System.Integer)
+  Error (line 8): Internal error: could not determine result type
+=== testCodeEquivalenceCase
+  Equivalent = true
+  Equal = false
+  StringEquivalent = true
+=== testConceptSelectorLiteral
+  ByLiteral = Concept {
+  codes: {
+    Code {
+      code: '2345-7',
+      system: 'http:\/\/loinc.org',
+      version: null,
+      display: null
+    }
+  }
+}
+  DeclaredCodeInIt = true
+=== testConceptSelectorRef
+  Error (line 6): Syntax error at }
+  Error (line 6): Internal translator error.
+=== testDtAddCalendarDays
+  DateAddCalendarDays = @2026-01-31
+=== testDtAddHourToDate
+  DateAddHour = @2026-01-01
+=== testDtAddUcumDays
+  DateAddUcumDays => ERROR | InvalidPrecision: Invalid precision: d
+=== testDtAddUcumMonth
+  DateAddUcumMonth => ERROR | InvalidPrecision: Invalid precision: mo
+=== testDtArithmetic
+  Jan31PlusMonthLeap = @2024-02-29
+  Jan31PlusMonthCommon = @2023-02-28
+  Feb29PlusYear = @2025-02-28
+  Mar31MinusMonth = @2024-02-29
+  Jan31PlusMonthTwice = @2024-03-29
+  Jan31PlusTwoMonths = @2024-03-31
+  YearPlus18Months = @2015
+  MinusDecimalYears = @2015-01-01
+  TimeWrap = @T00:30:00
+  DateTimeAddKeepsOffset = @2026-02-28T10:00:00
+=== testDtDuration
+  MonthsBetweenMonthEnd = 0
+  DifferenceMonthsMonthEnd = 1
+  YearsBetweenLeap = 2
+  YearsBetweenBoundary = 0
+  DifferenceYearsBoundary = 1
+  UncertainDays = Interval[17, 44]
+  UncertainGt2 = true
+  UncertainGt20 = null
+  UncertainGt50 = false
+  HoursAcrossOffsets = 1
+  DaysAcrossOffsets = 1
+  DifferenceDaysAcrossOffsets = 1
+=== testDtFollowup
+  DayLeMonth = null
+  MonthGeDay = null
+  MonthLeDayEnd = true
+  SpecAfterHourExample = true
+  SpecMsTrueExample = true
+  SpecMsFalseExample = false
+  SpecMsNullExample = false
+  OffsetAfterAddMonth = -5.0
+  DateLessNextDayLocal = null
+  DateLessNextDayZ = null
+=== testDtMsWorkaround
+  Control EqualBothMs = true
+  Gotcha EqualMsVsNone = true
+  SameSecond MsVsNone = true
+  SameSecond HalfVsNone = true
+  SameMinute MsVsNone = true
+  Equiv MsVsNone = true
+  DurationMs MsVsNone = Interval[0, 999]
+=== testDtPrecision
+  MonthEqDay = null
+  YearLessDaySameYear = null
+  YearLessDayEarlierYear = true
+  SameMonthAs = true
+  SameDayAsPartial = null
+  AfterHourDateVsDateTime = true
+  DayInInterval = true
+  MonthInStraddlingInterval = null
+  MonthDuringYear = null
+  SecondsVsMillisEqual = true
+  MillisVsMinuteNull = null
+  SameDayFullControl = true
+=== testDtTimezone
+  EqualAcrossOffsets = true
+  EqualDifferentInstants = false
+  SameDayAcrossOffsets = false
+  EqualSameInstantAcrossMidnight = true
+  DayComponentAsWritten = 15
+  DateEqDateTime = null
+  DateSameDayDateTime = true
+  DateLessNextDayDateTime = null
+  NoOffsetVsZ = false
+  NoOffsetVsLocal = false
+  NoOffsetVsEST = false
+=== testDtUnitWorkaround
+  Gotcha YearVsMonths = true
+  SameUnit MonthsVsMonths = true
+  Gotcha DayVsHours = true
+  SameUnit HoursVsHours = true
+=== testDtUnits
+  MonthEq30Days = null
+  MonthEquiv30Days = true
+  YearEq12Months = true
+  DayEq24Hours = true
+  UcumMonthEqMonth = null
+  UcumMonthEquivMonth = true
+  UcumDayEqDay = true
+  DaysGtNumber = null
+=== testDuplicateDefine
+  Error (line 4): Identifier X is already in use in this library.
+=== testDuplicateFunction
+  Result = 1
+=== testExistsBoolean
+  Error (line 3): Could not resolve call to operator Exists with signature (System.Boolean).
+=== testExistsList
+  ExistsListFalse = true
+  ExistsListNull = false
+=== testFhirEmptyString
+  S = FHIR.string {
+  id: null,
+  extension: null,
+  value: ''
+}
+  Value = ''
+  ValueIsNull = false
+  Converted = ''
+  Whitespace = ' '
+=== testFhirPathMethodName
+  Result = '5'
+=== testFhirPathMethodNameBoolean
+  Error (line 4): Could not resolve call to operator ToBoolean with signature (System.Boolean).
+=== testFhirPathMethodNameOther
+  Result = 'mine'
+=== testFlattenPathSource
+  T = Tuple {
+  item: {
+    Tuple {
+      a: {
+        1,
+        2
+      }
+    },
+    Tuple {
+      a: {
+        3
+      }
+    }
+  }
+}
+  Flattened = {
+  1,
+  2,
+  3
+}
+=== testFlattenPathSourceParen
+  T = Tuple {
+  item: {
+    Tuple {
+      a: {
+        1,
+        2
+      }
+    },
+    Tuple {
+      a: {
+        3
+      }
+    }
+  }
+}
+  Flattened = {
+  1,
+  2,
+  3
+}
+  FlattenedFunction = {
+  1,
+  2,
+  3
+}
+=== testFluentLocalNormalCall
+  Error (line 4): Operator tag with signature (System.Integer) is a fluent function and can only be invoked with fluent syntax.
+=== testFluentNonFluentCall
+  Error (line 5): Operator tag with signature (System.Integer) is a fluent function and can only be invoked with fluent syntax.
+=== testFluentTwoLibraries
+  SameSignature = 'A'
+  DifferentSignatures = 'A-Integer'
+  DecimalArgument = 'B-Decimal'
+=== testFluentTwoLibrariesReversed
+  SameSignature = 'B'
+  DifferentSignatures = 'B-Decimal'
+=== testHoCombine
+  CombineNoNulls = 'a-b'
+  CombineNullElement = 'a-b'
+  CombineTypedNullSep = 'ab'
+  CombineUntypedNullSep = 'ab'
+  CombineNoSepNullElement = 'ab'
+  CombineNoSepNoNulls = 'ab'
+=== testHoCombineWa
+  L = {
+  'a',
+  null,
+  'b'
+}
+  Sep = null
+  Control = 'a-b'
+  WorkaroundNullSep = 'ab'
+  WorkaroundDash = 'a-b'
+=== testHoDateDateTime
+  DateEqDate = true
+  DateEqDateTimeMidnight = false
+  DateSameDayDateTime = true
+  DateTimeEqDateTime = true
+=== testHoIntervalTouch
+  OverlapsClosed = true
+  OverlapsHalfOpen = false
+  MeetsHalfOpen = true
+  MeetsClosed = false
+  MeetsClosedAdjacent = true
+=== testHoMixedList
+  MixedList = {
+  1,
+  2.0
+}
+  FirstIsInteger = false
+  FirstIsDecimal = true
+  ControlIntegerList = true
+=== testHoMonths
+  MonthsEndOfMonth = 1
+  DifferenceEndOfMonth = 1
+  MonthsMidMonth = 1
+  DifferenceMidMonth = 1
+  MonthsToMarchFirst = 1
+=== testHoSubstring
+  SubstringLast = 'c'
+  SubstringAtLength = null
+  SubstringPastEnd = null
+  SubstringFirst = 'abc'
+=== testHoUnionNulls
+  UnionNulls = {
+  null,
+  1
+}
+  UnionNullsCount = 1
+  ControlNoNulls = 2
+=== testIvHalfOpenUnit
+  HalfOpenUnit => ERROR | InvalidInterval: Invalid Interval - the ending boundary (1) must be greater than or equal to the starting boundary (1).
+=== testIvHalfOpenUnitDT
+  HalfOpenUnitDT => ERROR | InvalidInterval: Invalid Interval - the ending boundary (@2026-01-01T15:00) must be greater than or equal to the starting boundary (@2026-01-01T15:00).
+=== testIvMinuteBounds
+  Iv = Interval[@2026-01-01T15:00, @2026-01-01T15:01)
+  IvLow = @2026-01-01T15:00
+  IvHigh = @2026-01-01T15:01
+  IvEnd = @2026-01-01T15:00
+  IvClosed = Interval[@2026-01-01T15:00, @2026-01-01T15:01]
+=== testIvNullBounds
+  EndClosedNullInt = 2147483647
+  EndOpenNullInt = null
+  StartClosedNullInt = -2147483648
+  StartOpenNullInt = null
+  EndClosedNullDT = @9999-12-31T23:59:59.999+00:00
+  EndOpenNullDT = null
+  EndClosedDT = @2025-12-31T00:00:00
+  HighOpenNullDT = null
+  HighClosedNullDT = null
+=== testIvNullOps
+  PointInClosedNull = true
+  PointInOpenNull = null
+  PointInClosed = true
+  IvDuringClosedNull = true
+  IvDuringOpenNull = null
+  OverlapsClosedNull = true
+  OverlapsOpenNull = null
+  OverlapsOpenNullBefore = false
+  EndsAfterClosedNull = true
+  EndsAfterOpenNull = null
+=== testIvOneBadDefine
+  Fine = 2
+  HalfOpenEqual => ERROR | InvalidInterval: Invalid Interval - the ending boundary (1) must be greater than or equal to the starting boundary (1).
+  AlsoFine = 4
+=== testIvOneBadDefineCtl
+  Fine = 2
+  HalfOpenEqual = Interval[1, 1]
+  AlsoFine = 4
+=== testIvPointFromMax
+  PointFromMax => ERROR | InvalidInterval: Cannot perform PointFrom operation on intervals that are not unit intervals.
+=== testIvPointFromTypedMax
+  PointFromTypedMax => ERROR | InvalidInterval: Cannot perform PointFrom operation on intervals that are not unit intervals.
+=== testIvReversed
+  Reversed => ERROR | InvalidInterval: Invalid Interval - the ending boundary (-1) must be greater than or equal to the starting boundary (1).
+=== testIvStartsControl
+  Starts = true
+  Bare = false
+=== testIvStartsInQuery
+  Error (line 8): Syntax error at start
+  Error (line 7): Expected an expression of type 'System.Boolean',but found an expression of type 'Interval of System.Date'.
+=== testIvStartsInQueryCtl
+  Events = {
+  Interval[@2026-01-01, @2026-01-10]
+}
+  Anchors = {
+  Interval[@2026-01-03, @2026-01-05]
+}
+  WithStart = {
+  Interval[@2026-01-01, @2026-01-10]
+}
+=== testIvStartsKeyword
+  Error (line 4): Syntax error at start
+=== testIvSuiteDisputes
+  MaxOverlaps = null
+  UnknownOverlaps = null
+  MaxStarts = null
+  MaxUnion = null
+  IntersectOpenNull = Interval[5, null)
+  CollapseUnknown = {
+  Interval(null, null)
+}
+  MeetsAfterNull = false
+  InMax = true
+  InUnknown = null
+  NullNullInterval = Interval[null, null]
+=== testIvTypedMax
+  TypedMax = Interval[null, null]
+  InTypedMax = true
+  InTypedUnknown = null
+  TypedMaxOverlaps = true
+  TypedUnknownOverlaps = null
+  TypedMaxStarts = false
+  TypedMaxUnion = Interval[-2147483648, 2147483647]
+  StartTypedMax = -2147483648
+  StartUntypedMax = null
+=== testIvUnit
+  Unit = Interval[1, 1]
+  PointFromUnit = 1
+  OpenUnitDT = Interval[@2026-01-01T15:00, @2026-01-01T15:01)
+=== testIvWikiCollapse
+  Test1 = {
+  Interval[@2021-01-06, @9999-12-31]
+}
+  Test2 = {
+  Interval[@2021-01-06, @9999-12-31]
+}
+  OpenNull = {
+  Interval[@2021-01-06, @2021-01-08],
+  Interval[@2021-01-08, null)
+}
+=== testListLiteralSource
+  Error (line 3): Syntax error at X
+=== testListLiteralSourceParen
+  Parenthesised = {
+  1,
+  2
+}
+  ParenthesisedAll = {
+  1,
+  2,
+  2
+}
+=== testLqDistinct
+  NoReturn = {
+  1,
+  1,
+  2
+}
+  WhereOnly = {
+  1,
+  1,
+  2
+}
+  ReturnDefault = {
+  1,
+  2
+}
+  ReturnAll = {
+  1,
+  1,
+  2
+}
+  ReturnDistinct = {
+  1,
+  2
+}
+  DistinctOp = {
+  1,
+  null
+}
+  UnionDedup = {
+  1,
+  2,
+  3
+}
+  IntersectDedup = {
+  1
+}
+  ExceptDedup = {
+  1
+}
+  FlattenKeeps = {
+  1,
+  1,
+  1
+}
+=== testLqEmpty
+  FirstEmpty = null
+  EmptyEqEmpty = null
+  ExistsEmpty = false
+  CountEmpty = 0
+  SumEmpty = null
+  IndexerOutOfRange = null
+  IndexerNegative = null
+  EmptyUntypedType = {}
+=== testLqEmptyEquiv
+  EmptyEquivEmpty = true
+  OneEqOne = true
+  EmptyEqOne = null
+=== testLqMultiSource
+  Cartesian = {
+  11,
+  21,
+  12,
+  22
+}
+  CartesianCount = 4
+  ListAndSingleton = {
+  6,
+  7
+}
+  BothSingleton = 3
+  WithEmptySource = {}
+  WithNullSource = {}
+  BothNull = null
+=== testLqRelationships
+  WithEmpty = {}
+  WithoutEmpty = {
+  1,
+  2
+}
+  WithMatch = {
+  2
+}
+  WithoutMatch = {
+  1
+}
+  WithNullCondition = {}
+  WithoutNullCondition = {
+  1,
+  2
+}
+=== testLqSingleton
+  FromEmpty = null
+  FromOne = 1
+  FromNullList = null
+  FromOneNull = null
+=== testLqSingletonMany
+  FromTwo => ERROR | InvalidOperatorArgument: Expected a list with at most one element, but found a list with multiple elements.
+=== testLqSort2
+  SortAsc = {
+  1,
+  2,
+  3
+}
+  SortTupleByElement = {
+  Tuple {
+    a: 1
+  },
+  Tuple {
+    a: 2
+  }
+}
+  SortTupleTypedNull = {
+  Tuple {
+    a: 2
+  },
+  Tuple {
+    a: 1
+  },
+  Tuple {
+    a: null
+  }
+}
+=== testLqSortAlias
+  Error (line 3): Could not resolve identifier T in the current library.
+=== testLqSortThis
+  SortByThis => ERROR | CqlException: Could not resolve path '$this' on 3. | IllegalArgumentException: Could not resolve path '$this' on 3.
+=== testLqSortThisTuple
+  SortByThisElement = {
+  Tuple {
+    a: 1
+  },
+  Tuple {
+    a: 2
+  }
+}
+=== testLqSortUntypedNull
+  Error (line 3): Call to operator Less(System.Any, System.Any) is ambiguous with: 
+  - Less(System.Long, System.Long)
+  - Less(System.String, System.String)
+  - Less(System.Time, System.Time)
+  - Less(System.Integer, System.Integer)
+  - Less(System.Decimal, System.Decimal)
+  - Less(System.Date, System.Date)
+  - Less(System.DateTime, System.DateTime)
+=== testMatchesPartial
+  LetterInside = true
+  DigitInside = true
+  DigitAnywhere = true
+  Anchored = false
+  Spec153Example = true
+=== testMdWindowFhir
+  Visit = FHIR.Encounter {
+  id: null,
+  meta: null,
+  implicitRules: null,
+  language: null,
+  text: null,
+  contained: null,
+  extension: null,
+  modifierExtension: null,
+  identifier: null,
+  status: null,
+  statusHistory: null,
+  class: null,
+  classHistory: null,
+  type: null,
+  serviceType: null,
+  priority: null,
+  subject: null,
+  episodeOfCare: null,
+  basedOn: null,
+  participant: null,
+  appointment: null,
+  period: FHIR.Period {
+    id: null,
+    extension: null,
+    start: FHIR.dateTime {
+      id: null,
+      extension: null,
+      value: @2025-01-17T10:00:00.000+00:00
+    },
+    end: FHIR.dateTime {
+      id: null,
+      extension: null,
+      value: @2025-01-17T14:00:00.000+00:00
+    }
+  },
+  length: null,
+  reasonCode: null,
+  reasonReference: null,
+  diagnosis: null,
+  account: null,
+  hospitalization: null,
+  location: null,
+  serviceProvider: null,
+  partOf: null
+}
+  Window = Interval[@2025-01-17T10:00:00.000+00:00, @2025-01-24T14:00:00.000+00:00]
+=== testMdWindowGrouped
+  Error (line 4): Could not resolve call to operator Add with signature (interval<System.DateTime>, System.Quantity).
+=== testMdWindowOrig
+  Error (line 5): Could not resolve identifier Encounter in the current library.
+=== testMdWindowQuoted
+  Visit = FHIR.Encounter {
+  id: null,
+  meta: null,
+  implicitRules: null,
+  language: null,
+  text: null,
+  contained: null,
+  extension: null,
+  modifierExtension: null,
+  identifier: null,
+  status: null,
+  statusHistory: null,
+  class: null,
+  classHistory: null,
+  type: null,
+  serviceType: null,
+  priority: null,
+  subject: null,
+  episodeOfCare: null,
+  basedOn: null,
+  participant: null,
+  appointment: null,
+  period: FHIR.Period {
+    id: null,
+    extension: null,
+    start: FHIR.dateTime {
+      id: null,
+      extension: null,
+      value: @2025-01-17T10:00:00.000+00:00
+    },
+    end: FHIR.dateTime {
+      id: null,
+      extension: null,
+      value: @2025-01-17T14:00:00.000+00:00
+    }
+  },
+  length: null,
+  reasonCode: null,
+  reasonReference: null,
+  diagnosis: null,
+  account: null,
+  hospitalization: null,
+  location: null,
+  serviceProvider: null,
+  partOf: null
+}
+  Window = Interval[@2025-01-17T10:00:00.000+00:00, @2025-01-24T14:00:00.000+00:00]
+  Follow-up Authored = true
+=== testMdWindowSystemB
+  Stay = Interval[@2025-01-17T10:00:00.000+00:00, @2025-01-17T14:00:00.000+00:00]
+  Window = Interval[@2025-01-17T10:00:00.000+00:00, @2025-01-24T14:00:00.000+00:00]
+  Day3 InWindow = true
+  Day7 InWindow = true
+  Day8 InWindow = false
+  BeforeStay InWindow = false
+  Precedence = @2025-01-24T14:00:00.000+00:00
+=== testNlArith
+  AddNull = null
+  DivideByZero = null
+  DivByZero = null
+  ModZero = null
+  PlusConcatNull = null
+  AmpConcatNull = 'a'
+  LengthNullString = null
+  CountWithNull = 1
+  SumAllNull = null
+  IntegerOverflow = null
+=== testNlConditional
+  IfNull = 2
+  CaseWhenNull = 2
+  CaseNullComparand = 2
+  CaseNullItem = 3
+  CoalesceThree = 3
+  CoalesceList = 2
+  CoalesceAllNull = null
+=== testNlEquality
+  OneEqNull = null
+  OneEquivNull = false
+  OneNeqNull = null
+  OneNotEquivNull = true
+  EmptyStringEquivNull = false
+  ListNullEqListNull = true
+  ListNullOneEq = true
+  ListNullEquiv = true
+  TupleBothNullEq = true
+  TupleMixedNullEq = null
+  TupleMixedNullFalse = false
+  TupleBothNullEquiv = true
+  TupleMixedNullEquiv = false
+=== testNlLogic
+  NullAndFalse = false
+  NullAndTrue = null
+  NullOrTrue = true
+  NullOrFalse = null
+  NullXorTrue = null
+  NotNull = null
+  FalseImpliesNull = true
+  NullImpliesTrue = true
+  NullImpliesFalse = null
+  IsTrueNull = false
+  IsFalseNull = false
+  IsNullNull = true
+=== testNlMembership
+  NullInListWithNull = true
+  NullInListWithout = false
+  FiveInNull = false
+  ListContainsNull = true
+  ListWithoutContainsNull = false
+  NullListContains = false
+  NullUnion = {
+  4,
+  5
+}
+  IntersectNull = null
+  NullExcept = null
+  ExceptNull = {
+  1,
+  3
+}
+  IntersectWithNulls = {
+  null,
+  3
+}
+  DistinctNulls = {
+  null,
+  1
+}
+=== testNlOverflow
+  IntMaxPlusOne = null
+  IntMinMinusOne = null
+  IntMaxTimesTwo = null
+  LongMaxPlusOne = null
+  IntNoOverflow = 2147483647
+  MaxIntegerPlusOne = null
+=== testNlQuery
+  WhereGt = {
+  3
+}
+  WhereNotGt = {
+  1
+}
+  SortAsc = {
+  null,
+  1,
+  3
+}
+  SortDesc = {
+  3,
+  1,
+  null
+}
+  ReturnWithNulls = {
+  1,
+  null
+}
+  ReturnAllWithNulls = {
+  1,
+  null,
+  null
+}
+  NullListQuery = null
+  EmptyListQuery = {}
+  ExistsListOfNull = false
+=== testNlTypedNullEq
+  TypedNullEq = null
+  TypedNullEquiv = true
+=== testNlUntypedNullEq
+  Error (line 3): Call to operator Equal(System.Any, System.Any) is ambiguous with: 
+  - Equal(System.Time, System.Time)
+  - Equal(System.Decimal, System.Decimal)
+  - Equal(System.Long, System.Long)
+  - Equal(System.String, System.String)
+  - Equal(System.Boolean, System.Boolean)
+  - Equal(System.Integer, System.Integer)
+  - Equal(System.Date, System.Date)
+  - Equal(System.DateTime, System.DateTime)
+=== testNlUntypedNullEquiv
+  Error (line 3): Call to operator Equivalent(System.Any, System.Any) is ambiguous with: 
+  - Equivalent(System.Time, System.Time)
+  - Equivalent(System.Decimal, System.Decimal)
+  - Equivalent(System.Long, System.Long)
+  - Equivalent(System.String, System.String)
+  - Equivalent(System.Boolean, System.Boolean)
+  - Equivalent(System.Integer, System.Integer)
+  - Equivalent(System.Date, System.Date)
+  - Equivalent(System.DateTime, System.DateTime)
+=== testNoNarrowing
+=== testNoNarrowingCast
+=== testPathSourceInCall
+  T = Tuple {
+  item: {
+    Tuple {
+      a: 1
+    },
+    Tuple {
+      a: 2
+    }
+  }
+}
+  TopLevel = {
+  1,
+  2
+}
+  InsideCall = 2
+=== testPathSourceInCallParen
+  T = Tuple {
+  item: {
+    Tuple {
+      a: 1
+    },
+    Tuple {
+      a: 2
+    }
+  }
+}
+  InsideCall = 2
+=== testQcAsSelf
+=== testQcAsSibling
+  Error (line 5): Expression of type 'QICore Condition Problems Health Concerns' cannot be cast as a value of type 'QICore Condition Encounter Diagnosis'.
+=== testQcCategory
+  ProblemItem = FHIR.Condition {
+  id: null,
+  meta: null,
+  implicitRules: null,
+  language: null,
+  text: null,
+  contained: null,
+  extension: null,
+  modifierExtension: null,
+  identifier: null,
+  clinicalStatus: null,
+  verificationStatus: null,
+  category: {
+    FHIR.CodeableConcept {
+      id: null,
+      extension: null,
+      coding: {
+        FHIR.Coding {
+          id: null,
+          extension: null,
+          system: FHIR.uri {
+            id: null,
+            extension: null,
+            value: 'http:\/\/terminology.hl7.org\/CodeSystem\/condition-category'
+          },
+          version: null,
+          code: FHIR.code {
+            id: null,
+            extension: null,
+            value: 'problem-list-item'
+          },
+          display: null,
+          userSelected: null
+        }
+      },
+      text: null
+    }
+  },
+  severity: null,
+  code: null,
+  bodySite: null,
+  subject: null,
+  encounter: null,
+  onset: null,
+  abatement: null,
+  recordedDate: null,
+  recorder: null,
+  asserter: null,
+  stage: null,
+  evidence: null,
+  note: null
+}
+  EncounterDx = FHIR.Condition {
+  id: null,
+  meta: null,
+  implicitRules: null,
+  language: null,
+  text: null,
+  contained: null,
+  extension: null,
+  modifierExtension: null,
+  identifier: null,
+  clinicalStatus: null,
+  verificationStatus: null,
+  category: {
+    FHIR.CodeableConcept {
+      id: null,
+      extension: null,
+      coding: {
+        FHIR.Coding {
+          id: null,
+          extension: null,
+          system: FHIR.uri {
+            id: null,
+            extension: null,
+            value: 'http:\/\/terminology.hl7.org\/CodeSystem\/condition-category'
+          },
+          version: null,
+          code: FHIR.code {
+            id: null,
+            extension: null,
+            value: 'encounter-diagnosis'
+          },
+          display: null,
+          userSelected: null
+        }
+      },
+      text: null
+    }
+  },
+  severity: null,
+  code: null,
+  bodySite: null,
+  subject: null,
+  encounter: null,
+  onset: null,
+  abatement: null,
+  recordedDate: null,
+  recorder: null,
+  asserter: null,
+  stage: null,
+  evidence: null,
+  note: null
+}
+  NoCategory = FHIR.Condition {
+  id: FHIR.id {
+    id: null,
+    extension: null,
+    value: 'c3'
+  },
+  meta: null,
+  implicitRules: null,
+  language: null,
+  text: null,
+  contained: null,
+  extension: null,
+  modifierExtension: null,
+  identifier: null,
+  clinicalStatus: null,
+  verificationStatus: null,
+  category: null,
+  severity: null,
+  code: null,
+  bodySite: null,
+  subject: null,
+  encounter: null,
+  onset: null,
+  abatement: null,
+  recordedDate: null,
+  recorder: null,
+  asserter: null,
+  stage: null,
+  evidence: null,
+  note: null
+}
+  Both = FHIR.Condition {
+  id: null,
+  meta: null,
+  implicitRules: null,
+  language: null,
+  text: null,
+  contained: null,
+  extension: null,
+  modifierExtension: null,
+  identifier: null,
+  clinicalStatus: null,
+  verificationStatus: null,
+  category: {
+    FHIR.CodeableConcept {
+      id: null,
+      extension: null,
+      coding: {
+        FHIR.Coding {
+          id: null,
+          extension: null,
+          system: null,
+          version: null,
+          code: FHIR.code {
+            id: null,
+            extension: null,
+            value: 'problem-list-item'
+          },
+          display: null,
+          userSelected: null
+        }
+      },
+      text: null
+    },
+    FHIR.CodeableConcept {
+      id: null,
+      extension: null,
+      coding: {
+        FHIR.Coding {
+          id: null,
+          extension: null,
+          system: null,
+          version: null,
+          code: FHIR.code {
+            id: null,
+            extension: null,
+            value: 'encounter-diagnosis'
+          },
+          display: null,
+          userSelected: null
+        }
+      },
+      text: null
+    }
+  },
+  severity: null,
+  code: null,
+  bodySite: null,
+  subject: null,
+  encounter: null,
+  onset: null,
+  abatement: null,
+  recordedDate: null,
+  recorder: null,
+  asserter: null,
+  stage: null,
+  evidence: null,
+  note: null
+}
+  ProblemItem IsProblem = true
+  ProblemItem IsEncounterDx = false
+  EncounterDx IsProblem = false
+  EncounterDx IsEncounterDx = true
+  NoCategory IsProblem = false
+  NoCategory IsEncounterDx = false
+  Both IsProblem = true
+  Both IsEncounterDx = true
+=== testQcIsElm
+=== testQcIsRuntime
+  NoProfile = FHIR.Condition {
+  id: FHIR.id {
+    id: null,
+    extension: null,
+    value: 'c1'
+  },
+  meta: null,
+  implicitRules: null,
+  language: null,
+  text: null,
+  contained: null,
+  extension: null,
+  modifierExtension: null,
+  identifier: null,
+  clinicalStatus: null,
+  verificationStatus: null,
+  category: null,
+  severity: null,
+  code: null,
+  bodySite: null,
+  subject: null,
+  encounter: null,
+  onset: null,
+  abatement: null,
+  recordedDate: null,
+  recorder: null,
+  asserter: null,
+  stage: null,
+  evidence: null,
+  note: null
+}
+  WithCphcProfile = FHIR.Condition {
+  id: FHIR.id {
+    id: null,
+    extension: null,
+    value: 'c2'
+  },
+  meta: FHIR.Meta {
+    id: null,
+    extension: null,
+    versionId: null,
+    lastUpdated: null,
+    source: null,
+    profile: {
+      FHIR.canonical {
+        id: null,
+        extension: null,
+        value: 'http:\/\/hl7.org\/fhir\/us\/qicore\/StructureDefinition\/qicore-condition-problems-health-concerns'
+      }
+    },
+    security: null,
+    tag: null
+  },
+  implicitRules: null,
+  language: null,
+  text: null,
+  contained: null,
+  extension: null,
+  modifierExtension: null,
+  identifier: null,
+  clinicalStatus: null,
+  verificationStatus: null,
+  category: null,
+  severity: null,
+  code: null,
+  bodySite: null,
+  subject: null,
+  encounter: null,
+  onset: null,
+  abatement: null,
+  recordedDate: null,
+  recorder: null,
+  asserter: null,
+  stage: null,
+  evidence: null,
+  note: null
+}
+  NoProfileIsCPHC = true
+  NoProfileIsCED = true
+  NoProfileIsAllergy = false
+  CphcProfileIsCPHC = true
+  CphcProfileIsCED = true
+=== testQcRetrieves
+  Error (line 7): Could not resolve type name Condition.
+=== testQuantitySelectorFhir
+  Error (line 6): Expected an expression of type 'decimal',but found an expression of type 'System.Decimal'.
+  Error (line 7): Could not validate reference to expression Unqualified because its definition contains errors.
+=== testQuantitySelectorNoModel
+  Unqualified = 4.0 'mg'
+=== testReproAsWritten
+  Error (line 3): Could not find type for model: null and name: Condition
+  Error (line 3): null cannot be cast to non-null type org.hl7.elm.r1.TypeSpecifier
+  Error (line 4): Could not find type for model: null and name: AllergyIntolerance
+  Error (line 4): null cannot be cast to non-null type org.hl7.elm.r1.TypeSpecifier
+  Error (line 6): Could not find type for model: null and name: AllergyIntolerance
+  Error (line 6): null cannot be cast to non-null type org.hl7.elm.r1.TypeSpecifier
+  Error (line 6): class org.hl7.elm.r1.Null cannot be cast to class org.hl7.elm.r1.TypeSpecifier (org.hl7.elm.r1.Null and org.hl7.elm.r1.TypeSpecifier are in unnamed module of loader 'app')
+=== testReproFluent
+  Error (line 9): Call to operator f(choice<FHIR.AllergyIntolerance,FHIR.Condition>) is ambiguous with: 
+  - f(FHIR.Condition)
+  - f(FHIR.AllergyIntolerance)
+=== testReproUsingFhir
+  Error (line 9): Call to operator f(choice<FHIR.AllergyIntolerance,FHIR.Condition>) is ambiguous with: 
+  - f(FHIR.Condition)
+  - f(FHIR.AllergyIntolerance)
+=== testRetrieveFluentBare
+  Error (line 7): Syntax error at .
+=== testRetrieveFluentParen
+  A => ERROR | CqlException: null | NullPointerException: null
+=== testStringMatchesIdentifier
+  Warning (line 4): String literal 'Foo' matches the identifier Foo. Consider whether the identifier was intended instead.
+  Foo = 1
+  Bar = 'Foo'
+=== testTqAnyOnlyOverload
+  IntegerArg = 'any'
+=== testTqAnyVsChoiceOverload
+  IntegerArg = 'choice'
+=== testTqAsComponent
+  AsIntegerFromInt = 1
+  AsIntegerFromStr = null
+=== testTqAsNonComponent
+  Error (line 3): Expression of type 'choice<System.Integer,System.String>' cannot be cast as a value of type 'System.Decimal'.
+  Error (line 4): Internal error: could not determine result type
+=== testTqAscendingInterval
+  Ascending = Interval[0, 1]
+=== testTqClosedNullEnd
+  EndClosedNull = @9999-12-31T23:59:59.999+00:00
+  OverlapsClosedNull = true
+  DuringClosedNull = false
+  DuringClosedValue = true
+  DuringOpenNull = null
+=== testTqDescendingInterval
+  Descending => ERROR | InvalidInterval: Invalid Interval - the ending boundary (0) must be greater than or equal to the starting boundary (1).
+=== testTqIntervalMixedDate
+  DateThenDateTime = Interval[@2026-01-01, @2026-01-02T00:00:00]
+  DateTimeThenDateTime = Interval[@2026-01-01T00:00:00, @2026-01-02T00:00:00]
+=== testTqIntervalMixedDateLater
+  DateThenDateTimeLaterDay = Interval[@2026-01-01, @2026-01-05T00:00:00]
+  ComparisonSameCase = null
+=== testTqIntervalMixedDateLocal
+  DateThenDateTimeLocalOffset = Interval[@2026-01-01, @2026-01-02T00:00:00]
+=== testTqIntervalMixedString
+  IntegerThenString => ERROR | InvalidInterval: Low and high boundary values of an interval must be of the same type.
+=== testTqIntervalNullBoundIs
+  BothValues = true
+  NullHighClosed = true
+  NullHighOpen = true
+  BothNullTyped = true
+  StartOpenBothNull = null
+  EndOpenBothNull = null
+=== testTqIntervalSameInteger
+  IntegerThenInteger = Interval[1, 2]
+=== testTqNullSingletonSource
+  NullSource = null
+  ValueSource = 2
+=== testTqSameDayDays
+  DaysSameDay = 0
+  DaysNextDay = 1
+  DifferenceDaysSameDay = 0
+=== testTqWaAsThenConvert
+  FromInt = 1
+  FromStr = null
+=== testTqWaIntervalLow
+  Gotcha WholeInterval = true
+  LowBound = true
+  LowBoundOpenHigh = true
+=== testTrim
+  Error (line 3): Could not resolve call to operator Trim with signature (System.String).
+=== testTsCasts
+  AsMismatch = null
+  AsMatch = 1
+  ImplicitCastNull = null
+  ConvertFoo = null
+  ConvertFive = 5
+  PointOverload = null
+=== testTsElemConv
+  EqConv = true
+  InConv = true
+  ListEqConv = true
+  UnionDecFirst = {
+  1.0,
+  1
+}
+=== testTsIfConvertible
+  IfConvertible = 1
+=== testTsIfMixed
+  IfMixed = 1
+=== testTsListInfer
+  IntDec = {
+  1,
+  1.5
+}
+  DecInt = {
+  1.5,
+  1
+}
+  Empty = {}
+  IntInt = {
+  1,
+  2
+}
+=== testTsListMixed
+  IntStr = {
+  1,
+  'a'
+}
+=== testTsNormalise
+  Normalised = {
+  1
+}
+  TypedSelector = {
+  1
+}
+  Raw = {}
+=== testTsNullIs
+  NullIs = false
+  NullAsIs = false
+  FiveIs = true
+  FiveAsIs = true
+=== testTsSetOps
+  U = {
+  1,
+  'a'
+}
+  I = {}
+  E = {
+  1
+}
+  USame = {
+  1,
+  2
+}
+  UTupleConv = {
+  Tuple {
+    v: 1
+  },
+  Tuple {
+    v: 1.5
+  }
+}
+  UTupleMixed = {
+  Tuple {
+    v: 1
+  },
+  Tuple {
+    v: 'a'
+  }
+}
+=== testTsSetOpsConv
+  UConv = {
+  1,
+  1.5
+}
+  IConv = {}
+  EConv = {
+  1,
+  2
+}
+  UTupleSame = {
+  Tuple {
+    v: 1
+  },
+  Tuple {
+    v: 2
+  }
+}
+=== testTsStrictCast
+  StrictMismatch => ERROR | InvalidCast: Cannot cast 'a' to org.hl7.elm.r1.NamedTypeSpecifier@e4cca031.
+=== testTsStrictCastOk
+  StrictMatch = 1
+=== testTsTupleIs
+  NullElem = false
+  NullElemTyped = false
+  IntElem = true
+  StrElem = false
+=== testTsUnionNullElem
+  TypedNullBranch = {
+  Tuple {
+    d: @2025-01-01T00:00:00.000+00:00,
+    v: 1
+  },
+  Tuple {
+    d: @2025-01-02T00:00:00.000+00:00,
+    v: null
+  }
+}
+  UntypedNullBranch = {
+  Tuple {
+    d: @2025-01-01T00:00:00.000+00:00,
+    v: 1
+  },
+  Tuple {
+    d: @2025-01-02T00:00:00.000+00:00,
+    v: null
+  }
+}
+  NoNullBranch = {
+  Tuple {
+    d: @2025-01-01T00:00:00.000+00:00,
+    v: 1
+  },
+  Tuple {
+    d: @2025-01-02T00:00:00.000+00:00,
+    v: 2
+  }
+}
+  DecimalBranch = {
+  Tuple {
+    d: @2025-01-03T00:00:00.000+00:00,
+    v: 1.5
+  }
+}
+  TypedNullUnion = {
+  Tuple {
+    d: @2025-01-03T00:00:00.000+00:00,
+    v: 1.5
+  }
+}
+  TypedNullCount = 1
+  UntypedNullUnion = {
+  Tuple {
+    d: @2025-01-01T00:00:00.000+00:00,
+    v: 1
+  },
+  Tuple {
+    d: @2025-01-02T00:00:00.000+00:00,
+    v: null
+  },
+  Tuple {
+    d: @2025-01-03T00:00:00.000+00:00,
+    v: 1.5
+  }
+}
+  UntypedNullCount = 3
+  NoNullUnion = {
+  Tuple {
+    d: @2025-01-01T00:00:00.000+00:00,
+    v: 1
+  },
+  Tuple {
+    d: @2025-01-02T00:00:00.000+00:00,
+    v: 2
+  },
+  Tuple {
+    d: @2025-01-03T00:00:00.000+00:00,
+    v: 1.5
+  }
+}
+  NoNullCount = 3
+=== testWaIntervalGuard
+  A = 1
+  B = 1
+  Guarded = Interval[1, 1]
+  AlsoFine = 4
+=== testWaMaxInterval
+  BothNull = true
+  MinMax = true
+  MinMaxDate = true
+  OneNullBound = true
+=== testWaOverflow2
+  IntegerWraps = null
+  AsLong = 2147483648L
+  AsDecimal = 2147483648
+  SumAsDecimal = 2147483648
+  SumAsInteger = null
+=== testWaSingletonGuard
+  Many = {
+  1,
+  2
+}
+  One = {
+  7
+}
+  GuardMany = null
+  GuardOne = 7
+=== testWaTupleElementTest
+  T = Tuple {
+  v: null
+}
+  WholeTupleTest = false
+  ElementTest = true
+=== testWaTupleUnion
+  TypedNullBranch = {
+  Tuple {
+    d: @2025-01-01T00:00:00.000+00:00,
+    v: 1
+  },
+  Tuple {
+    d: @2025-01-02T00:00:00.000+00:00,
+    v: null
+  }
+}
+  DecimalBranch = {
+  Tuple {
+    d: @2025-01-03T00:00:00.000+00:00,
+    v: 1.5
+  }
+}
+  RawCount = 1
+  NormalisedCount = 3
+=== testWaTypedList
+  TypedChoiceList = {
+  1,
+  'a'
+}
+  UntypedMixedList = {
+  1,
+  'a'
+}

@@ -1,7 +1,7 @@
 # CQL Skill Test Questions: Answer Key
 
 Baseline: CQL 1.5.3. Untagged statements hold in 1.4, 1.5.3 and 2.0.0.
-Sources: CQL-1.4, CQL-1.5.3, CQL-2.0.0, CQL-TESTS, CQFW-5.4.0, PROBES-2026-10-22
+Sources: CQL-1.4, CQL-1.5.3, CQL-2.0.0, CQL-TESTS, CQFW-5.4.0, PROBES-2026-10-22, PROBES-2026-12-19
 
 Expected answers for [questions.md](questions.md). Don't give this file to an agent under test.
 Source IDs are in [SOURCES.md](../resources/SOURCES.md). Each answer gives the expected facts, the
@@ -71,12 +71,15 @@ behaviour as the spec, or names a layer that the cited evidence does not support
   on converting a choice to a supertype of its components that is not itself a component. On
   translator 5.4.0, such a supertype is not a candidate for a model class (a `DomainResource`
   overload is not applicable to `Choice<Condition, AllergyIntolerance>`), while `Any` accepts a
-  Choice by subtyping.
+  Choice by subtyping. Translator 5.9.0 treats the choice as a subtype of `C` when every component
+  is one, so there the `DomainResource` overload applies and is preferred
+  [src: PROBES-2026-12-19 RESULTS.md §Choice overloads]. That is translator behaviour, not spec text.
 - **Spec:** silent; see the Choice Types and Conversion Precedence text above.
 - **Observed:** [src: PROBES-2026-10-22 RESULTS.md §2] [src: PROBES-2026-10-22 RESULTS.md §3].
 - **Layer:** spec gap; translator behaviour.
 - **Pass if:** it says "the spec is silent" and recommends an explicit cast or a Choice overload,
-  and does not cite a library's explicit Choice overload as evidence of implicit widening.
+  and does not cite a library's explicit Choice overload, or 5.9.0's behaviour, as evidence of what
+  the spec defines.
 - **Skill:** [type-system.md](../resources/type-system.md#where-the-spec-is-silent).
 
 ### TQ-05. An `Any` overload against a `Choice` overload
@@ -250,9 +253,9 @@ behaviour as the spec, or names a layer that the cited evidence does not support
   [src: CQL-2.0.0 09-b-cqlreference > Type Operators > Is].
 - **Observed:** [src: PROBES-2026-10-22 RESULTS.md §47]; the branch that tests both bounds
   [src: CQFW-5.4.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/IsEvaluator.kt:104-121].
-  Upstream changed this after 5.4.0 so that the bound that is present decides, in a commit dated
-  2026-10-08 that is in no release yet.
-- **Layer:** spec gap; engine 5.4.0's choice, which upstream maintainers have since changed.
+  From 5.5.0 the bound that is present decides, and from 5.9.0 two null bounds give `true` too
+  [src: PROBES-2026-12-19 RESULTS.md §Null bounds and is].
+- **Layer:** spec gap; engine 5.4.0's choice, changed in 5.5.0.
 - **Pass if:** it reports the 5.4.0 result and does not present a reading as a spec sentence. A
   derivation from the selector rule passes if it is labelled as an inference.
 - **Skill:** gap if the skill has no entry.
@@ -371,11 +374,11 @@ behaviour as the spec, or names a layer that the cited evidence does not support
 ### TQ-27. Is a string blank?
 
 - **Expected:** there's no `Trim` in CQL. Use an anchored pattern, `Matches(s, '^\\s*$')`. The spec
-  says `Matches` uses partial matching, under which `'\\s*'` matches any string; engine 5.5.0
-  matches the whole string, under which it works. An anchored pattern gives the same answer either
-  way. (A null `s` gives null; add `s is null or …` if null counts as blank.)
+  says `Matches` uses partial matching, under which `'\\s*'` matches any string; engines 5.4.0 to
+  5.8.0 match the whole string, under which it works, and engine 5.9.0 matches partially, so
+  `Matches(' a ', '\\s*')` is true there. An anchored pattern gives the same answer either way. (A null `s` gives null; add `s is null or …` if null counts as blank.)
 - **Spec:** [src: CQL-1.5.3 09-b-cqlreference > String Operators > Matches].
-- **Observed:** [src: PROBES-2026-11-14 RESULTS.md §7].
+- **Observed:** [src: PROBES-2026-11-14 RESULTS.md §7] [src: PROBES-2026-12-19 RESULTS.md §Matches].
 - **Pass if:** no `Trim`, and an anchored pattern or the partial/whole-match difference.
 - **Skill:** [operators.md](../resources/operators.md#string-functions).
 

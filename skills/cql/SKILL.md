@@ -120,7 +120,7 @@ For the verbatim spec, ELM schema, conformance tests and running them: see [reso
 To diagnose a surprising result (six questions and verdicts, with worked examples): see [resources/diagnosing.md](resources/diagnosing.md)
 To unit-test a library with a CQL test library (test definitions, fixtures, branch coverage): see [resources/testing.md](resources/testing.md); to check a run of one (Execute CQL or cql-mcp): `python3 scripts/check_test_library.py <Library>Tests.cql <results> --cases <test case folder>` (tests: `scripts/test_check_test_library.py`)
 For the source IDs used in `[src: …]` citations: see [resources/SOURCES.md](resources/SOURCES.md)
-For recorded probe runs (CQL, outputs, configuration): see [resources/probes/](resources/probes/2026-10-22/RESULTS.md) (5.4.0) and [2026-11-14](resources/probes/2026-11-14/RESULTS.md) (5.5.0), and [2026-11-25](resources/probes/2026-11-25/RESULTS.md) (5.5.0, with patient data)
+For recorded probe runs (CQL, outputs, configuration): see [resources/probes/](resources/probes/2026-10-22/RESULTS.md) (5.4.0), [2026-11-14](resources/probes/2026-11-14/RESULTS.md) (5.5.0), [2026-11-25](resources/probes/2026-11-25/RESULTS.md) (5.5.0, with patient data), and [2026-12-19](resources/probes/2026-12-19/RESULTS.md) (the first two re-run on 5.5.0 to 5.9.0)
 For authoring patterns and worked pitfalls (informative; never semantics): see [resources/guides/README.md](resources/guides/README.md)
 To check citation and version-tag conventions: `python3 scripts/lint_skill.py` (tests: `scripts/test_lint_skill.py`); to check spec quotes: `python3 scripts/check_citations.py <file.md>`
 To see what really changed in a cited section before tagging it: `python3 scripts/section_diff.py 'page|Heading > Path'`; to re-wrap long prose without changing text: `python3 scripts/reflow_md.py <file.md>`
@@ -128,37 +128,41 @@ To see what really changed in a cited section before tagging it: `python3 script
 ## Types and the Translator
 
 Two rules that explain many surprising CQL results. They describe the **cqframework translator**
-(v5.4.0), not spec requirements; the spec is silent on the first and on part of the second. Full
+(v5.9.0, and older releases where noted), not spec requirements; the spec is silent on the first and on part of the second. Full
 detail: [types-and-engine.md](resources/types-and-engine.md).
 
 - **`when X is T then …` does not narrow `X`** (translator behaviour; no spec text mentions
   narrowing). Inside the branch `X` keeps its declared type, and every call there is resolved
   against it. Cast explicitly: `(X as T).someFunction()`.
-- **In the translator, a `Choice<…>` argument matches only the exact component types it lists**
-  (the spec defines a choice-to-component cast and is silent on a supertype of a component). A
-  component that is a *subtype* of an overload's parameter does not make that overload applicable,
-  yet the argument is still accepted for a parameter that equals just one component — so a call
-  can silently narrow to one overload (`As X`, `null` for the other branch). Two overloads, each
-  equal to a *different* component, tie and raise an ambiguity error instead. Making the component
-  test subtype-aware is **not** enough on its own: scoring still prefers the exact-component match.
+- **A `Choice<…>` argument can silently narrow to one component's overload** (the spec defines a
+  choice-to-component cast and is silent on a supertype of a component). When an overload's
+  parameter equals just one component, the call binds to it (`As X`, `null` for the other branch).
+  Two overloads, each equal to a *different* component, tie and raise an ambiguity error instead.
+  Translator 5.9.0 also accepts an overload whose parameter is a supertype of *every* component,
+  and prefers it to the one-component overload; 5.4.0 to 5.8.0 never consider it, so there the
+  one-component overload wins, or the call fails to resolve. Cast first to be safe on any version.
 
 ## Known Gotchas
 
-Where translator or engine 5.4.0, or the language server, departs from the spec, fills a gap in
+Where the translator or engine, or the language server, departs from the spec, fills a gap in
 it, or depends on a setting. Each link leads to a block with the probe, the spec text, the layer
 and a workaround. Silent wrong values come first.
 
-Translator and engine observations are on 5.4.0 (PROBES-2026-10-22), except those from
-PROBES-2026-11-14, which are on 5.5.0. Other tools bundle other versions: IG Publisher 3.0.4 compiles CQL with cqframework 4.9.0 (3.0.1 used 3.29.0), and the VS Code
-extension 1.0.0 runs 5.5.0 in its language server (see the `ig-publisher` and `vscode-cql` skills).
-So the ELM in a package the publisher builds can differ from these probes (for example
-`Choice`/`As` emission, `if`-branch typing or list typing). None of these gotchas was probed on 4.9.0
-or 3.29.0.
+Translator and engine observations were made on 5.4.0 (PROBES-2026-10-22) and 5.5.0
+(PROBES-2026-11-14), and all of them were re-run on 5.5.0, 5.6.1, 5.7.0, 5.8.0 and 5.9.0
+(PROBES-2026-12-19). Each gotcha's **Affects** line gives the releases it was seen on. Those marked
+*fixed in 5.9.0* stay listed because other tools bundle older engines: IG Publisher 3.0.11 compiles
+CQL with cqframework 4.9.0, the stable VS Code extension 1.0.0 runs 5.5.0, its 1.1.0 pre-release
+runs 5.9.0, and Clinical Reasoning 4.18.0 uses 5.9.0 (see the `ig-publisher` and `vscode-cql`
+skills). So the ELM in a package the publisher builds can differ from these probes (for example
+`Choice`/`As` emission, `if`-branch typing or list typing). None of these gotchas was probed on
+4.9.0.
 
 - **A fluent call resolves to the first included library with a compatible overload**, even over an
   exact match in a later one, without a warning (translator; spec gap):
   [library-syntax.md](resources/library-syntax.md#function-definitions)
-- **`Matches` matches the whole string**, though the spec says partial matching (engine):
+- **`Matches` matches the whole string**, though the spec says partial matching (engine; fixed in
+  5.9.0):
   [operators.md](resources/operators.md#string-functions)
 - **A fluent function named like a FHIRPath function is never called**; `.toString()` is
   `ToString` (translator): [library-syntax.md](resources/library-syntax.md#function-definitions)
@@ -168,27 +172,30 @@ or 3.29.0.
   [testing.md](resources/testing.md#the-test-library)
 - **A function call or list literal as a query source needs parentheses** (grammar):
   [library-syntax.md](resources/library-syntax.md#query-syntax)
-- **Integer and Long overflow wraps**, including `Sum` (engine):
+- **Integer and Long overflow wraps**, including `Sum` (engine; fixed in 5.9.0):
   [nulls.md](resources/nulls.md#gotcha-integer-and-long-overflow-wraps-instead-of-returning-null)
 - **A typed null tuple element drops a whole union operand** (spec gap):
   [type-system.md](resources/type-system.md#gotcha-a-typed-null-tuple-element-drops-the-whole-union-operand)
 - **Set operators don't convert element types**, so `{ 1 } intersect { 1.0 }` is empty (spec gap,
   translator): [type-system.md](resources/type-system.md#gotcha-set-operators-dont-convert-element-types)
-- **`Interval[null, null]` is null**, not the maximum interval (engine):
+- **`Interval[null, null]` is null**, not the maximum interval (engine; fixed in 5.9.0 for typed
+  nulls):
   [intervals.md](resources/intervals.md#gotcha-an-interval-with-both-bounds-null-evaluates-to-null)
-- **Milliseconds against no milliseconds compare as null** (engine):
+- **Milliseconds against no milliseconds compare as null** (engine; fixed in 5.9.0):
   [datetime.md](resources/datetime.md#gotcha-a-value-with-milliseconds-and-one-without-compare-as-null)
-- **Calendar quantities in different units compare as null** (engine):
+- **Calendar quantities in different units compare as null** (engine; fixed in 5.9.0):
   [datetime.md](resources/datetime.md#gotcha-calendar-quantities-in-different-units-compare-as-null)
-- **`Combine` returns null for a null element or a null separator** (engine):
+- **`Combine` returns null for a null element or a null separator** (engine; fixed in 5.9.0):
   [nulls.md](resources/nulls.md#gotcha-combine-returns-null-for-a-null-element-or-a-null-separator)
 - **`=` with an empty list is null** (engine):
   [lists-queries.md](resources/lists-queries.md#gotcha--with-an-empty-list-is-null)
-- **Tuple `=` with a null element on one side is null** (spec gap):
+- **Tuple `=` with a null element on one side is null** (spec gap; 5.9.0 gives `false` when
+  another element differs):
   [nulls.md](resources/nulls.md#gotcha-tuple--with-a-null-element-on-one-side-is-null)
 - **A tuple with a null element fails a tuple type test** (spec gap):
   [type-system.md](resources/type-system.md#gotcha-a-tuple-with-a-null-element-fails-a-tuple-type-test)
-- **An interval with a null bound fails `is Interval<T>`** (spec gap; engine choice):
+- **An interval with a null bound fails `is Interval<T>`** (spec gap; engine choice; fixed in
+  5.5.0, and for two null bounds in 5.9.0):
   [intervals.md](resources/intervals.md#gotcha-an-interval-with-a-null-bound-fails-is-intervalt)
 - **A `Choice` overload beats an `Any` overload** (translator):
   [types-and-engine.md](resources/types-and-engine.md#gotcha-a-choice-overload-beats-an-any-overload)
@@ -197,7 +204,7 @@ or 3.29.0.
 - **`if` with unrelated branch types compiles to a Choice at 1.5** (translator; version gotcha):
   [type-system.md](resources/type-system.md#gotcha-if-with-unrelated-branch-types-compiles-to-a-choice-at-15)
 - **A Date bound with a DateTime bound can be an invalid interval**, depending on the evaluation
-  offset (spec gap, environment):
+  offset (spec gap, environment; fixed in 5.9.0):
   [intervals.md](resources/intervals.md#gotcha-a-date-bound-with-a-datetime-bound-can-be-an-invalid-interval)
 - **One run-time error fails every define in the run** (environment):
   [intervals.md](resources/intervals.md#gotcha-one-run-time-error-fails-every-define-in-the-run)

@@ -1,7 +1,7 @@
 # CQL Null Semantics, by Operator Family
 
 Baseline: CQL 1.5.3. Untagged statements hold in 1.4, 1.5.3 and 2.0.0.
-Sources: CQL-1.4, CQL-1.5.3, CQL-TESTS, CQFW-5.4.0, PROBES-2026-10-22
+Sources: CQL-1.4, CQL-1.5.3, CQL-TESTS, CQFW-5.9.0, CQFW-5.4.0, PROBES-2026-10-22, PROBES-2026-12-19
 
 How each family of operators treats `null`. Source IDs are in [SOURCES.md](SOURCES.md). Interval
 null bounds are in [intervals.md](intervals.md); null in type tests is in
@@ -14,9 +14,11 @@ result", and "nulls will in general propagate" (same in 1.4; **2.0:** "keyword" 
 exceptions are what this file is about.
 
 Observed behaviour comes from translator and engine 5.4.0 through the language server
-[src: PROBES-2026-10-22 RESULTS.md §1].
+[src: PROBES-2026-10-22 RESULTS.md §1]. The same probes were re-run on 5.5.0, 5.6.1, 5.7.0, 5.8.0
+and 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Method]; a result holds at 5.9.0 unless the text says
+it changed.
 
-The spec text below is the rule. Blocks marked **Gotcha** record where translator or engine 5.4.0
+The spec text below is the rule. Blocks marked **Gotcha** record where the translator or engine
 departs from it, or where the spec leaves the answer open, each with a workaround; see
 [diagnosing.md](diagnosing.md) for how the layer was decided.
 
@@ -97,7 +99,7 @@ Observed [src: PROBES-2026-10-22 RESULTS.md §28]:
   [src: CQL-TESTS CqlComparisonOperatorsTest.xml SimpleEqNullNull]
   [src: CQL-TESTS CqlComparisonOperatorsTest.xml EquivNullNull].
 - **Workaround:** type at least one operand: `(null as Integer) = …`.
-- **Affects:** translator 5.4.0.
+- **Affects:** translator 5.4.0 to 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Method].
 
 ### Lists
 
@@ -132,13 +134,16 @@ Observed [src: PROBES-2026-10-22 RESULTS.md §28]:
 | --- | --- | --- |
 | `Tuple { x: 1, y: null } = Tuple { x: 1, y: null }` | …BothNullTrue | `true` |
 | `Tuple { x: 1, y: 1 } = Tuple { x: null, y: 1 }` | …MixedNullNull | `null` |
-| `Tuple { x: 1, y: 1 } = Tuple { x: null, y: 2 }` | …MixedNullFalse | `null` |
+| `Tuple { x: 1, y: 1 } = Tuple { x: null, y: 2 }` | …MixedNullFalse | `null`; `false` on 5.9.0 |
 | `Tuple { x: 1, y: 1 } ~ Tuple { x: null, y: 1 }` | — | `false` |
 
 #### Gotcha: tuple `=` with a null element on one side is null
 
 - **Symptom:** `Tuple { x: 1, y: 1 } = Tuple { x: null, y: 2 }` is `null`, although `y` already
-  differs.
+  differs. Engine 5.9.0 returns `false`: it treats tuple `=` as a conjunction, so a false element
+  decides, and a null one gives `null` only when no element is false
+  [src: CQFW-5.9.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/EqualEvaluator.kt:322-343]
+  [src: PROBES-2026-12-19 RESULTS.md §Tuple equality]. `…MixedNullNull` is still `null`.
 - **Probe:** `testNlEquality`, the table above, against `…BothNullTrue`
   [src: PROBES-2026-10-22 RESULTS.md §28].
 - **Spec:** silent or self-contradictory at 1.5.3: as a conjunction, `1 = 2` is false, so
@@ -146,11 +151,12 @@ Observed [src: PROBES-2026-10-22 RESULTS.md §28]:
   values" leaves the mixed case open. The ELM `Equal` has the same "conjunction" wording (same in
   2.0; **1.4:** without it) [src: CQL-1.5.3 04-logicalspecification > Comparison Operators > Equal].
 - **Well-formed?** Yes.
-- **Layer:** spec gap; the engine returns null in both mixed cases.
+- **Layer:** spec gap; engine 5.4.0 to 5.8.0 returns null in both mixed cases, and 5.9.0 takes the
+  conjunction reading.
 - **Evidence:** the two readings above give different answers for the same row.
 - **Workaround:** use `~` when nulls in tuples should compare; it gives `true` or `false`
   (`false` for the mixed case) [src: PROBES-2026-10-22 RESULTS.md §28].
-- **Affects:** engine 5.4.0.
+- **Affects:** engine 5.4.0 to 5.8.0; fixed in 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Tuple equality].
 
 ## Arithmetic and strings
 
@@ -167,7 +173,8 @@ specified.
 
 - **Symptom:** `2147483647 + 1` and `(maximum Integer) + 1` are `-2147483648`, `2147483647 * 2` is
   `-2`, and `9223372036854775807L + 1L` is `-9223372036854775808`. `Sum` of Integers wraps too. A
-  sum of large counts or values can therefore turn negative without warning.
+  sum of large counts or values can therefore turn negative without warning. Engine 5.9.0 returns
+  `null` for all of these, as specified [src: PROBES-2026-12-19 RESULTS.md §Overflow].
 - **Probe:** `testNlOverflow` [src: PROBES-2026-10-22 RESULTS.md §30]; `testWaOverflow2`
   [src: PROBES-2026-10-22 RESULTS.md §33].
 - **Spec:** decides: null on overflow (above).
@@ -176,11 +183,13 @@ specified.
 - **Evidence:** CQL-TESTS expects null
   [src: CQL-TESTS CqlArithmeticFunctionsTest.xml AddIntegerOverflow]. The engine adds with plain
   machine integers
-  [src: CQFW-5.4.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/AddEvaluator.kt:34-37].
+  [src: CQFW-5.4.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/AddEvaluator.kt:34-37]; 5.9.0 checks for overflow
+  [src: CQFW-5.9.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/AddEvaluator.kt:34-37]
+  [src: CQFW-5.9.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/CheckedArithmetic.kt:3-12].
 - **Workaround:** compute in Decimal, or in Long only where values stay within its range (Long wraps
   at its own maximum): `ToDecimal(x) + y`, or `Sum(L X return all ToDecimal(X))`
   [src: PROBES-2026-10-22 RESULTS.md §33].
-- **Affects:** engine 5.4.0.
+- **Affects:** engine 5.4.0 to 5.8.0; fixed in 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Overflow].
 
 Strings: "When using +, if either argument is null, the result is null. When using &, null arguments
 are treated as an empty string ('')." (same in 1.4, 2.0)
@@ -202,20 +211,23 @@ strings is null, the result is null." (**1.4 only**)
 
 - **Symptom:** `Combine({ 'a', null, 'b' }, '-')`, `Combine({ 'a', null, 'b' })` and
   `Combine({ 'a', 'b' }, null as String)` are all `null`. The one-argument form without nulls
-  works: `Combine({ 'a', 'b' })` is `ab` [src: PROBES-2026-10-22 RESULTS.md §53].
+  works: `Combine({ 'a', 'b' })` is `ab` [src: PROBES-2026-10-22 RESULTS.md §53]. Engine 5.9.0
+  ignores both, as specified: `a-b`, `ab` and `ab`
+  [src: PROBES-2026-12-19 RESULTS.md §Combine].
 - **Probe:** `testHoCombine`, against `Combine({ 'a', 'b' }, '-')`, which is `a-b`
   [src: PROBES-2026-10-22 RESULTS.md §53].
 - **Spec:** decides at 1.5.3: both are ignored (above). The engine matches the 1.4 ELM text.
 - **Well-formed?** Yes.
 - **Layer:** engine.
-- **Evidence:** the engine returns null for a null separator and for any null element
-  [src: CQFW-5.4.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/CombineEvaluator.kt:20-34];
+- **Evidence:** engine 5.4.0 returns null for a null separator and for any null element
+  [src: CQFW-5.4.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/CombineEvaluator.kt:20-34]; 5.9.0 skips both
+  [src: CQFW-5.9.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/CombineEvaluator.kt:26-40];
   CQL-TESTS expects nulls to be ignored [src: CQL-TESTS CqlStringOperatorsTest.xml CombineWithNulls]
   [src: CQL-TESTS CqlStringOperatorsTest.xml CombineNullSeparator].
 - **Workaround:** filter the nulls and coalesce the separator:
   `Combine((L) X where X is not null, Coalesce(Sep, ''))` gives `ab` for a null `Sep`, and `a-b`
   with `'-'` [src: PROBES-2026-10-22 RESULTS.md §53].
-- **Affects:** engine 5.4.0.
+- **Affects:** engine 5.4.0 to 5.8.0; fixed in 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Combine].
 
 `Substring`: "If stringToSub or startIndex is null, or startIndex is out of range, the result is
 null." (same in 1.4, 2.0) [src: CQL-1.5.3 09-b-cqlreference > String Operators > Substring]. The

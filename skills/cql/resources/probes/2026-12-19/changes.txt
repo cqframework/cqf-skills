@@ -1,0 +1,55 @@
+testBackboneId.C: 5.4.0:= FHIR.ObservationComponentComponent { | 5.5.0:= FHIR.ObservationComponentComponent { | 5.6.1:= FHIR.Observation.Component { | 5.7.0:= FHIR.Observation.Component { | 5.8.0:= FHIR.Observation.Component { | 5.9.0:= FHIR.Observation.Component {
+testBackboneId.WithoutId: 5.4.0:= FHIR.ObservationComponentComponent { | 5.5.0:= FHIR.ObservationComponentComponent { | 5.6.1:= FHIR.Observation.Component { | 5.7.0:= FHIR.Observation.Component { | 5.8.0:= FHIR.Observation.Component { | 5.9.0:= FHIR.Observation.Component {
+testBlankMatches.NotBlank: 5.4.0:= false | 5.5.0:= false | 5.6.1:= false | 5.7.0:= false | 5.8.0:= false | 5.9.0:= true
+testChoiceSubtypeRuntime.Allergy: 5.4.0:= 'allergy' | 5.5.0:= 'allergy' | 5.6.1:= 'allergy' | 5.7.0:= 'allergy' | 5.8.0:= 'allergy' | 5.9.0:= 'domain'
+testChoiceSubtypeRuntime.Cond: 5.4.0:= 'null-allergy' | 5.5.0:= 'null-allergy' | 5.6.1:= 'null-allergy' | 5.7.0:= 'null-allergy' | 5.8.0:= 'null-allergy' | 5.9.0:= 'domain'
+testChoiceSupertypeOnly._diag: 5.4.0:['Error (line 7): Could not resolve call to operator f with signature  | 5.5.0:['Error (line 7): Could not resolve call to operator f with signature  | 5.6.1:['Error (line 7): Could not resolve call to operator f with signature  | 5.7.0:['Error (line 7): Could not resolve call to operator f with signature  | 5.8.0:['Error (line 7): Could not resolve call to operator f with signature  | 5.9.0:None
+testDtFollowup.SpecMsFalseExample: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= false
+testDtFollowup.SpecMsTrueExample: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= true
+testDtMsWorkaround.Equiv MsVsNone: 5.4.0:= false | 5.5.0:= false | 5.6.1:= false | 5.7.0:= false | 5.8.0:= false | 5.9.0:= true
+testDtMsWorkaround.Gotcha EqualMsVsNone: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= true
+testDtPrecision.SecondsVsMillisEqual: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= true
+testDtUnitWorkaround.Gotcha DayVsHours: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= true
+testDtUnitWorkaround.Gotcha YearVsMonths: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= true
+testDtUnits.DayEq24Hours: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= true
+testDtUnits.MonthEquiv30Days: 5.4.0:= false | 5.5.0:= false | 5.6.1:= false | 5.7.0:= false | 5.8.0:= false | 5.9.0:= true
+testDtUnits.YearEq12Months: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= true
+testHoCombine.CombineNoSepNullElement: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= 'ab'
+testHoCombine.CombineNullElement: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= 'a-b'
+testHoCombine.CombineTypedNullSep: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= 'ab'
+testHoCombine.CombineUntypedNullSep: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= 'ab'
+testHoCombineWa.Control: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= 'a-b'
+testHoMonths.MonthsEndOfMonth: 5.4.0:= 0 | 5.5.0:= 0 | 5.6.1:= 0 | 5.7.0:= 0 | 5.8.0:= 0 | 5.9.0:= 1
+testIvPointFromMax.PointFromMax: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:=> ERROR | InvalidInterval: Cannot perform PointFrom operation on inte
+testIvPointFromTypedMax.PointFromTypedMax: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:=> ERROR | InvalidInterval: Cannot perform PointFrom operation on inte
+testIvSuiteDisputes.CollapseUnknown: 5.4.0:= {} | 5.5.0:= {} | 5.6.1:= {} | 5.7.0:= {} | 5.8.0:= {} | 5.9.0:= {
+testIvSuiteDisputes.InMax: 5.4.0:= false | 5.5.0:= false | 5.6.1:= false | 5.7.0:= false | 5.8.0:= false | 5.9.0:= true
+testIvSuiteDisputes.InUnknown: 5.4.0:= false | 5.5.0:= false | 5.6.1:= false | 5.7.0:= false | 5.8.0:= false | 5.9.0:= null
+testIvSuiteDisputes.NullNullInterval: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= Interval[null, null]
+testIvSuiteDisputes._diag: 5.4.0:None | 5.5.0:None | 5.6.1:None | 5.7.0:None | 5.8.0:None | 5.9.0:['Interval(null, null)', '}']
+testIvTypedMax.InTypedMax: 5.4.0:= false | 5.5.0:= false | 5.6.1:= false | 5.7.0:= false | 5.8.0:= false | 5.9.0:= true
+testIvTypedMax.InTypedUnknown: 5.4.0:= false | 5.5.0:= false | 5.6.1:= false | 5.7.0:= false | 5.8.0:= false | 5.9.0:= null
+testIvTypedMax.StartTypedMax: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= -2147483648
+testIvTypedMax.TypedMax: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= Interval[null, null]
+testIvTypedMax.TypedMaxOverlaps: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= true
+testIvTypedMax.TypedMaxStarts: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= false
+testIvTypedMax.TypedMaxUnion: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= Interval[-2147483648, 2147483647]
+testMatchesPartial.DigitInside: 5.4.0:= false | 5.5.0:= false | 5.6.1:= false | 5.7.0:= false | 5.8.0:= false | 5.9.0:= true
+testMatchesPartial.LetterInside: 5.4.0:= false | 5.5.0:= false | 5.6.1:= false | 5.7.0:= false | 5.8.0:= false | 5.9.0:= true
+testMatchesPartial.Spec153Example: 5.4.0:= false | 5.5.0:= false | 5.6.1:= false | 5.7.0:= false | 5.8.0:= false | 5.9.0:= true
+testNlArith.IntegerOverflow: 5.4.0:= -2147483648 | 5.5.0:= -2147483648 | 5.6.1:= -2147483648 | 5.7.0:= -2147483648 | 5.8.0:= -2147483648 | 5.9.0:= null
+testNlEquality.TupleMixedNullFalse: 5.4.0:= null | 5.5.0:= null | 5.6.1:= null | 5.7.0:= null | 5.8.0:= null | 5.9.0:= false
+testNlOverflow.IntMaxPlusOne: 5.4.0:= -2147483648 | 5.5.0:= -2147483648 | 5.6.1:= -2147483648 | 5.7.0:= -2147483648 | 5.8.0:= -2147483648 | 5.9.0:= null
+testNlOverflow.IntMaxTimesTwo: 5.4.0:= -2 | 5.5.0:= -2 | 5.6.1:= -2 | 5.7.0:= -2 | 5.8.0:= -2 | 5.9.0:= null
+testNlOverflow.IntMinMinusOne: 5.4.0:= 2147483647 | 5.5.0:= 2147483647 | 5.6.1:= 2147483647 | 5.7.0:= 2147483647 | 5.8.0:= 2147483647 | 5.9.0:= null
+testNlOverflow.LongMaxPlusOne: 5.4.0:= -9223372036854775808L | 5.5.0:= -9223372036854775808L | 5.6.1:= -9223372036854775808L | 5.7.0:= -9223372036854775808L | 5.8.0:= -9223372036854775808L | 5.9.0:= null
+testNlOverflow.MaxIntegerPlusOne: 5.4.0:= -2147483648 | 5.5.0:= -2147483648 | 5.6.1:= -2147483648 | 5.7.0:= -2147483648 | 5.8.0:= -2147483648 | 5.9.0:= null
+testTqIntervalMixedDate.DateThenDateTime: 5.4.0:=> ERROR | InvalidInterval: Invalid Interval - the ending boundary (@2 | 5.5.0:=> ERROR | InvalidInterval: Invalid Interval - the ending boundary (@2 | 5.6.1:=> ERROR | InvalidInterval: Invalid Interval - the ending boundary (@2 | 5.7.0:=> ERROR | InvalidInterval: Invalid Interval - the ending boundary (@2 | 5.8.0:=> ERROR | InvalidInterval: Invalid Interval - the ending boundary (@2 | 5.9.0:= Interval[@2026-01-01, @2026-01-02T00:00:00]
+testTqIntervalMixedDateLocal.DateThenDateTimeLocalOffset: 5.4.0:=> ERROR | InvalidInterval: Invalid Interval - the ending boundary (@2 | 5.5.0:=> ERROR | InvalidInterval: Invalid Interval - the ending boundary (@2 | 5.6.1:=> ERROR | InvalidInterval: Invalid Interval - the ending boundary (@2 | 5.7.0:=> ERROR | InvalidInterval: Invalid Interval - the ending boundary (@2 | 5.8.0:=> ERROR | InvalidInterval: Invalid Interval - the ending boundary (@2 | 5.9.0:= Interval[@2026-01-01, @2026-01-02T00:00:00]
+testTqIntervalNullBoundIs.BothNullTyped: 5.4.0:= false | 5.5.0:= false | 5.6.1:= false | 5.7.0:= false | 5.8.0:= false | 5.9.0:= true
+testTqIntervalNullBoundIs.NullHighClosed: 5.4.0:= false | 5.5.0:= true | 5.6.1:= true | 5.7.0:= true | 5.8.0:= true | 5.9.0:= true
+testTqIntervalNullBoundIs.NullHighOpen: 5.4.0:= false | 5.5.0:= true | 5.6.1:= true | 5.7.0:= true | 5.8.0:= true | 5.9.0:= true
+testTqWaIntervalLow.Gotcha WholeInterval: 5.4.0:= false | 5.5.0:= true | 5.6.1:= true | 5.7.0:= true | 5.8.0:= true | 5.9.0:= true
+testWaMaxInterval.BothNull: 5.4.0:= false | 5.5.0:= false | 5.6.1:= false | 5.7.0:= false | 5.8.0:= false | 5.9.0:= true
+testWaOverflow2.IntegerWraps: 5.4.0:= -2147483648 | 5.5.0:= -2147483648 | 5.6.1:= -2147483648 | 5.7.0:= -2147483648 | 5.8.0:= -2147483648 | 5.9.0:= null
+testWaOverflow2.SumAsInteger: 5.4.0:= -2147483648 | 5.5.0:= -2147483648 | 5.6.1:= -2147483648 | 5.7.0:= -2147483648 | 5.8.0:= -2147483648 | 5.9.0:= null

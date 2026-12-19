@@ -1,7 +1,7 @@
 # CQL Dates and Times: Precision, Comparison, Timezones and Arithmetic
 
 Baseline: CQL 1.5.3. Untagged statements hold in 1.4, 1.5.3 and 2.0.0.
-Sources: CQL-1.4, CQL-1.5.3, CQL-2.0.0, CQL-TESTS, CQFW-5.4.0, PROBES-2026-10-22, CQLWIKI
+Sources: CQL-1.4, CQL-1.5.3, CQL-2.0.0, CQL-TESTS, CQFW-5.9.0, CQFW-5.4.0, PROBES-2026-10-22, PROBES-2026-12-19, CQLWIKI
 
 Comparison of partial values, timezone offsets, `duration` vs `difference`, time-valued quantities
 and units, and calendar arithmetic. Source IDs are in [SOURCES.md](SOURCES.md). The types and
@@ -12,9 +12,11 @@ skills.
 
 Observed behaviour comes from translator and engine 5.4.0 through the language server, on a machine
 at offset `-04:00`. `cql_execute` has no evaluation-timestamp parameter, so the evaluation offset is
-the machine's [src: PROBES-2026-10-22 RESULTS.md §23]. Results that depend on it say so.
+the machine's [src: PROBES-2026-10-22 RESULTS.md §23]. Results that depend on it say so. The same
+probes were re-run on 5.5.0, 5.6.1, 5.7.0, 5.8.0 and 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Method];
+a result holds at 5.9.0 unless the text says it changed.
 
-The spec text below is the rule. Blocks marked **Gotcha** record where translator or engine 5.4.0
+The spec text below is the rule. Blocks marked **Gotcha** record where the translator or engine
 departs from it or depends on a setting, each with a workaround; see
 [diagnosing.md](diagnosing.md) for how the layer was decided.
 
@@ -92,13 +94,15 @@ milliseconds are combined as a single precision using a decimal, with decimal eq
 #### Gotcha: a value with milliseconds and one without compare as null
 
 - **Symptom:** `@2024-11-15T12:30:00.0Z = @2024-11-15T12:30:00Z` is `null`; for the three 2.0.0
-  examples the engine gives `null`, `null` and `false`.
+  examples the engine gives `null`, `null` and `false`. Engine 5.9.0 combines seconds and
+  milliseconds as specified: the pair is `true`, `~` is `true`, and the 2.0.0 examples give `true`,
+  `false` and `false` [src: PROBES-2026-12-19 RESULTS.md §Seconds and milliseconds].
 - **Probe:** `testDtPrecision` [src: PROBES-2026-10-22 RESULTS.md §22]; `testDtMsWorkaround`,
   against `@2024-11-15T12:30:00.0Z = @2024-11-15T12:30:00.0Z`, which is `true`
   [src: PROBES-2026-10-22 RESULTS.md §43].
 - **Spec:** decides: one combined precision (above).
 - **Well-formed?** Yes.
-- **Layer:** engine. It treats a value without milliseconds as uncertain over 0 to 999 milliseconds
+- **Layer:** engine. Before 5.9.0 it treats a value without milliseconds as uncertain over 0 to 999 milliseconds
   (`duration in milliseconds between` the two is `[0, 999]`), that is, as a separate precision.
 - **Evidence:** the ELM is a plain `Equal` of two DateTime literals; `~` gives `false`.
 - **Workaround:** when sub-second differences don't matter, compare with `same second as`, which is
@@ -106,7 +110,8 @@ milliseconds are combined as a single precision using a decimal, with decimal eq
   (it is `true` for `.5` against `:00` too), as 1.5.3 `SameAs` has no milliseconds rule; (2.0+)
   `SameAs` combines seconds and milliseconds, so `.5` would then differ
   [src: CQL-2.0.0 04-logicalspecification > Date and Time Operators > SameAs].
-- **Affects:** engine 5.4.0.
+- **Affects:** engine 5.4.0 to 5.8.0; fixed in 5.9.0
+  [src: PROBES-2026-12-19 RESULTS.md §Seconds and milliseconds].
 
 ## Timezone offsets
 
@@ -216,16 +221,17 @@ Observed: `years between @2012-02-29 and @2014-02-28` is `2`, the 2.0.0 reading,
 expects [src: PROBES-2026-10-22 RESULTS.md §24]
 [src: CQL-TESTS CqlDateTimeOperatorsTest.xml YearsBetweenLeapYearDatesEquals2].
 
-For months the engine takes the 1.5.3 reading: `months between @2026-01-31 and @2026-02-28` is `0`
-(a month from 31 January ends on 1 March), while `difference in months` is `1`; the control
-`months between @2026-01-15 and @2026-02-15` is `1`
-[src: PROBES-2026-10-22 RESULTS.md §54]. **2.0:** the month definition moves the end to "the last
+For months, engine 5.4.0 to 5.8.0 takes the 1.5.3 reading: `months between @2026-01-31 and
+@2026-02-28` is `0` (a month from 31 January ends on 1 March), while `difference in months` is `1`;
+the control `months between @2026-01-15 and @2026-02-15` is `1`
+[src: PROBES-2026-10-22 RESULTS.md §54]. Engine 5.9.0 takes the 2.0.0 month definition and gives
+`1` [src: PROBES-2026-12-19 RESULTS.md §Months between]. **2.0:** the month definition moves the end to "the last
 calendar date of the ending calendar month", which would make this `1`, but the Scenario 2 formula
 is unchanged: "Duration (months) = (year (date 2) - year (date 1)) * 12 + (month (date 2) - month
 (date 1)) - 1", which gives `0`, so 2.0.0 contradicts itself here
 [src: CQL-2.0.0 15-h-timeintervalcalculations > Calculating Duration in Months > Definition]. For a
-duration that must count end-of-month spans, compare day counts or use `difference in months`,
-which counts boundaries.
+duration that must count end-of-month spans and give the same answer on every engine version,
+compare day counts or use `difference in months`, which counts boundaries.
 
 ## Time-valued quantities and units
 
@@ -243,21 +249,23 @@ conversion steps [src: CQL-1.5.3 09-b-cqlreference > Comparison Operators > Equi
 
 Observed [src: PROBES-2026-10-22 RESULTS.md §25]:
 
-| CQL | 1.5.3 text | Engine |
-| --- | --- | --- |
-| `1 year = 12 months` | true | `null` |
-| `1 day = 24 hours` | true | `null` |
-| `1 month = 30 days` | null | `null` |
-| `1 month ~ 30 days` | true | `false` |
-| `1 'mo' = 1 month` | null | `null` |
-| `1 'mo' ~ 1 month` | true | `true` |
-| `1 'd' = 1 day` | true | `true` |
-| `5 days > 3` | — | `null` |
+| CQL | 1.5.3 text | Engine 5.4.0 | Engine 5.9.0 |
+| --- | --- | --- | --- |
+| `1 year = 12 months` | true | `null` | `true` |
+| `1 day = 24 hours` | true | `null` | `true` |
+| `1 month = 30 days` | null | `null` | `null` |
+| `1 month ~ 30 days` | true | `false` | `true` |
+| `1 'mo' = 1 month` | null | `null` | `null` |
+| `1 'mo' ~ 1 month` | true | `true` | `true` |
+| `1 'd' = 1 day` | true | `true` | `true` |
+| `5 days > 3` | — | `null` | `null` |
+
+The 5.9.0 column is from [src: PROBES-2026-12-19 RESULTS.md §Calendar units].
 
 #### Gotcha: calendar quantities in different units compare as null
 
 - **Symptom:** `1 year = 12 months` and `1 day = 24 hours` are `null`; `1 month ~ 30 days` is
-  `false`.
+  `false`. Engine 5.9.0 converts calendar keywords and gives the 1.5.3 answers (table above).
 - **Probe:** `testDtUnits` (the table above) [src: PROBES-2026-10-22 RESULTS.md §25];
   `testDtUnitWorkaround`, against `12 months = 12 months`
   [src: PROBES-2026-10-22 RESULTS.md §44].
@@ -265,12 +273,14 @@ Observed [src: PROBES-2026-10-22 RESULTS.md §25]:
   `~` makes `1 month ~ 30 days` true (above).
 - **Well-formed?** Yes.
 - **Layer:** engine. The ELM keeps the units as written; the translator does no unit conversion.
-- **Evidence:** the engine compares quantities only when both units are in the same keyword family,
-  and returns null otherwise
-  [src: CQFW-5.4.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/runtime/Quantity.kt:40-45].
+- **Evidence:** engine 5.4.0 compares quantities only when both units are in the same keyword
+  family, and returns null otherwise
+  [src: CQFW-5.4.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/runtime/Quantity.kt:35-40]. 5.9.0 maps calendar keywords to UCUM
+  units so the UCUM service can convert them
+  [src: CQFW-5.9.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/runtime/Quantity.kt:69-95].
 - **Workaround:** write both sides in one calendar unit: `12 months = 12 months` and
   `24 hours = 24 hours` are `true` [src: PROBES-2026-10-22 RESULTS.md §44].
-- **Affects:** engine 5.4.0.
+- **Affects:** engine 5.4.0 to 5.8.0; fixed in 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Calendar units].
 
 `5 days > 3` is null because `3` becomes a Quantity with the default unit. **2.0:** "When implicitly
 converting a number to a quantity, the resulting quantity will have the default unit 1. In some
@@ -331,9 +341,9 @@ Observed [src: PROBES-2026-10-22 RESULTS.md §25] [src: PROBES-2026-10-22 RESULT
 - **Well-formed?** Yes.
 - **Layer:** engine.
 - **Evidence:** the engine maps a unit to a precision only by its name
-  [src: CQFW-5.4.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/runtime/Precision.kt:105-127].
+  [src: CQFW-5.9.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/runtime/Precision.kt:105-127].
 - **Workaround:** use calendar keywords in date arithmetic (`30 days`, `1 month`).
-- **Affects:** engine 5.4.0.
+- **Affects:** engine 5.4.0 to 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Method].
 
 #### Gotcha: printed DateTimes omit the offset
 
