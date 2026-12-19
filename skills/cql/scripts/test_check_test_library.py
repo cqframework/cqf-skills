@@ -149,6 +149,19 @@ def test_mcp_pointer_resolves_to_newest_run_with_the_hash(tmp_path):
     assert (status, problems) == (0, [])
 
 
+def test_mcp_pointer_with_timestamp_names_one_run(tmp_path):
+    # cql-mcp 0.1.0-rc.3 pointers hold the run's timestamp, so previous- names the older re-run
+    store = tmp_path / "runs"
+    mcp_run(store, "2026-11-25T004924982Z", {A: passing("01-One", A) | {"TestTwo": "false"}})
+    mcp_run(store, "2026-11-25T005936515Z", {A: passing("01-One", A)})
+    pointer = store / "previous-ExampleTests.json"
+    pointer.write_text(json.dumps({"hash": HASH, "timestamp": "2026-11-25T00:49:24.982Z"}), encoding="utf-8")
+    assert R.load_run(pointer)["timestamp"] == "2026-11-25T004924982Z"
+    pointer.write_text(json.dumps({"hash": HASH, "timestamp": "2026-11-25T010000000Z"}), encoding="utf-8")
+    with pytest.raises(ValueError, match="and timestamp"):
+        R.load_run(pointer)
+
+
 def test_mcp_timestamp_spellings_compare(tmp_path):
     store = tmp_path / "runs"
     mcp_run(store, "2026-11-25T09:51:26.906Z", {A: passing("01-One", A)})

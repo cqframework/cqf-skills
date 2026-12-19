@@ -37,9 +37,9 @@ DEFAULT_CQL_LINT = SCRIPTS / "lint_skill.py"
 # --repo ID=GITDIR.
 CACHE_DIR = Path(os.environ.get("VSCQL_SKILL_CACHE", HOME / ".cache" / "vscode-cql-skill"))
 DEFAULT_REPOS = {
-    "VSCQL-1.0.0": CACHE_DIR / "vscode-cql.git",
-    "CQLLS-5.0.0": CACHE_DIR / "cql-language-server.git",
-    "WIKI-030e98c": CACHE_DIR / "vscode-cql.wiki.git",
+    "VSCQL-1.1.0": CACHE_DIR / "vscode-cql.git",
+    "CQLLS-5.2.0": CACHE_DIR / "cql-language-server.git",
+    "WIKI-926c7d7": CACHE_DIR / "vscode-cql.wiki.git",
 }
 GIT_LOCATOR_RE = re.compile(r"^[\w.\-]+(?:/[\w.\-]+)?@([0-9A-Za-z._\-]+)$")
 LINE_LOC_RE = re.compile(r"^(.+?):(\d+)(?:-(\d+))?$")
