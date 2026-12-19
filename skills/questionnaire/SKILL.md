@@ -23,15 +23,18 @@ authorization (Da Vinci DTR) build on SDC, but DTR's rules are not covered here.
 | --- | --- |
 | FHIR | R4 4.0.1 (with R5 where Questionnaire changed) |
 | SDC | 4.0.0 (STU4, for R4), with what changed from 3.0.0 |
-| clinical-reasoning (`cqf-fhir-cr`) | 4.16.0 (2026-11-21); cql-language-server 5.0.0, in the VS Code CQL extension, still uses 4.13.0 (see below) |
+| clinical-reasoning (`cqf-fhir-cr`) | 4.18.0 (2026-12-15), with the CQL engine 5.9.0. cql-language-server 5.2.0, in the VS Code CQL extension 1.1.0 (a pre-release), uses it too; 5.0.0, in the stable extension 1.0.0, still uses 4.13.0 (see below) |
 
 ## When the Implementation Version Differs
 
-Behavior of the reference implementation is cited to its code at 4.16.0 (the `CR-4.16.0` citations) and
+Behavior of the reference implementation is cited to its code at 4.18.0 (the `CR-4.18.0` citations) and
 checked by running it (`resources/probes/2026-11-14/` on 4.13.0, re-run on 4.16.0 in
-`resources/probes/2026-11-24/`). Every 2026-11-14 probe gave the same result on 4.16.0 but one: with
-several `cqf-library` libraries and no `Expression.reference`, 4.16.0 uses the first declared, where
-4.13.0 (and so the VS Code CQL extension 1.0.0) picks one arbitrarily. For another release:
+`resources/probes/2026-11-24/` and on 4.18.0 in `resources/probes/2026-12-19/`). Every 2026-11-14 probe
+gave the same result on 4.16.0 but one: with several `cqf-library` libraries and no
+`Expression.reference`, 4.16.0 and later use the first declared, where 4.13.0 (and so the VS Code CQL
+extension 1.0.0) picks one arbitrarily. On 4.18.0 one more changed: `text/fhirpath` `'abc'.matches('b')`
+is true, because its CQL engine 5.9.0 matches partially; and compile errors in an expression now give
+the position in the generated library. For another release:
 
 1. Find the server's `cqf-fhir-cr` version (for HAPI FHIR, its release notes or dependencies).
 2. Read the cited code at that tag on GitHub ([SOURCES.md](resources/SOURCES.md)), finding it by content
@@ -89,10 +92,11 @@ several `cqf-library` libraries and no `Expression.reference`, 4.16.0 uses the f
 
 ## Known Gotchas
 
-In clinical-reasoning 4.16.0 (each verified by running it):
+In clinical-reasoning 4.18.0 (each verified by running it):
 
 - **Every expression runs as CQL**, `text/fhirpath` included: FHIRPath that is also CQL works, but
-  FHIRPath semantics (such as partial `matches`) don't hold.
+  where FHIRPath and CQL differ, the CQL answer wins. Before 4.18.0 that included `matches`, which was a
+  whole-string match.
 - **`%patient` needs a `context` named `patient`** in the request, and `%subject` is never bound. In a CQL
   library, use the `Patient` context, which is always the subject.
 - **The first `context` becomes the subject** when none is named `patient`, overriding `subject`: an
@@ -124,7 +128,7 @@ In the specifications:
 
 ## Running $populate and $extract Locally
 
-`scripts/sdc/run.sh` runs clinical-reasoning 4.16.0 on a folder in IG layout (`input/resources/` for the
+`scripts/sdc/run.sh` runs clinical-reasoning 4.18.0 on a folder in IG layout (`input/resources/` for the
 Questionnaire, Libraries with CQL in `Library.content` and profiles; `input/tests/` for patient data and
 QuestionnaireResponses) and prints the result. It needs Java 17+ and Maven; the first run downloads the
 dependencies.
@@ -149,7 +153,7 @@ produced a resource HAPI can't serialize.
 | [resources/SOURCES.md](resources/SOURCES.md) | The pinned sources and how to read a citation |
 | [resources/probes/2026-11-14/](resources/probes/2026-11-14/RESULTS.md) | The probe project and what the operations returned for it (4.13.0) |
 | [resources/probes/2026-11-24/](resources/probes/2026-11-24/RESULTS.md) | The same probes on 4.16.0, compared with 4.13.0 |
-| [scripts/sdc/](scripts/sdc/run.sh) | Runs `$populate`, `$extract` and generation with clinical-reasoning 4.16.0 (Java 17+, Maven) |
+| [scripts/sdc/](scripts/sdc/run.sh) | Runs `$populate`, `$extract` and generation with clinical-reasoning 4.18.0 (Java 17+, Maven) |
 
 For maintainers: `scripts/fetch-sources.sh` caches the clinical-reasoning clone,
 `scripts/lint_skill_questionnaire.py` checks citations, and `scripts/check_release.py` reports which
