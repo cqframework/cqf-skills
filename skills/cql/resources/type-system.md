@@ -1,7 +1,7 @@
 # CQL Type System
 
 Baseline: CQL 1.5.3. Untagged statements hold in 1.4, 1.5.3 and 2.0.0.
-Sources: CQL-1.4, CQL-1.5.3, CQL-2.0.0, CQL-TESTS, CQFW-5.4.0, PROBES-2026-10-22, CQLWIKI
+Sources: CQL-1.4, CQL-1.5.3, CQL-2.0.0, CQL-TESTS, CQFW-5.9.0, PROBES-2026-10-22, PROBES-2026-12-19, CQLWIKI
 
 Type testing, casting, choice types, conversion precedence, implicit and explicit conversion,
 tuples, and list, set-operator and conditional typing. Source IDs are defined in
@@ -9,13 +9,15 @@ tuples, and list, set-operator and conditional typing. Source IDs are defined in
 arguments is in [types-and-engine.md](types-and-engine.md); this file covers what the spec says
 about the types themselves, and what that translator and engine were observed to do.
 
-The spec text below is the rule. Blocks marked **Gotcha** record where translator or engine 5.4.0
+The spec text below is the rule. Blocks marked **Gotcha** record where the translator or engine
 departs from it, fills a gap in it, or depends on a setting, each with a workaround; see
 [diagnosing.md](diagnosing.md) for how the layer was decided.
 
 Observed behaviour below comes from translator and engine 5.4.0 through a language server that
 compiles with `signatureLevel="All"` and list promotion and demotion disabled
-[src: PROBES-2026-10-22 RESULTS.md §1].
+[src: PROBES-2026-10-22 RESULTS.md §1]. The same probes were re-run on 5.5.0, 5.6.1, 5.7.0, 5.8.0
+and 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Method]; a result holds at 5.9.0 unless the text says
+it changed.
 
 ## Type testing: `is`
 
@@ -72,7 +74,7 @@ the run-time type of a tuple value whose element is null.
 - **Evidence:** no text gives the run-time type of a tuple whose element is null.
 - **Workaround:** test the element, not the tuple: `T.v is null or T.v is Integer` is `true` for
   the same tuple [src: PROBES-2026-10-22 RESULTS.md §41].
-- **Affects:** engine 5.4.0.
+- **Affects:** engine 5.4.0 to 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Method].
 
 That run-time failure matters when a set operator casts a list: see
 [A typed null element can drop a whole operand](#a-typed-null-element-can-drop-a-whole-operand).
@@ -178,9 +180,9 @@ The spec is silent on:
   [src: CQL-1.5.3 04-logicalspecification > Reusing Logic > FunctionRef]);
 - the result type of `intersect` when the inputs share no type.
 
-How the translator binds a `Choice` argument to overloads (exact components only, silent `As`,
-ambiguity errors) is translator behaviour, with run probes, in
-[types-and-engine.md](types-and-engine.md).
+How the translator binds a `Choice` argument to overloads (before 5.9.0, exact components only;
+from 5.9.0, a supertype of every component too; silent `As`, ambiguity errors) is translator
+behaviour, with run probes, in [types-and-engine.md](types-and-engine.md).
 
 ### Set operators: observed typing
 
@@ -227,7 +229,7 @@ for Union, Intersect and Except, in all three versions.
   (({ 1 }) X return ToDecimal(X)) intersect { 1.0 }  // the list selector needs parentheses
   ```
 
-- **Affects:** translator 5.4.0.
+- **Affects:** translator 5.4.0 to 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Method].
 
 Authoring idiom (guide text, not spec): when the intent is *the subject has a related X*, relate
 the lists with `with … such that` or `exists (…)` instead of unioning lists of different types. A
@@ -263,7 +265,7 @@ Each branch below is a list of two tuples `Tuple { d: <DateTime>, v: … }`, uni
 - **Workaround:** normalise the tuple type before the union:
   `(L X return Tuple { d: X.d, v: ToDecimal(X.v) }) union R` gives all three tuples
   [src: PROBES-2026-10-22 RESULTS.md §33].
-- **Affects:** translator and engine 5.4.0.
+- **Affects:** translator and engine 5.4.0 to 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Method].
 
 ## Conversion precedence
 
@@ -301,9 +303,9 @@ Observed: `Interval[1, null] properly includes null` compiles to `ProperContains
 overload) and returns `null` [src: PROBES-2026-10-22 RESULTS.md §12]. Translator behaviour: the
 translator scores a choice-to-component match as Compatible (2) rather than Cast, then breaks score
 ties by type precedence
-[src: CQFW-5.4.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/model/ConversionMap.kt:26-27]
-[src: CQFW-5.4.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/model/ConversionMap.kt:413]
-[src: CQFW-5.4.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/model/OperatorMap.kt:85-117].
+[src: CQFW-5.9.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/model/ConversionMap.kt:26-27]
+[src: CQFW-5.9.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/model/ConversionMap.kt:413]
+[src: CQFW-5.9.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/model/OperatorMap.kt:85-117].
 
 ## Implicit and explicit conversion
 
@@ -419,7 +421,7 @@ text implies an error.
 - **Evidence:** the ELM result type is `List<System.Any>`, with no conversion and no error.
 - **Workaround:** keep lists homogeneous, or declare the type:
   `List<Choice<Integer, String>> { 1, 'a' }` [src: PROBES-2026-10-22 RESULTS.md §33].
-- **Affects:** translator 5.4.0.
+- **Affects:** translator 5.4.0 to 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Method].
 
 ### Conditional expressions
 
@@ -449,10 +451,10 @@ conditional is a choice type" (message `003-10000`)
 - **Layer:** translator (version gotcha): it applies the 2.0.0 rule at 1.5, without the 2.0.0
   warning.
 - **Evidence:** the translator builds the Choice in `ensureCompatibleTypes`
-  [src: CQFW-5.4.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/LibraryBuilder.kt:2210-2222],
+  [src: CQFW-5.9.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/LibraryBuilder.kt:2296-2308],
   and the message code `003-10000` does not occur in the v5.4.0 source.
 - **Workaround:** give both branches one type, for example by converting or casting one branch.
-- **Affects:** translator 5.4.0 at compatibility level 1.5.
+- **Affects:** translator 5.4.0 to 5.9.0 at compatibility level 1.5 [src: PROBES-2026-12-19 RESULTS.md §Method].
 
 ### Queries
 

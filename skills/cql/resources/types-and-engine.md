@@ -1,18 +1,21 @@
 # Types, the Translator, and the Engine
 
 Baseline: CQL 1.5.3. Untagged statements hold in 1.4, 1.5.3 and 2.0.0.
-Sources: CQL-1.5.3, CQL-2.0.0, CQFW-5.4.0, PROBES-2026-10-22
+Sources: CQL-1.5.3, CQL-2.0.0, CQFW-5.9.0, CQFW-5.4.0, PROBES-2026-10-22, PROBES-2026-12-19
 
 How CQL's static type system relates to what the cqframework translator emits and its engine
 executes: casting, overload resolution and `Choice`-typed arguments.
 
-Source citations are to `clinical_quality_language` at tag `v5.4.0`, read with
-`git show v5.4.0:<path>`. The files cited are unchanged at `fb8055df5` (v5.4.0 plus 4 commits). They
-show what this implementation does, not what the spec requires.
+Source citations are to `clinical_quality_language` at tag `v5.9.0` (CQFW-5.9.0), read with
+`git show v5.9.0:<path>`, except where a passage describes how 5.4.0 to 5.8.0 handled a `Choice`
+argument; those cite tag `v5.4.0` (CQFW-5.4.0). They show what this implementation does, not what the
+spec requires.
 
-That is one translator version. IG Publisher 3.0.1 compiles CQL with cqframework 3.29.0, and nothing
-here was checked against it. When the published ELM is what counts, read that ELM, or compile
-against the publisher's translator, rather than assume the 5.4.0 behaviour below.
+Translator 5.9.0 changed how a `Choice` argument binds (below), so the version matters. Other tools
+bundle older translators: IG Publisher 3.0.11 compiles CQL with cqframework 4.9.0, the stable VS Code
+extension 1.0.0 with 5.5.0, and nothing here was checked against 4.9.0. When the published ELM is
+what counts, read that ELM, or compile against the publisher's translator, rather than assume the
+behaviour below.
 
 ## Consequences for authors
 
@@ -20,7 +23,7 @@ against the publisher's translator, rather than assume the 5.4.0 behaviour below
    the branch, `X` keeps its declared type and every call in the branch is resolved against that
    declared type. The word "narrow" appears in no section of 1.4, 1.5.3 or 2.0.0; the cqframework
    translator parses `when` and `then` independently
-   [src: CQFW-5.4.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/Cql2ElmVisitor.kt:2795-2798],
+   [src: CQFW-5.9.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/Cql2ElmVisitor.kt:2799-2802],
    and a probe confirms it [src: PROBES-2026-10-22 RESULTS.md §4]. This is the single most common
    author trap: the branch reads as if the guard constrained the value, and it does not.
 2. **Cast explicitly when you need the narrower type.** To call a function declared on a narrower
@@ -38,20 +41,50 @@ The spec does not require static resolution. ELM FunctionRef, `signature` (same 
 signature is specified, the run-time types of the operands should be used to resolve any overload."
 [src: CQL-1.5.3 04-logicalspecification > Reusing Logic > FunctionRef] The cqframework translator
 emits signatures by default (`signatureLevel = SignatureLevel.Overloads`)
-[src: CQFW-5.4.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/CqlCompilerOptions.kt:37],
+[src: CQFW-5.9.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/CqlCompilerOptions.kt:37],
 so its engine resolves statically; the engine also has a run-time fallback
-[src: CQFW-5.4.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/FunctionRefEvaluator.kt:131-133].
+[src: CQFW-5.9.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/FunctionRefEvaluator.kt:194-196].
 
 In the translator, applicability is decided from the argument's **declared** type.
 `OperatorEntry.resolve` tries an exact match, sub-signatures and a supertype signature first
-[src: CQFW-5.4.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/model/OperatorEntry.kt:84-110],
+[src: CQFW-5.9.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/model/OperatorEntry.kt:84-129],
 then `Signature.isConvertibleTo`: an operand fits when `argType.isSubTypeOf(paramType)` — or a
 conversion exists
-[src: CQFW-5.4.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/model/Signature.kt:50-55].
+[src: CQFW-5.9.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/model/Signature.kt:50-55].
 So for a plain (non-`Choice`) argument, full subtype conversion applies: a value of a subtype
 reaches a function whose parameter is the supertype.
 
 ## Choice-type arguments: the sharp edge
+
+### Translator 5.9.0: a supertype of every component now fits
+
+Translator 5.9.0 treats a choice whose components are all subtypes of a (non-choice) type as that
+type: `ChoiceType.isSubTypeOf(param)` is true when every component is a subtype of `param`
+[src: CQFW-5.9.0 cql/src/commonMain/kotlin/org/hl7/cql/model/ChoiceType.kt:33-37]. And when a
+sub-signature is reached only by narrowing the choice to one component, a signature that takes the
+whole choice is preferred over it
+[src: CQFW-5.9.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/model/OperatorEntry.kt:105-111]
+[src: CQFW-5.9.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/model/OperatorEntry.kt:151-155].
+Re-running the 5.4.0 repros below on 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Choice overloads]:
+
+- With `f(FHIR.AllergyIntolerance)` and `f(FHIR.DomainResource)`, a
+  `Choice<FHIR.Condition, FHIR.AllergyIntolerance>` argument binds to `f(DomainResource)`: the
+  Condition gives `'domain'`, and so does the AllergyIntolerance, because the binding is static.
+- With only `f(FHIR.DomainResource)`, the call now compiles; 5.4.0 to 5.8.0 failed with `Could not
+  resolve call to operator f`.
+- Unchanged: when no overload takes every component, the silent narrowing remains (`g('a')` still
+  reaches `f(x Integer)` as `null`), and two overloads that each equal a different component still
+  give the ambiguity error.
+
+So on 5.9.0 a function declared on a common supertype receives the whole choice, and an overload
+on one component no longer captures it. The rest of this section explains the older behaviour; the
+silent narrowing and the ambiguity error it describes still occur on 5.9.0 when no overload takes
+every component.
+
+### Translator 5.4.0 to 5.8.0: only an equal component fits
+
+The rest of this section reads the 5.4.0 source. Probes on 5.5.0, 5.6.1, 5.7.0 and 5.8.0 gave the
+same results [src: PROBES-2026-12-19 RESULTS.md §Choice overloads].
 
 A `ChoiceType` has `baseType = Any` and does not override `isSubTypeOf`, so
 `choiceType.isSubTypeOf(param)` is false for every parameter type except `System.Any`, and the
@@ -73,7 +106,7 @@ predicates decide applicability — and both are subtype-blind:
   calls. So a component that is merely a subtype of the parameter does not qualify
   [src: CQFW-5.4.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/model/ConversionMap.kt:107-109].
 
-**Net rule: a `Choice` argument fits only those parameter types that are *equal* to one of its
+**Net rule before 5.9.0: a `Choice` argument fits only those parameter types that are *equal* to one of its
 components — never a supertype of one.** If `B` is a subtype of `C`, then `Choice<A, B>` matches a
 parameter of type `A` but not one of type `C`, even though its `B` component *is* a `C`
 (translator behaviour, observed in [src: PROBES-2026-10-22 RESULTS.md §2]
@@ -98,9 +131,10 @@ Two consequences:
 The trigger for the silent case is specifically that the component is a *strict subtype* of the
 parameter: had the choice listed the base type itself, the call would have resolved.
 
-### Why making the components subtype-aware is not the fix
+#### Why making the components subtype-aware was not enough
 
-Fixing the component test alone changes nothing observable. Scoring
+This explains why 5.9.0 also changed `OperatorEntry`, not only `ChoiceType`. Fixing the component
+test alone changes nothing observable. Scoring
 (`ConversionMap.getConversionScore`) gives the exact-component binding `Compatible` (2), because
 `callOperand.isCompatibleWith(operand)` is true for a choice containing that component; the subtype
 binding would score `ChoiceNarrowingCast` = `Cast` + the inner conversion (3 + 3 = 6)
@@ -112,7 +146,8 @@ ties too, so the exact-component overload still wins. The fix has to change **ca
 (the single call site of `isConvertibleTo` is `OperatorEntry.getConversions`
 [src: CQFW-5.4.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/model/OperatorEntry.kt:161]),
 e.g. reject a candidate whose parameter cannot accept every component of the choice, or report
-reachability via different components as ambiguous.
+reachability via different components as ambiguous. 5.9.0 took the first route: a candidate that
+only narrows the choice is dropped when a supertype signature takes the whole choice.
 
 ### Repros (run)
 
@@ -146,8 +181,8 @@ Two more System-type cases with the same `g`:
   alternatives. `g(1)` gives `'dec'`; `g('a')` reaches `f` as `null`.
 - `k(x Any)` with `g(v Choice<Integer, String>): k(v)`: passes the operand with no `As`.
 
-**FHIR, run time.** A supertype that accepts every component is not a candidate; an overload equal
-to one component wins silently:
+**FHIR, run time.** On 5.4.0, a supertype that accepts every component is not a candidate; an
+overload equal to one component wins silently (5.9.0 gives `'domain'` for all three; see above):
 
 ```cql
 using FHIR version '4.0.1'
@@ -164,14 +199,14 @@ define "BareCond": (Condition { id: id { value: 'c2' } }).f()        // 'domain'
 
 The same kind of Condition value reaches `f(DomainResource)` directly, but reaches
 `f(AllergyIntolerance)` as `null` through the choice. With only `f(x FHIR.DomainResource)`, the call
-fails: `Could not resolve call to operator f with signature
+fails on 5.4.0 to 5.8.0: `Could not resolve call to operator f with signature
 (choice<FHIR.AllergyIntolerance,FHIR.Condition>).` Two overloads that each equal a different
 component (`f(FHIR.Condition)` and `f(FHIR.AllergyIntolerance)`) give the ambiguity error, fluent or
 not.
 
 `ChoiceType.flattenChoices()` sorts the components by `toString()`, so component order — and any
 notion of a "first member" — is never meaningful
-[src: CQFW-5.4.0 cql/src/commonMain/kotlin/org/hl7/cql/model/ChoiceType.kt:93-95]. The probes show
+[src: CQFW-5.9.0 cql/src/commonMain/kotlin/org/hl7/cql/model/ChoiceType.kt:99-101]. The probes show
 it: `Choice<FHIR.Condition, FHIR.AllergyIntolerance>` is serialised and reported as
 `choice<FHIR.AllergyIntolerance,FHIR.Condition>`.
 
@@ -195,45 +230,48 @@ speaks of two choice types; reading a plain type as a one-element choice is not 
 - **Well-formed?** Yes.
 - **Layer:** translator.
 - **Evidence:** the result `'choice'`; the scoring described under
-  [Why making the components subtype-aware is not the fix](#why-making-the-components-subtype-aware-is-not-the-fix).
+  [Why making the components subtype-aware was not enough](#why-making-the-components-subtype-aware-was-not-enough).
 - **Workaround:** don't overload one name on `Any` and on a `Choice`; give the functions different
   names. (2.0+) The spec discourages a similar pair, `Foo(Integer)` with
   `Foo(Choice<Integer, Decimal>)` [src: CQL-2.0.0 03-developersguide > Types > Choice Types].
-- **Affects:** translator 5.4.0.
+- **Affects:** translator 5.4.0 to 5.9.0 [src: PROBES-2026-12-19 RESULTS.md §Choice overloads].
 
 ## Authoring rules that follow
 
-- Cast before calling a base-typed function on a `Choice` argument.
+- Cast before calling a base-typed function on a `Choice` argument. On 5.9.0 a function on a
+  supertype of every component works without the cast, but the cast keeps the library correct on
+  older translators, such as IG Publisher's.
 - Never rely on `when X is T` (or `if X is T`) for narrowing.
 - When a call on a `Choice` silently binds to one branch and the other branch returns null, suspect
   this mechanism **before** suspecting the engine — the engine is doing exactly what the ELM says.
 
 ## Where the machinery lives
 
-Paths are relative to the `clinical_quality_language` checkout root at tag `v5.4.0` (5.1.0 moved
+Paths are relative to the `clinical_quality_language` checkout root at tag `v5.9.0` (5.1.0 moved
 the modules to the top level; 5.0.x and older tags prefix them with `Src/java/`).
 
 - **Type system** — `cql/src/commonMain/kotlin/org/hl7/cql/model/`:
   `BaseDataType.kt` (the `isSubTypeOf`/`isCompatibleWith` definitions), `ClassType.kt`,
-  `ChoiceType.kt` (`isCompatibleWith`, `flattenChoices`), `ProfileType.kt` (used only for
+  `ChoiceType.kt` (`isSubTypeOf` from 5.9.0, `isCompatibleWith`, `flattenChoices`), `ProfileType.kt` (used only for
   QDM-style `ProfileInfo`), `DataType.kt`.
 - **Applicability** — `cql-to-elm/…/cql2elm/model/Signature.kt` (`isConvertibleTo`; the one
-  `isSubTypeOf` short-circuit) and `OperatorEntry.kt` (`getConversions`, the sole call site).
+  `isSubTypeOf` short-circuit) and `OperatorEntry.kt` (`resolve`, which from 5.9.0 prefers a
+  whole-choice signature; `getConversions`, the sole call site).
 - **Conversions** — `cql-to-elm/…/cql2elm/model/ConversionMap.kt` (`findConversion`,
   `findCompatibleConversion`, `findChoiceConversion`, `findTargetChoiceConversion`,
   `getConversionScore`) and `Conversion.kt` (`Conversion.Cast`, `Conversion.ChoiceNarrowingCast`).
 - **Selection** — `cql-to-elm/…/cql2elm/model/OperatorMap.kt` (`resolveOperator`; lowest score wins,
   then type precedence breaks ties, a remaining tie is an error) and `LibraryBuilder.kt`
   (`convertExpression`, which turns a `Conversion.Cast` into `As`
-  [src: CQFW-5.4.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/LibraryBuilder.kt:2039-2050]).
+  [src: CQFW-5.9.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/LibraryBuilder.kt:2125-2136]).
   `lowestScoringInvocation` in `LibraryBuilder.kt` is used only for
   `includes`/`contains`/`in`/`included in`, not for function selection
-  [src: CQFW-5.4.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/LibraryBuilder.kt:1145].
+  [src: CQFW-5.9.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/LibraryBuilder.kt:1145].
 - `Conversion.ChoiceNarrowingCast` exists to narrow a choice across a *convertible* component: it
   records which component matched and can emit a `Case` over the alternatives. An *equal* component
   never needs it, because `findCompatibleConversion` answers first with a bare `Cast`
-  [src: CQFW-5.4.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/model/ConversionMap.kt:114]
-  [src: CQFW-5.4.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/LibraryBuilder.kt:2055-2078].
+  [src: CQFW-5.9.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/model/ConversionMap.kt:114]
+  [src: CQFW-5.9.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/LibraryBuilder.kt:2141-2164].
 
 ## Open question
 
@@ -250,6 +288,6 @@ error, or a runtime dispatch. The spec has relevant text on both: ELM FunctionRe
 resolution when no signature is given (see above), and the Developer's Guide Function Resolution
 says "If multiple signatures have the same number of required conversions, an ambiguous resolution
 error is thrown" [src: CQL-1.5.3 03-developersguide > Libraries > Function Resolution]. Note the
-current behaviour is silent either way; the observed behavior above holds regardless of how that
+behaviour is silent either way; the observed behavior above holds regardless of how that
 policy question is settled.
 
