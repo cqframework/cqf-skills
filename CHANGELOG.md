@@ -8,6 +8,12 @@ All notable changes to this project are documented here. The format is based on
 
 ### Changed
 
+- `cql` skill: `datetime.md` now reads "comparison precision" in the offset-normalisation rule as the
+  precision the operator requests. `=`, `~`, `!=` and the ordering operators request none, so they
+  normalise offsets even for day-precision values; `same day as` and the other precision operators
+  at year, month or day do not. New gotcha: the engine (5.9.0) compares day-precision values as
+  written with every operator (cqframework/clinical_quality_language#2034). New probe record
+  PROBES-2026-12-22, with cql-execution 3.3.2 results (cqframework/cql-execution#440).
 - `vscode-cql` skill: re-pinned to vscode-cql 1.1.0 (released 2026-12-18 as a VS Code Marketplace
   pre-release; the stable release is still 1.0.0) and the cql-language-server 5.2.0 it downloads (CQL
   5.9.0, clinical reasoning 4.18.0), and to the wiki at 926c7d7. The skill says 1.1.0 is a pre-release

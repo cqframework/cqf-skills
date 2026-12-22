@@ -1,7 +1,7 @@
 # CQL Dates and Times: Precision, Comparison, Timezones and Arithmetic
 
 Baseline: CQL 1.5.3. Untagged statements hold in 1.4, 1.5.3 and 2.0.0.
-Sources: CQL-1.4, CQL-1.5.3, CQL-2.0.0, CQL-TESTS, CQFW-5.9.0, CQFW-5.4.0, PROBES-2026-10-22, PROBES-2026-12-19, CQLWIKI
+Sources: CQL-1.4, CQL-1.5.3, CQL-2.0.0, CQL-TESTS, CQFW-5.9.0, CQFW-5.4.0, PROBES-2026-10-22, PROBES-2026-12-19, PROBES-2026-12-22, CQLWIKI
 
 Comparison of partial values, timezone offsets, `duration` vs `difference`, time-valued quantities
 and units, and calendar arithmetic. Source IDs are in [SOURCES.md](SOURCES.md). The types and
@@ -127,7 +127,7 @@ Observed, at evaluation offset `-04:00`: `@2026-01-15T10:00:00 = @2026-01-15T10:
 `true`, and the same literal compared with `…Z` or `…-05:00` is `false`
 [src: PROBES-2026-10-22 RESULTS.md §23]. Write offsets explicitly in tests and fixtures.
 
-### Normalisation, and only at hour precision or finer
+### Normalisation, when the requested precision is hours or finer
 
 From `Same As` (and the other precision operators): "When comparing DateTime values with different
 timezone offsets, implementations should normalize to the timezone offset of the evaluation request
@@ -136,8 +136,21 @@ timestamp, but only when the comparison precision is hours, minutes, seconds, or
 [src: CQL-1.5.3 09-b-cqlreference > Date and Time Operators > Same As]
 [src: CQL-2.0.0 09-b-cqlreference > Date and Time Operators > Same As].
 
-So an offset does not move the day for day-precision comparison. Observed
-[src: PROBES-2026-10-22 RESULTS.md §23]:
+The comparison precision is the precision the operator requests, not the precision of the values:
+
+- A precision operator at year, month or day (`same day as`, `before month of`, `same year or
+  after`) does not normalise. It compares the dates as written.
+- `=`, `~`, `!=`, `<`, `<=`, `>` and `>=` request no precision, so they compare to millisecond
+  precision and normalise, **even when both values stop at day**. A precision operator with no
+  precision is the same.
+
+Normalising a day-precision value can move its date: `@2026-01-01T+00:00` starts at 17:00 on
+2025-12-31 at offset `-07:00`. So `@2026-01-01T-07:00 = @2026-01-01T+00:00` is `true` at evaluation
+offset `+00:00` and `false` at `-07:00`. Two days that cover the same instants are equal at any
+offset: `@2026-01-01T+12:00 = @2025-12-31T-12:00` is `true`, and `same day as` between them is
+`false`. The engine doesn't normalise day-precision values (gotcha below).
+
+Observed [src: PROBES-2026-10-22 RESULTS.md §23]:
 
 | CQL | Result |
 | --- | --- |
@@ -145,6 +158,31 @@ So an offset does not move the day for day-precision comparison. Observed
 | `@2026-01-15T23:30:00-05:00 same day as @2026-01-16T04:30:00Z` | `false` |
 | `day from @2026-01-15T23:30:00-05:00` | `15` (as written) |
 | `@2012-03-10T10:20:00.999+07:00 = @2012-03-10T09:20:00.999+06:00` | `true` |
+
+#### Gotcha: comparison without a precision doesn't normalise day-precision values
+
+- **Symptom:** `@2026-01-01T+12:00 = @2025-12-31T-12:00` is `false` (expected `true`), and
+  `@2026-01-01T+14:00 = @2026-01-01T-12:00` is `true` (expected `false`). `~`, `!=`, `<=`, `>` and
+  `>=` are wrong the same way [src: PROBES-2026-12-22 RESULTS.md §Results].
+- **Probe:** `testDayOffsetNormalization`, against `HourSameInstantEq`
+  (`@2026-01-01T00+12:00 = @2025-12-31T00-12:00`, the same pair with an hour), which is `true`
+  [src: PROBES-2026-12-22 RESULTS.md §Results].
+- **Spec:** decides: the operators request no precision, so they normalise (above).
+- **Well-formed?** Yes.
+- **Layer:** engine. `DateTime.compare` passes the values' own precision to `compareToPrecision`,
+  and `getNormalized` converts only at a precision finer than day, so day-precision values are
+  compared as written. It also converts the right operand to the left operand's offset, not the
+  evaluation offset
+  [src: CQFW-5.9.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/runtime/DateTime.kt:236-314].
+- **Evidence:** the ELM is a plain `Equal` of two DateTime literals.
+- **Workaround:** say which comparison is meant. `same day as` compares the dates as written, and
+  is not normalised in either reading, so engines agree on it. To compare instants, give the values
+  a time (`@2026-01-01T00:00:00.000+12:00`), which the engine normalises. Write test data and
+  literals with the same offset where a day comparison is meant.
+- **Affects:** engine 5.9.0 (the only version probed); reported as
+  cqframework/clinical_quality_language#2034. cql-execution 3.3.2 normalises these, but to the
+  first operand's offset, so `=` depends on argument order (cqframework/cql-execution#440)
+  [src: PROBES-2026-12-22 RESULTS.md §Results].
 
 ### Date against DateTime
 
@@ -200,8 +238,8 @@ is `0` for stays under a day, so `Interval[1, days]` is then descending and inva
 `DurationInDaysA` row is a test-suite disagreement. CQL-TESTS `DurationInDaysA` expects `0`
 [src: CQL-TESTS CqlDateTimeOperatorsTest.xml DurationInDaysA]: normalised, the two values are 23
 hours apart. The 1.5.3 text normalises "only when the comparison precision is hours, minutes,
-seconds, or milliseconds", so at day precision the values are compared as written, giving `1`, as
-the engine does. Tests are informative; the spec text is authoritative.
+seconds, or milliseconds", and `days between` requests day precision, so the values are compared as
+written, giving `1`, as the engine does. Tests are informative; the spec text is authoritative.
 
 ### Year and month length
 
