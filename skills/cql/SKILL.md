@@ -181,6 +181,8 @@ skills). So the ELM in a package the publisher builds can differ from these prob
 - **`Interval[null, null]` is null**, not the maximum interval (engine; fixed in 5.9.0 for typed
   nulls):
   [intervals.md](resources/intervals.md#gotcha-an-interval-with-both-bounds-null-evaluates-to-null)
+- **`=` and `<` don't normalise offsets of day-precision DateTimes**, so dates compare as written
+  (engine): [datetime.md](resources/datetime.md#gotcha-comparison-without-a-precision-doesnt-normalise-day-precision-values)
 - **Milliseconds against no milliseconds compare as null** (engine; fixed in 5.9.0):
   [datetime.md](resources/datetime.md#gotcha-a-value-with-milliseconds-and-one-without-compare-as-null)
 - **Calendar quantities in different units compare as null** (engine; fixed in 5.9.0):
