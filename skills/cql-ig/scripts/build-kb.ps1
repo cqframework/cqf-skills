@@ -223,8 +223,12 @@ function Expand-TgzDotNet {
                 continue
             }
             if ($nextName) { $name = $nextName; $nextName = $null }
-            $parts = @($name -split '/' | Where-Object { $_ -and $_ -ne '.' })
-            if ($parts -contains '..' -or $name.StartsWith('/') -or $name -match '^[A-Za-z]:') {
+            $parts = @($name -split '[\\/]' | Where-Object { $_ -and $_ -ne '.' })
+            $bad = @($parts | Where-Object {
+                $_ -eq '..' -or $_ -match '[:*?"<>|]' -or $_ -match '[. ]$' -or
+                $_ -match '^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\..*)?$'
+            })
+            if ($bad.Count -gt 0 -or $name -match '^[\\/]' -or $name -match '^[A-Za-z]:') {
                 throw "Refusing unsafe path in archive: $name"
             }
             $parts = @($parts | Select-Object -Skip $StripComponents)
@@ -237,6 +241,11 @@ function Expand-TgzDotNet {
             }
             $target = $root
             foreach ($part in $parts) { $target = Join-Path $target $part }
+            $full = [IO.Path]::GetFullPath($target)
+            $rootPrefix = $root.TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
+            if (-not $full.StartsWith($rootPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+                throw "Refusing unsafe path in archive: $name"
+            }
             if ($type -eq '5') {
                 New-Dir $target
                 Read-TarData $gz $size $null
