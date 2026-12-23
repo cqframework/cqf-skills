@@ -9,7 +9,8 @@ copy the same way, which also catches the copies drifting apart:
 * Find-Python / Test-Python accept a working Python even when its path contains "WindowsApps", and reject
   one that fails --version (the Microsoft Store placeholder exits 9009).
 
-Needs `pwsh` (PowerShell 7+); skipped when it is not installed. Runs on macOS, Linux and Windows.
+Runs every test under `pwsh` (PowerShell 7+) and, on Windows, also under Windows PowerShell 5.1 (`powershell.exe`).
+Skipped only when no PowerShell is found. Runs on macOS, Linux and Windows.
 """
 from __future__ import annotations
 
@@ -25,8 +26,43 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-PWSH = shutil.which("pwsh")
-pytestmark = pytest.mark.skipif(PWSH is None, reason="pwsh (PowerShell 7+) is not installed")
+
+
+def find_shells() -> tuple[list[tuple[str, str]], str]:
+    """Returns ([(id, exe)], description of where it looked)."""
+    shells, looked = [], ["PATH"]
+    pwsh = shutil.which("pwsh")
+    if os.name == "nt":
+        for var in ("ProgramFiles", "ProgramW6432"):
+            base = os.environ.get(var)
+            if base:
+                looked.append(str(Path(base) / "PowerShell" / "7" / "pwsh.exe"))
+                if not pwsh and (Path(base) / "PowerShell" / "7" / "pwsh.exe").is_file():
+                    pwsh = str(Path(base) / "PowerShell" / "7" / "pwsh.exe")
+    if pwsh:
+        shells.append(("pwsh", pwsh))
+    if os.name == "nt":
+        ps51 = shutil.which("powershell.exe")
+        fallback = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+        looked.append(str(fallback))
+        if not ps51 and fallback.is_file():
+            ps51 = str(fallback)
+        if ps51:
+            shells.append(("ps51", ps51))
+    return shells, ", ".join(looked)
+
+
+SHELLS, SHELLS_LOOKED = find_shells()
+SHELL = None  # (id, exe) of the shell the current test runs under, set by the autouse fixture
+
+
+@pytest.fixture(params=SHELLS or [("none", None)], ids=lambda s: s[0], autouse=True)
+def shell(request):
+    global SHELL
+    if request.param[1] is None:
+        pytest.skip(f"no PowerShell found (looked for pwsh and, on Windows, powershell.exe in: {SHELLS_LOOKED})")
+    SHELL = request.param
+    return SHELL
 
 TAR_SCRIPTS = sorted(
     [p for p in ROOT.glob("skills/*/scripts/build-kb.ps1")]
@@ -63,8 +99,9 @@ def run_driver(tmp_path: Path, script: Path, case: str, arg1: str = "", arg2: st
     driver.write_text(DRIVER, encoding="utf-8")
     full_env = dict(os.environ)
     full_env.update(env or {})
+    policy = ["-ExecutionPolicy", "Bypass"] if SHELL[0] == "ps51" else []
     return subprocess.run(
-        [PWSH, "-NoProfile", "-NonInteractive", "-File", str(driver), str(script), case, arg1, arg2],
+        [SHELL[1], "-NoProfile", "-NonInteractive", *policy, "-File", str(driver), str(script), case, arg1, arg2],
         capture_output=True, text=True, env=full_env, timeout=120,
     )
 
