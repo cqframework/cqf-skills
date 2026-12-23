@@ -20,8 +20,8 @@ All notable changes to this project are documented here. The format is based on
 - Windows PowerShell versions of every skill shell script, with the same base name beside each one,
   so Windows users don't need Git Bash. They write the same files to the same places as the bash
   scripts, and run in Windows PowerShell 5.1 and PowerShell 7+. Python is `PYTHON`, `py -3`,
-  `python` or `python3`; one that does not run Python 3 (such as the Microsoft Store placeholder) is skipped. Downloads use the system proxy or
-  `HTTPS_PROXY`. Archives are extracted with Windows' `tar.exe`, or with .NET if tar is missing:
+  `python` or `python3`; one that does not run Python 3 (such as the Microsoft Store placeholder)
+  is skipped. Downloads use the system proxy or `HTTPS_PROXY`. Archives are extracted with Windows' `tar.exe`, or with .NET if tar is missing:
   - `cpg`, `crmi`, `cql-ig`, `fhir-extensions`, `uscore`, `usqualitycore`: `scripts/build-kb.ps1`.
   - `cql`: `scripts/fetch-spec.ps1`.
   - `ig-publisher`, `madie`, `plan-definition`, `questionnaire`, `trusted-ig-template`,
