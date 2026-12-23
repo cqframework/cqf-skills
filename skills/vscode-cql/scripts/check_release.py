@@ -156,7 +156,7 @@ def render_report(results: list[SourceResult]) -> str:
                 lines.append(f"| {s} | `{c.file}:{c.line}` | `{c.sid} {c.loc}` | {('`' + nl + '`') if nl else ''} |")
             if len(review) > MAX_ROWS:
                 lines += ["", f"…and {len(review) - MAX_ROWS} more; run the script locally for the full list."]
-    lines += ["", "To re-pin: update the pins in `scripts/fetch-sources.sh`, `resources/SOURCES.md` and "
+    lines += ["", "To re-pin: update the pins in `scripts/fetch-sources.sh`, `scripts/fetch-sources.ps1`, `resources/SOURCES.md` and "
               "`scripts/gen_reference.py`, re-run the fetch script, `gen_reference.py` and `lint_skill_vscql.py`, "
               "and re-read every CHANGED citation."]
     return "\n".join(lines) + "\n"

@@ -21,10 +21,12 @@ def test_read_pins():
 
 def test_pins_agree_across_the_skill():
     fetch = (SKILL / "scripts" / "fetch-sources.sh").read_text(encoding="utf-8")
+    fetch_ps1 = (SKILL / "scripts" / "fetch-sources.ps1").read_text(encoding="utf-8")
     lint = (SKILL / "scripts" / "lint_skill_pd.py").read_text(encoding="utf-8")
     pom = (SKILL / "scripts" / "apply" / "pom.xml").read_text(encoding="utf-8")
     for p in C.read_pins(SOURCES):
         assert f'"{p.sid}|{p.repo}|{p.sha}|' in fetch
+        assert f"{p.sid}|{p.repo}|{p.sha}|" in fetch_ps1, f"{p.sid} not pinned in fetch-sources.ps1"
         assert f'"{p.sid}":' in lint
     # the harness runs the pinned release
     assert "<artifactId>cqf-fhir-cr</artifactId><version>4.16.0</version>" in pom
