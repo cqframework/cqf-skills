@@ -8,12 +8,95 @@ All notable changes to this project are documented here. The format is based on
 
 ### Changed
 
+- `cql` skill: `datetime.md` now reads "comparison precision" in the offset-normalisation rule as the
+  precision the operator requests. `=`, `~`, `!=` and the ordering operators request none, so they
+  normalise offsets even for day-precision values; `same day as` and the other precision operators
+  at year, month or day do not. New gotcha: the engine (5.9.0) compares day-precision values as
+  written with every operator (cqframework/clinical_quality_language#2034). New probe record
+  PROBES-2026-12-22, with cql-execution 3.3.2 results (cqframework/cql-execution#440).
+- `vscode-cql` skill: re-pinned to vscode-cql 1.1.0 (released 2026-12-18 as a VS Code Marketplace
+  pre-release; the stable release is still 1.0.0) and the cql-language-server 5.2.0 it downloads (CQL
+  5.9.0, clinical reasoning 4.18.0), and to the wiki at 926c7d7. The skill says 1.1.0 is a pre-release
+  and marks where 1.0.0 differs. New in the text: test case validation (the Validate Test Case
+  Resources command, the `validation` settings in `config.jsonc` for on-save and before-execution
+  checks, and FHIR profile validation), and the PlanDefinition and Questionnaire viewer. Also: 1.1.0
+  reads a MeasureReport's `cqm-testCaseDescription` as well as `cqfm-testCaseDescription`; the
+  `config.jsonc` schema now applies to `config.json` too and knows `validation`, but still flags six
+  valid keys; the debugger runs the `beforeExecute` check; the build adds a vite webview. Ten
+  extension citations and one language server citation changed and were re-read; the rest only moved.
+- `madie` skill: re-pinned to vscode-cql 1.1.0 (VSCQL-8053226), cql-language-server 5.2.0
+  (CQLLS-b8f4b05) and cql-mcp 0.1.0-rc.3 (CQLMCP-5998b20). `vscode.md` says that 1.1.0 reads MADiE's
+  CQM test case description, and that cql-mcp's lookup by hash now returns the newest run.
+- `cql-mcp` plugin: moved to cqframework/cql-mcp `v0.1.0-rc.3` (a pre-release, 2026-12-18), which
+  runs cql-language-server 5.2.0. From rc.3 its `latest-` and `previous-` run pointers also hold the
+  run's timestamp; `cql_mcp_runs.py` (shared by the `cql` and `madie` skills) now reads the run with
+  that hash and timestamp, so a `previous-` pointer no longer resolves to a newer re-run. Pointers
+  without a timestamp still resolve to the newest run with the hash.
+- `plan-definition` and `questionnaire` skills: re-pinned to clinical-reasoning 4.18.0 (released
+  2026-12-15, with the CQL translator and engine 5.9.0). Every cited line of its code is unchanged, so
+  only the source ID and commit change (CR-4.18.0). From 4.18.0, `cqf-fhir-cql` and `cqf-fhir-utility`
+  are Kotlin Multiplatform modules, so `scripts/apply/pom.xml` and `scripts/sdc/pom.xml` also name
+  their `-jvm` artifacts; without them the harnesses don't compile. New probe records
+  (PROBES-2026-12-19) re-run every earlier probe on 4.18.0: one result changed, as `'abc'.matches('b')`
+  in `text/fhirpath` is now true (the CQL engine 5.9.0 matches partially), and expression compile errors
+  now give a position in the generated library. The skills say that cql-language-server 5.2.0 (VS Code
+  CQL 1.1.0, a pre-release) uses 4.18.0, while 5.0.0 (the stable extension) still uses 4.13.0.
+- `cql` skill: re-pinned to the cqframework translator and engine 5.9.0 (CQFW-5.9.0). A new probe
+  record, PROBES-2026-12-19, re-runs every 2026-10-22 and 2026-11-14 library on 5.4.0, 5.5.0, 5.6.1,
+  5.7.0, 5.8.0 and 5.9.0 with the same harness. 5.9.0 fixes eight gotchas: Integer and Long overflow
+  is null, `Matches` matches partially, seconds and milliseconds compare as one precision, calendar
+  quantities in different units convert, `Combine` ignores nulls, an interval with typed null bounds is
+  the maximum interval, tuple `=` with one null element is `false` when another element differs, and
+  a Date bound with a DateTime bound no longer fails. Also, `months between` counts end-of-month
+  spans as 2.0.0 says. 5.5.0 fixed `is Interval<T>` for one null bound, and 5.9.0 for two. Translator
+  5.9.0 lets a `Choice` argument bind to an overload on a supertype of every component, and prefers
+  that to an overload on one component; `types-and-engine.md` and `SKILL.md` describe both behaviours.
+  The fixed gotchas stay, with **Affects** lines narrowed to the releases that show them, because
+  other tools bundle older engines (the stable VS Code extension runs 5.5.0, and IG Publisher 3.0.11
+  runs 4.9.0). Explanations of the old behaviour still cite the 5.4.0 source; the rest now cite 5.9.0.
+  The eval answers note the 5.9.0 results.
 - `plan-definition` skill: `scripts/apply/run.sh` passes CQL parameters (`-p NAME=TYPE:VALUE`, for
   example `-p "As Of=dateTime:2026-12-01"`) in the operation's parameters, and filters value set
   retrieves in memory. Before, any retrieve with a value set failed against the file repository with
   "Only the NOT modifier is supported on tokens at this time". It no longer passes the repository
   again as the data, content and terminology repositories, which would return each resource twice.
   The probes' results are unchanged. Found while building a demo content IG.
+- `trusted-ig-template` skill: re-pinned to the 23 rules of `AUTHOR-RULES.md` in HL7/ig-template-base2
+  at 7d30085 (BASE2-1.1.1, as in fhir2.base.template 1.1.1), IG Publisher 3.0.11 and org.hl7.fhir.core
+  7.0.10. The rules add rules 15 to 21 for JavaScript in the pages (no inline scripts, scripts only from
+  the template's `content/`, `fhir-publisher-scripts.js` on every page, no event handlers, the content
+  security policy first in `<head>`, no URL that runs script, `jsonify` in front-matter scripts, no
+  HTML built from IG data in scripts), widen rule 13 to Jekyll configuration and files a web server
+  runs, say kramdown is not trusted (rule 14), and renumber the last two (now 22 and 23; review covers
+  `.js` files). `rules.md`, `publisher-trust.md` (Jekyll's own configuration, the pages' script checks,
+  the trusted list), `review.md` and `SKILL.md` follow, and every publisher citation is re-read at 3.0.11.
+  `scripts/audit_template.py` adds A14 to A17 for the pages' scripts, and A09 reports a `_config.yml`
+  and server files; tests for each. The evals' answers are updated, with two new questions (JS-01,
+  JS-02), and the TK-01 reference no longer ships a `_config.yml`. The probes still hold: 3.0.11 uses the
+  same Ant and Saxon. Fixes #45.
+- `ig-publisher` skill: re-pinned to IG Publisher 3.0.11, org.hl7.fhir.core 7.0.10 and
+  cqf.fhir.template 2.2.0 on fhir2.base.template 1.1.1 (hl7.fhir.uv.tools 1.3.1 and the CQL translator,
+  4.9.0, are unchanged). Of 344 citations of the publisher, core, its docs and the templates, 329 had the
+  same text (184 at new lines); the other 15 were re-read. New: a "Active content in pages" section in
+  `running.md` (what 3.0.10 refuses in an IG's own pages, files and descriptions, and how strict each
+  build is), the `-publish-allow-active-content` flag, the language check on `i18n-default-lang` and
+  `i18n-lang`, FHIRPath type names being case-sensitive (and `fhirpath-types-case-insensitive`), the
+  `ignoreWarnings.txt` changes (old wording rewritten on load, fatal messages never suppressed,
+  `qa.compare.txt`), the publication process's server-file check and escaped publish box, the
+  special-code-systems token, the trusted list in 3.0.10 and 3.0.11, and what fhir2.base.template 1.1.x
+  changes (it needs 3.0.10 or later). The stale-file bug in `-go-publish` is marked fixed in 3.0.10.
+  `ig-parameters.md` is regenerated and lists `fhirpath-types-case-insensitive` and
+  `signatures-agent-who`. PROBES-2026-12-15 builds the example IG on 3.0.11 with cqf.fhir.template 2.2.0:
+  the chain loads, the IG's own `cql.js` gives 1052 warnings that would stop the ci-build, three Measure
+  descriptions with raw HTML are new errors, and the publisher rewrites two lines of its
+  `ignoreWarnings.txt`. Fixes #46.
+
+### Fixed
+
+- README: the Claude Code install block now includes `/plugin install fhir-ig@cqf-skills`, and the
+  catalog rows for `ig-publisher` and `trusted-ig-template` give their current pins (IG Publisher
+  3.0.9; the 16 rules in `AUTHOR-RULES.md`). The `fhir-ig` plugin's description in `marketplace.json`
+  no longer lists CRMI, which is in `clinical-reasoning`. Fixes #41.
 
 ### Added
 

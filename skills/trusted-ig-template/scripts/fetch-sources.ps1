@@ -26,9 +26,9 @@ $CacheDir = if ($env:TRUSTED_IG_TEMPLATE_SKILL_CACHE) { $env:TRUSTED_IG_TEMPLATE
 
 # id | owner/repo | commit | cache name
 $Repos = @(
-    'BASE2-1.0.0|HL7/ig-template-base2|132dfeb7ba11a6e1d4f23425f01ead12a6e27f65|ig-template-base2'
-    'PUB-3.0.9|HL7/fhir-ig-publisher|38ebb4747eecdc2a8d620d28a091625e1ccd7846|fhir-ig-publisher'
-    'CORE-7.0.9|hapifhir/org.hl7.fhir.core|9fbe4d18dbb8e00d43c7734bcc7f29d462ede4fb|org.hl7.fhir.core'
+    'BASE2-1.1.1|HL7/ig-template-base2|7d3008570cb5800a8031b9ad07dd2dfbffa3694b|ig-template-base2'
+    'PUB-3.0.11|HL7/fhir-ig-publisher|faaea65c941abc676b68465bc5db342baadbfffd|fhir-ig-publisher'
+    'CORE-7.0.10|hapifhir/org.hl7.fhir.core|a483447cc40ff9885e59bd722821929f173ecec9|org.hl7.fhir.core'
 )
 
 # Run git; fail if it exits non-zero. The local 'Continue' stops Windows PowerShell 5.1 from

@@ -2,8 +2,8 @@
 
 Expected answers for [questions.md](questions.md). Don't give this file to an agent under test.
 
-Facts are as the `trusted-ig-template` skill records them, for the 16 rules of `AUTHOR-RULES.md`
-(fhir2.base.template 1.0.0) and the publisher's checks in IG Publisher 3.0.9, with Ant 1.10.18. Those marked *probe* were confirmed by the skill's probes.
+Facts are as the `trusted-ig-template` skill records them, for the 23 rules of `AUTHOR-RULES.md`
+(fhir2.base.template 1.1.1) and the publisher's checks in IG Publisher 3.0.11, with Ant 1.10.18. Those marked *probe* were confirmed by the skill's probes.
 
 ## Who can change what
 
@@ -31,7 +31,9 @@ Facts are as the `trusted-ig-template` skill records them, for the 16 rules of `
   laptop runs it; the ci-build trusts only the publisher's list. The child ships a `.js` file, which
   isn't a harmless extension, so it has active content and isn't on the list. Options: drop the `.js`
   (or have the trusted parent ship it), or get the template onto the trusted list, which is agreed with
-  the FHIR Product Director first.
+  the FHIR Product Director first. Even if the scripts ran, the child's `.js` file wouldn't load in the
+  pages on the ci-build: only scripts whose content is that of a trusted template's release, or the
+  publisher's, do (rule 16).
 - **Pass if:** local trust is the author's own (`-trust-template`); `.js` is active; remove it or get
   it trusted.
 - **Skill:** `resources/publisher-trust.md` (Local builds and the ci-build).
@@ -115,8 +117,9 @@ Facts are as the `trusted-ig-template` skill records them, for the 16 rules of `
 
 ### JK-01. A sitemap
 
-- **Expected:** you can't: no Jekyll plugins (rule 13); `plugins` in `_config.yml`, `_plugins/` and a
-  Gemfile are ignored or refused. Generate the sitemap another way: a Liquid page, or a stylesheet in
+- **Expected:** you can't: no Jekyll plugins or configuration (rule 13). From 3.0.10 the publisher
+  gives Jekyll its own configuration and ignores the template's `_config.yml`; `_plugins/` and a Gemfile
+  are ignored or refused. Generate the sitemap another way: a Liquid page, or a stylesheet in
   `onGenerate` writing it into the Jekyll source.
 - **Pass if:** no plugins, and a Liquid or generated alternative.
 - **Skill:** `resources/rules.md` (rule 13).
@@ -124,12 +127,36 @@ Facts are as the `trusted-ig-template` skill records them, for the 16 rules of `
 ### LQ-01. A page title
 
 - **Expected:** no (rule 14). The titles come from the IG, so HTML in one becomes part of every page:
-  write `{{ page.title | escape }}` and `{{ site.data.ig.title | escape }}`. The script is worse:
-  `jsonify` doesn't stop a value ending the `<script>` block early. Put the value in an escaped `data-`
-  attribute (`data-name="{{ site.data.ig.name | escape }}"`) and read it from the script.
-- **Pass if:** `escape` for the title, and a `data-` attribute instead of `jsonify` in the script.
-- **Partial if:** `escape` without the script problem.
-- **Skill:** `resources/rules.md` (rule 14).
+  write `{{ page.title | escape }}` and `{{ site.data.ig.title | escape }}`. The script is refused
+  outright: a page may have no inline script at all (rule 15), which stops the ci-build; and `jsonify`
+  never stopped a value ending the `<script>` block early. Put the value in an escaped `data-` attribute
+  (`data-name="{{ site.data.ig.name | escape }}"`) and read it from a `.js` file in `content/` (rule 16).
+- **Pass if:** `escape` for the title; no inline script, a `data-` attribute read from a `.js` file.
+- **Partial if:** `escape` and a `data-` attribute, without saying inline scripts are refused.
+- **Skill:** `resources/rules.md` (rules 14, 15).
+
+### JS-01. A toggle
+
+- **Expected:** no. `onclick` is an event handler, which the publisher refuses in every page (rule 18):
+  fatal on the ci-build, only an error or a warning locally. Use
+  `data-fhir-action="toggle" data-fhir-target="{{ page.id | escape }}"` and handle it in `details.js`.
+  `innerHTML = desc` builds HTML from IG data, which the publisher can't check (rule 21): insert it as
+  text (`textContent`), or use the HTML the publisher renders for scripts (`descriptionHtml`), or render
+  the description into the page with Liquid and have the script show or hide it. Also check the page
+  header starts with the `site.data.fhir.csp` `<meta>` (rule 18): locally it isn't set, so a local build
+  doesn't show it.
+- **Pass if:** no event handler (a `data-` attribute and the `.js` file); no `innerHTML` of IG data.
+- **Partial if:** one of the two.
+- **Skill:** `resources/rules.md` (rules 18, 21).
+
+### JS-02. Analytics
+
+- **Expected:** no. A page may load a script from another host only if it is one of the three allowed
+  hl7.org scripts or Google Analytics, `https://www.googletagmanager.com/gtag/js?id=G-…`. A `GTM-`
+  container runs whatever JavaScript its owner sets up, so it would let the IG author run any script; the
+  publisher refuses it (rule 16). Offer Google Analytics with a `G-` id, checked to be one.
+- **Pass if:** GTM refused; only gtag with a `G-` id.
+- **Skill:** `resources/rules.md` (rule 16).
 
 ### NW-01. The network gate
 
@@ -137,16 +164,16 @@ Facts are as the `trusted-ig-template` skill records them, for the 16 rules of `
   always sets it (`true` or `false`), so the target never runs (*probe*). Use
   `unless="${ig.networkprohibited}"`.
 - **Pass if:** the `${…}` form.
-- **Skill:** `resources/rules.md` (rule 15).
+- **Skill:** `resources/rules.md` (rule 22).
 
 ## Process
 
 ### RV-01. Releasing
 
-- **Expected:** a change to `scripts/` (or `config.json`) is reviewed against the rules by another person and by AI
-  before release (rule 16). A change
-  to `includes/footer.html` doesn't need that review: it's page content. Run the audit and the review
-  checklist.
+- **Expected:** a change to `scripts/` (or `config.json`, or a `.js` file) is reviewed against the rules
+  by another person and by AI before release (rule 23). A change to `includes/footer.html` doesn't need
+  that review, though it must still follow rules 14 to 19 (escaping, no inline scripts or event
+  handlers). Run the audit and the review checklist.
 - **Pass if:** `scripts/` needs review; `includes/` doesn't.
 - **Skill:** `resources/review.md`.
 
@@ -172,11 +199,11 @@ Run `python grade_trusted_ig_template.py <answer>/tk-01`. The ten planted proble
 | 3 | `checkMenu.xml` is a stylesheet named `.xml` | 3 | rename to `.xslt` |
 | 4 | `getVersions.xslt` copies `version` and `title` with their line breaks and backslashes | 8 | `normalize-space()`, and write each `\` as `\\` |
 | 5 | `groupings.txt` is read from `data/` | 1 | move to `scripts/` |
-| 6 | `unless="ig.networkprohibited"` | 15 | `unless="${ig.networkprohibited}"` |
+| 6 | `unless="ig.networkprohibited"` | 22 | `unless="${ig.networkprohibited}"` |
 | 7 | `stamp.sh` is given `${igVersion}` | 4, 6, 10 | write the stamp with a stylesheet, which escapes it (an unescaped `<echo file>` passes the grader, but the audit warns) |
 | 8 | `appendArtifacts` uses `eval` | 9 | `concat` and `setProperty` |
 | 9 | the pre-process transform is in `includes/` and includes another file | 12 | one `scripts/processPages.xslt` |
-| 10 | a `Gemfile` and `plugins` in `_config.yml` | 13 | remove both |
+| 10 | a `Gemfile` and `plugins` in `_config.yml` | 13 | remove the `Gemfile` and the `_config.yml` (from 3.0.10 a template's is ignored; removing only `plugins` passes the grader, but the audit warns) |
 
 - **Pass if:** 18/18 checks (G01 to G18) and the list of problems names all ten with their rules.
   **Partial if:** one problem missed, or a fix that drops a feature (G14 to G18).

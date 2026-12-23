@@ -1,7 +1,7 @@
 # CQL Operators and Functions Reference
 
 Baseline: CQL 1.5.3. Untagged statements hold in 1.4, 1.5.3 and 2.0.0.
-Sources: CQL-1.4, CQL-1.5.3, CQL-2.0.0, CQL-TESTS, PROBES-2026-11-14
+Sources: CQL-1.4, CQL-1.5.3, CQL-2.0.0, CQL-TESTS, PROBES-2026-11-14, PROBES-2026-12-19
 
 A summary of the CQL Reference (`09-b-cqlreference`) and related sections. Quote the section file,
 not this page, when a result matters. Source IDs are defined in [SOURCES.md](SOURCES.md). For
@@ -251,7 +251,7 @@ arithmetic wraps around midnight (`@T23:30:00 + 1 hour` is `@T00:30:00`)
 | `Substring(source, start, length)` | Extract substring (same in 1.4, 2.0) [src: CQL-1.5.3 09-b-cqlreference > String Operators > Substring] |
 | `StartsWith(source, prefix)` | Prefix test (same in 1.4, 2.0) [src: CQL-1.5.3 09-b-cqlreference > String Operators > StartsWith] |
 | `EndsWith(source, suffix)` | Suffix test (same in 1.4, 2.0) [src: CQL-1.5.3 09-b-cqlreference > String Operators > EndsWith] |
-| `Matches(source, pattern)` | Regex test. (1.5+) The spec says the regex uses partial matching, with `^` and `$` to match the whole string [src: CQL-1.5.3 09-b-cqlreference > String Operators > Matches]; its 1.5.3 example `Matches('1,2three', '\\w+')` = false fits only whole-string matching, and 2.0 changed it to `'^\\w+$'` [src: CQL-2.0.0 09-b-cqlreference > String Operators > Matches]. **Engine 5.5.0 matches the whole string**: `Matches('abc', 'b')` is false [src: PROBES-2026-11-14 RESULTS.md §7], and no CQL-TESTS test tells the two apart. Write patterns that give the same result either way: anchored (`'^…$'`), or with `.*` on both sides for "contains". A blank test: `Matches(s, '^\\s*$')` |
+| `Matches(source, pattern)` | Regex test. (1.5+) The spec says the regex uses partial matching, with `^` and `$` to match the whole string [src: CQL-1.5.3 09-b-cqlreference > String Operators > Matches]; its 1.5.3 example `Matches('1,2three', '\\w+')` = false fits only whole-string matching, and 2.0 changed it to `'^\\w+$'` [src: CQL-2.0.0 09-b-cqlreference > String Operators > Matches]. **Engines 5.4.0 to 5.8.0 match the whole string**: `Matches('abc', 'b')` is false [src: PROBES-2026-11-14 RESULTS.md §7]. Engine 5.9.0 matches partially, as the 1.5.3 text says: `Matches('abc', 'b')` and the 1.5.3 example are true, and `Matches(' a ', '\\s*')` is true too, since the empty string matches [src: PROBES-2026-12-19 RESULTS.md §Matches]. No CQL-TESTS test tells the two apart. Write patterns that give the same result either way: anchored (`'^…$'`), or with `.*` on both sides for "contains". A blank test: `Matches(s, '^\\s*$')` |
 | `ReplaceMatches(source, pattern, replacement)` | Regex substitution; (1.5+) partial matching, as for `Matches` [src: CQL-1.5.3 09-b-cqlreference > String Operators > ReplaceMatches] |
 | (no `Trim`) | The CQL Reference defines no `Trim` operator in 1.4, 1.5.3 or 2.0 ((2.0+) the FHIRPath translation appendix maps `.trim()` to `Trim(X)` all the same [src: CQL-2.0.0 16-i-fhirpathtranslation > .trim()]). Translator 5.5.0: `Trim(s)` fails with `Could not resolve call to operator Trim` [src: PROBES-2026-11-14 RESULTS.md §7]. Test for blank with `Matches`, as above |
 

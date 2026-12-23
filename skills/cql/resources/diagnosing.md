@@ -1,7 +1,7 @@
 # Diagnosing a Surprising CQL Result
 
 Baseline: CQL 1.5.3. Untagged statements hold in 1.4, 1.5.3 and 2.0.0.
-Sources: CQL-1.5.3, CQL-2.0.0, CQL-TESTS, CQFW-5.4.0, PROBES-2026-10-22
+Sources: CQL-1.5.3, CQL-2.0.0, CQL-TESTS, CQFW-5.9.0, CQFW-5.4.0, PROBES-2026-10-22, PROBES-2026-12-19
 
 How to decide whether a surprising result is an engine defect, a translator defect, an author
 error, a gap in the spec, an environment setting, or a problem in the model layer. Source IDs are
@@ -95,11 +95,13 @@ version's text and not another's, or a tool applying one version's rule at anoth
 
 ## Worked examples
 
-Each was probed on translator and engine 5.4.0.
+Each was probed on translator and engine 5.4.0, and re-run on 5.9.0
+[src: PROBES-2026-12-19 RESULTS.md §Method]. Two of the engine defects below are fixed in 5.9.0;
+they stay here because the reasoning is the point, and older engines still ship in other tools.
 
 ### Integer overflow wraps
 
-`2147483647 + 1` returns `-2147483648`.
+`2147483647 + 1` returns `-2147483648` on engine 5.4.0 to 5.8.0.
 
 - **Q1:** System types only. Reproduces.
 - **Q2:** decides. "If the result of the addition cannot be represented (i.e. arithmetic
@@ -108,9 +110,10 @@ Each was probed on translator and engine 5.4.0.
 - **Q3:** well-formed.
 - **Q4:** the ELM is a plain `Add` of two Integer literals: correct.
 - **Q5:** CQL-TESTS expects null [src: CQL-TESTS CqlArithmeticFunctionsTest.xml AddIntegerOverflow];
-  the engine adds with plain machine integers
+  engine 5.4.0 adds with plain machine integers
   [src: CQFW-5.4.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/AddEvaluator.kt:34-37].
-- **Verdict: engine defect.** `Sum` of Integers wraps too. Workaround: compute in Decimal, or in
+- **Verdict: engine defect,** fixed in 5.9.0, which returns `null`
+  [src: PROBES-2026-12-19 RESULTS.md §Overflow]. `Sum` of Integers wraps too before 5.9.0. Workaround: compute in Decimal, or in
   Long only where values stay within its range (Long wraps at its own maximum), for example
   `ToDecimal(x) + y` or `Sum(L X return all ToDecimal(X))` [src: PROBES-2026-10-22 RESULTS.md §30]
   [src: PROBES-2026-10-22 RESULTS.md §33].
@@ -135,7 +138,7 @@ The list selector is typed `List<Any>`, with no diagnostic.
   [src: CQL-2.0.0 03-developersguide > Conditional Expressions > Type Inference of Conditional Expressions].
 - **Q3:** not well-formed at 1.5; valid at 2.0.
 - **Q4:** the translator applies the 2.0 rule at compatibility level 1.5, without the warning
-  [src: CQFW-5.4.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/LibraryBuilder.kt:2210-2222].
+  [src: CQFW-5.9.0 cql-to-elm/src/commonMain/kotlin/org/cqframework/cql/cql2elm/LibraryBuilder.kt:2296-2308].
 - **Verdict: version gotcha** (author error for a 1.5 target, accepted by the translator).
   Workaround: give both branches one type, for example by converting or casting one branch
   [src: PROBES-2026-10-22 RESULTS.md §11].
@@ -169,16 +172,20 @@ The list selector is typed `List<Any>`, with no diagnostic.
 
 ### `Interval[null, null]` evaluates to null
 
+On engine 5.4.0 to 5.8.0.
+
 - **Q2:** decides: a closed null bound means the minimum or maximum of the point type
   [src: CQL-1.5.3 04-logicalspecification > Interval Operators > Interval]; **2.0:** names
   `Interval[null, null]` the maximum interval
   [src: CQL-2.0.0 09-b-cqlreference > Interval Operators > Point From].
 - **Q3:** well-formed. **Q4:** the ELM is a correct `Interval` with two `Null` bounds.
-- **Q5:** the engine returns null by design, with a TODO
+- **Q5:** engine 5.4.0 returns null by design, with a TODO
   [src: CQFW-5.4.0 engine/src/commonMain/kotlin/org/opencds/cqf/cql/engine/elm/executing/IntervalEvaluator.kt:41-47];
   CQL-TESTS agrees with the spec
   ([intervals.md](intervals.md#both-bounds-null-the-maximum-and-the-unknown-interval)).
-- **Verdict: engine defect.** Workaround: `Interval[minimum T, maximum T]`
+- **Verdict: engine defect,** fixed in 5.9.0 for typed nulls; with untyped nulls some operators
+  still return null [src: PROBES-2026-12-19 RESULTS.md §Both bounds null]. Workaround:
+  `Interval[minimum T, maximum T]`
   [src: PROBES-2026-10-22 RESULTS.md §17] [src: PROBES-2026-10-22 RESULTS.md §33].
 
 ### A typed null tuple element drops a whole union operand

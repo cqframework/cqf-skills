@@ -22,18 +22,18 @@ PACKAGES="https://packages.fhir.org"
 # id | package | version | local folder
 PKGS=(
   "TOOLS-1.3.1|hl7.fhir.uv.tools|1.3.1|tools-1.3.1"
-  "TPL-CQF-2.0.0|cqf.fhir.template|2.0.0|tpl-cqf-2.0.0"
-  "TPL-BASE2-1.0.0|fhir2.base.template|1.0.0|tpl-base2-1.0.0"
+  "TPL-CQF-2.2.0|cqf.fhir.template|2.2.0|tpl-cqf-2.2.0"
+  "TPL-BASE2-1.1.1|fhir2.base.template|1.1.1|tpl-base2-1.1.1"
   "TPL-BASE-1.0.0|fhir.base.template|1.0.0|tpl-base-1.0.0"
 )
 
 # id | owner/repo | ref | cache name
 REPOS=(
-  "IGPUB-3.0.9|HL7/fhir-ig-publisher|3.0.9|fhir-ig-publisher"
-  "CORE-7.0.9|hapifhir/org.hl7.fhir.core|7.0.9|org.hl7.fhir.core"
+  "IGPUB-3.0.11|HL7/fhir-ig-publisher|3.0.11|fhir-ig-publisher"
+  "CORE-7.0.10|hapifhir/org.hl7.fhir.core|7.0.10|org.hl7.fhir.core"
 )
 
-IGPUB_REF="3.0.9"
+IGPUB_REF="3.0.11"
 IGPUB_DOCS=(README.md documentation.md multi-version-IGs.md multi-lingual-IGs.md hta-copyright-rules.md)
 
 # The tools IG's narrative pages; the package holds only the resources. No release tag exists:

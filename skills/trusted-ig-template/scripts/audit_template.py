@@ -8,28 +8,37 @@ package/package.json). Findings are printed as
 
     ERROR A04 scripts/ant.xml:52 rule 1: style="scripts/x.xslt" is relative ...
 
-Checks (rule numbers are those of AUTHOR-RULES.md in HL7/ig-template-base2, 16 rules):
+Checks (rule numbers are those of AUTHOR-RULES.md in HL7/ig-template-base2, 23 rules):
     A01  config.json: script, targets and otherScripts                         (rule 2)
     A02  every ant file is registered and lives in scripts/                    (rules 1, 2)
     A03  stylesheets are .xslt in scripts/; includes and imports too           (rule 3)
     A04  what a script runs or reads is named from ${ig.scripts}               (rules 1, 5, 6)
     A05  <exec> and <java>: fixed program, fixed arguments                      (rules 4, 6)
     A06  <loadproperties> of a generated file: names fixed, values escaped     (rule 8)
-    A07  inline JavaScript only joins strings and sets properties              (rule 9)
+    A07  inline JavaScript in an ant file only joins strings, sets properties  (rule 9)
     A08  pre-process transforms: your own single-file .xslt                    (rule 12)
-    A09  no Jekyll plugins, Gemfiles or symlinks                               (rule 13)
-    A10  <get>: fixed URL (or a rule 11 download), gated on ig.networkprohibited (rules 11, 15)
+    A09  no Jekyll plugins or configuration, Gemfiles, symlinks, server files  (rule 13)
+    A10  <get>: fixed URL (or a rule 11 download), gated on ig.networkprohibited (rules 11, 22)
     A11  stylesheets in scripts/ use no extension functions or side outputs    (rules 6, 12)
     A12  a value the publisher didn't set, in a path or written to a file      (rules 7, 10)
     A13  Liquid: IG values escaped, nothing in scripts, includes not from IG   (rule 14)
+    A14  pages: no inline scripts; a script src is relative or an allowed host;
+         fhir-publisher-scripts.js beside fhir-table-scripts.js               (rules 15, 16, 17)
+    A15  no event handlers; the content security policy first in <head>       (rule 18)
+    A16  no URL that runs script, <base>, srcdoc or data: frame; files that
+         aren't pages: no xml-stylesheet, nothing untyped starting with <    (rule 19)
+    A17  .js files: jsonify in front matter, no markdownify, no HTML inserted
+         from data (innerHTML, .html()); no markdownify in data files        (rules 14, 20, 21)
 
 The audit is static and errs towards reporting: a WARN is something to look at, not necessarily wrong.
-It can't follow every way Ant builds a path; a clean audit is not a review (rule 16).
+It can't follow every way Ant builds a path, or see what a script does in the browser; a clean audit is
+not a review (rule 23).
 Exit status: 1 if any ERROR, else 0.
 """
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
 import re
@@ -70,8 +79,48 @@ ESCAPING_FILTER_RE = re.compile(r"\|\s*(escape|escape_once|url_encode|uri_escape
 INCLUDE_RE = re.compile(r"\{%-?\s*include(?:_relative)?\s+(\S+)")
 # {{[id]}}, {{[lang]}}…: placeholders the publisher fills in per page before Jekyll runs, not Liquid values
 PLACEHOLDER_RE = re.compile(r"\{\{\[\w+\]\}\}")
-SCRIPT_RE = re.compile(r"<script\b[^>]*>(.*?)</script\s*>", re.S | re.I)
+SCRIPT_RE = re.compile(r"<script\b([^>]*)>(.*?)</script\s*>", re.S | re.I)
 LIQUID_FOLDERS = ("includes", "layouts", "content", "_includes", "_layouts")
+
+# The pages' scripts (A14 to A17), as IG Publisher 3.0.11 checks them
+DATA_SCRIPT_TYPES = {"application/json", "application/ld+json", "text/plain"}
+ALLOWED_SCRIPT_SOURCES = {"https://hl7.org/fhir/history-cm.js", "https://hl7.org/fhir/assets-hist/js/jquery.js",
+                          "https://hl7.org/fhir/plain-lang.js"}
+GOOGLE_ANALYTICS_RE = re.compile(r"^https?://(www\.)?googletagmanager\.com/gtag/js\?id=G-[A-Z0-9]{1,20}$")
+# A start tag, and its attributes (values quoted or not)
+TAG_RE = re.compile(r"<([A-Za-z][\w:.-]*)((?:[^<>\"']|\"[^\"]*\"|'[^']*')*)/?>")
+ATTR_RE = re.compile(r"([^\s=/>\"']+)(?:\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s>\"']+)))?")
+URL_ATTRIBUTES = {"href", "src", "action", "formaction", "data", "xlink:href", "poster", "cite", "longdesc",
+                  "background", "codebase", "manifest", "ping", "lowsrc", "dynsrc"}
+ACTIVE_SCHEMES = ("javascript:", "vbscript:", "livescript:")
+FRAMES = {"iframe", "frame", "object", "embed"}
+# The content security policy first in <head>, after whitespace and comments (rule 18)
+HEAD_RE = re.compile(r"<head\b[^>]*>", re.I)
+LEADING_COMMENTS_RE = re.compile(r"(?:\s+|<!--.*?-->|\{%-?\s*comment\s*-?%\}.*?\{%-?\s*endcomment\s*-?%\})*", re.S)
+CSP_FIRST_RE = re.compile(r"\{%-?\s*if\s+site\.data\.fhir\.csp\s*-?%\}\s*<meta\s+http-equiv=[\"']Content-Security-Policy"
+                          r"[\"']\s+content=[\"']\{\{\s*site\.data\.fhir\.csp\b", re.I)
+# Files a web server runs or reads as configuration (rule 13): any extension in the name counts
+SERVER_CONFIG_NAMES = {"web.config", ".htaccess", ".htpasswd", ".htgroup", ".user.ini", "php.ini", "global.asa",
+                       "global.asax"}
+SERVER_SIDE_EXTENSIONS = {"php", "php3", "php4", "php5", "php7", "php8", "pht", "phtml", "phar", "phps", "asp", "aspx",
+                          "ascx", "ashx", "asmx", "asax", "axd", "cshtml", "vbhtml", "svc", "soap", "rem", "shtml",
+                          "shtm", "stm", "jsp", "jspx", "jspf", "cgi", "cfm", "cfml", "cfc"}
+# How a browser reads a file by its extension (rule 19)
+PAGE_EXTENSIONS = {"html", "htm", "xhtml", "xht", "svg"}
+XML_EXTENSIONS = {"xml", "xsl", "xslt", "xsd", "sch", "wsdl", "rdf", "owl", "rss", "atom", "mml", "kml", "gpx", "xlf",
+                  "xliff", "xbl", "xul", "dtd"}
+INERT_EXTENSIONS = {"txt", "json", "ndjson", "jsonld", "csv", "tsv", "ttl", "nt", "css", "js", "mjs", "map", "png",
+                    "jpg", "jpeg", "gif", "webp", "bmp", "ico", "tif", "tiff", "avif", "pdf", "zip", "tgz", "gz",
+                    "jar", "woff", "woff2", "ttf", "otf", "eot", "mp4", "webm", "mp3", "wav", "sig"}
+JEKYLL_CONFIGS = ("_config.yml", "_config.yaml", "_config.toml")
+# A script that inserts HTML (rule 21), and what the content security policy refuses (rule 18)
+HTML_SINKS_RE = re.compile(r"\.(?:innerHTML|outerHTML)\s*\+?=(?!=)|\binsertAdjacentHTML\s*\(|\bdocument\.write(?:ln)?\s*\(|"
+                           r"\.html\s*\(\s*[^)\s]")
+# eval( and new Function( as calls, not in a regular expression such as /eval(?:cmd)?/
+EVAL_RE = re.compile(r"\beval\s*\((?!\?)|\bnew\s+Function\s*\(")
+HANDLER_IN_STRING_RE = re.compile(r"[\"'`][^\"'`\n]*<[A-Za-z][^\"'`\n]*\son[a-z]+\s*=")
+MARKDOWNIFY_RE = re.compile(r"\{\{[^}]*\|\s*markdownify\b")
+DATA_FOLDERS = ("data", "_data")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -418,7 +467,7 @@ def check_ant(a: Audit, f: Path, node: Node, generated_by: dict[str, str]) -> No
                                            + ("" if n.attrib.get("ignoreerrors") == "true" else
                                               " (this <get> has no ignoreerrors=\"true\")"))
             elif loose:
-                a.error("A10", where, "15", f"<get src> uses ${{{', '.join(sorted(loose))}}}; URLs are fixed or "
+                a.error("A10", where, "22", f"<get src> uses ${{{', '.join(sorted(loose))}}}; URLs are fixed or "
                                             "built from fixed parts")
             dest = expand(n.attrib.get("dest", ""), defs)
             if dest and not dest.startswith(("${ig.", "@{")):
@@ -427,13 +476,13 @@ def check_ant(a: Audit, f: Path, node: Node, generated_by: dict[str, str]) -> No
             if owner is not None and owner.tag == "macrodef":
                 macros_with_get.setdefault(owner.attrib.get("name", ""), []).append(n)
             elif owner is not None and not gated(owner):
-                a.error("A10", where, "15", f'<get> in target {owner.attrib.get("name")!r}, which is not gated '
+                a.error("A10", where, "22", f'<get> in target {owner.attrib.get("name")!r}, which is not gated '
                                             'with unless="${ig.networkprohibited}"')
         # if/unless by name
         if tag == "target":
             for attr in ("if", "unless"):
                 if n.attrib.get(attr) == "ig.networkprohibited":
-                    a.error("A10", where, "15", f'{attr}="ig.networkprohibited" tests whether the property is '
+                    a.error("A10", where, "22", f'{attr}="ig.networkprohibited" tests whether the property is '
                                                 'set, and the publisher always sets it; use '
                                                 f'{attr}="${{ig.networkprohibited}}"')
 
@@ -442,7 +491,7 @@ def check_ant(a: Audit, f: Path, node: Node, generated_by: dict[str, str]) -> No
         users = [t for t in targets.values() if any(x.tag == macro for x in t.iter())]
         for t in users:
             if not gated(t):
-                a.error("A10", a.rel(f, t.line), "15", f"target {t.attrib.get('name')!r} uses <{macro}>, which "
+                a.error("A10", a.rel(f, t.line), "22", f"target {t.attrib.get('name')!r} uses <{macro}>, which "
                                                        'calls <get>, and is not gated with '
                                                        'unless="${ig.networkprohibited}"')
 
@@ -541,10 +590,19 @@ def check_preprocess(a: Audit, pre: list) -> None:
                                                           "transforms must not read files")
 
 
+def server_side(name: str) -> bool:
+    """Whether a web server would run the file, or read it as configuration (every extension counts)."""
+    n = name.lower().strip()
+    return n in SERVER_CONFIG_NAMES or any(x.strip() in SERVER_SIDE_EXTENSIONS for x in n.split(".")[1:])
+
+
 def check_jekyll(a: Audit) -> None:
-    """A09."""
+    """A09: Jekyll plugins and configuration, and files a web server runs (rule 13)."""
     for p in files(a.root):
         rel = a.rel(p)
+        if p.is_file() and server_side(p.name):
+            a.error("A09", rel, "13", "a file a web server runs or reads as its configuration: the publisher stops "
+                                      "any build whose output has one")
         if p.is_symlink():
             a.error("A09", rel, "13", "symbolic link: Jekyll doesn't follow them, and they can point anywhere")
         elif p.is_dir() and p.name == "_plugins":
@@ -553,10 +611,15 @@ def check_jekyll(a: Audit) -> None:
             a.error("A09", rel, "13", f"{p.name}: Jekyll runs without your gems")
         elif p.is_file() and p.suffix.lower() == ".rb":
             a.error("A09", rel, "13", "Ruby file: Jekyll plugins aren't allowed")
-        elif p.is_file() and p.name in ("_config.yml", "_config.yaml"):
+        elif p.is_file() and p.name.lower() in JEKYLL_CONFIGS:
+            plugins = False
             for n, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
                 if re.match(r"^(plugins|gems|whitelist|plugins_dir)\s*:", line):
-                    a.error("A09", a.rel(p, n), "13", f"{line.split(':')[0]} in _config.yml: no Jekyll plugins")
+                    plugins = True
+                    a.error("A09", a.rel(p, n), "13", f"{line.split(':')[0]} in {p.name}: no Jekyll plugins")
+            if not plugins:
+                a.warn("A09", rel, "13", f"{p.name}: from IG Publisher 3.0.10 a template's Jekyll configuration is "
+                                         "ignored (the publisher gives Jekyll its own); remove it")
 
 
 def check_liquid(a: Audit) -> None:
@@ -576,13 +639,18 @@ def check_liquid(a: Audit) -> None:
                                                                     "template sets (the page's intro or notes, the "
                                                                     "language, the format), never one the IG "
                                                                     "supplies directly")
-        scripts = [(m.start(1), m.end(1)) for m in SCRIPT_RE.finditer(text)]
+        # an inline script that runs is A14's (rule 15); a value in a data block can still end the block
+        scripts = [(m.start(2), m.end(2), runs_as_script(tag_attrs(m.group(1)))) for m in SCRIPT_RE.finditer(text)]
         unescaped = []
         for m in LIQUID_OUT_RE.finditer(text):
-            if any(s <= m.start() < e for s, e in scripts):
+            inside = [runs for s, e, runs in scripts if s <= m.start() < e]
+            if inside and not inside[0]:
                 a.error("A13", a.rel(p, line_of(m.start())), "14", f"{{{{{m.group(1).strip()}}}}} is written into a "
-                                                                     "<script>: put it in an escaped data- attribute "
-                                                                     "and read that instead")
+                                                                     "<script> data block, which a value can end: put it "
+                                                                     "in an escaped data- attribute and read that from "
+                                                                     "your .js file instead")
+                continue
+            if inside:
                 continue
             line = text.splitlines()[line_of(m.start()) - 1]
             if not ESCAPING_FILTER_RE.search(m.group(1)) and "<!--" not in line and "comment" not in line:
@@ -592,6 +660,201 @@ def check_liquid(a: Audit) -> None:
                                                         "url_encode: escape IG values, and comment the ones that are "
                                                         "HTML the publisher produced or FHIR markdown passed to "
                                                         "markdownify")
+
+
+def tag_attrs(attrs: str) -> dict[str, str]:
+    """The attributes of a start tag, by lower-case name, with character references decoded (as a browser
+    reads them: href="java&#9;script:" is a javascript: URL)."""
+    res = {}
+    for m in ATTR_RE.finditer(attrs):
+        name = m.group(1).lower()
+        if name not in res:
+            res[name] = html.unescape(next((v for v in m.group(2, 3, 4) if v is not None), ""))
+    return res
+
+
+def runs_as_script(attrs: dict[str, str]) -> bool:
+    """A browser runs a <script>'s content unless its type is a data type (json, json-ld, text)."""
+    t = attrs.get("type")
+    return t is None or t.split(";")[0].strip().lower() not in DATA_SCRIPT_TYPES
+
+
+def browser_url(url: str) -> str:
+    """A URL as a browser reads it: no tabs or line breaks anywhere, no spaces or controls at the ends."""
+    u = re.sub(r"[\t\n\r]", "", url)
+    return u.strip("".join(chr(c) for c in range(33)))
+
+
+def script_src_problem(src: str) -> tuple[str, str] | None:
+    """(level, why) if the publisher would refuse a <script src> (rule 16), or it can't be told; else None."""
+    if "{{" in src or "{%" in src:
+        if "googletagmanager" in src.lower():
+            return "WARN", ("a Google Tag Manager script with an id from a value: only gtag/js with a G- id is allowed "
+                            "(a GTM- container runs any script); check the id is a G- id")
+        return None  # a prefix such as {{site.data.info.assets}}: can't tell; relative in fhir2.base.template
+    u = browser_url(src)
+    lu = u.lower()
+    if lu.startswith(("//", "\\", "/\\")):
+        return "ERROR", "is on another host (a scheme-relative URL)"
+    scheme = re.match(r"^([a-z][a-z0-9+.\-]*):", lu)
+    if scheme:
+        if scheme.group(1) not in ("http", "https"):
+            return "ERROR", f"has the scheme {scheme.group(1)}:, which never loads a script from the IG"
+        if u in ALLOWED_SCRIPT_SOURCES or GOOGLE_ANALYTICS_RE.match(u):
+            return None
+        if "googletagmanager.com" in lu:
+            return "ERROR", ("is Google Tag Manager other than gtag/js with a G- id: a GTM- container runs whatever "
+                             "JavaScript its owner sets up")
+        return "ERROR", ("is on another host: only https://hl7.org/fhir/history-cm.js, assets-hist/js/jquery.js, "
+                         "plain-lang.js and Google Analytics (gtag/js?id=G-...) are allowed")
+    if u.startswith("/"):
+        return "ERROR", "starts with '/', so it resolves against the server's root, not the IG: make it relative"
+    if "%" in u:
+        return "ERROR", "is percent-encoded: a browser decodes it and the publisher doesn't; write it plainly"
+    return None
+
+
+def check_pages(a: Audit) -> None:
+    """A14 to A16 over the layouts, includes and pages: what the publisher checks in every page (rules 15 to 19)."""
+    loads_publisher_scripts = False
+    heads = []
+    for p in files(a.root):
+        rel = a.rel(p)
+        if not (p.is_file() and p.suffix.lower() in (".html", ".htm") and rel.split("/")[0] in LIQUID_FOLDERS):
+            continue
+        text = p.read_text(encoding="utf-8", errors="replace")
+        line_of = lambda i: text.count("\n", 0, i) + 1  # noqa: E731
+        srcs = []
+        # A14: scripts (rules 15, 16)
+        for m in SCRIPT_RE.finditer(text):
+            attrs = tag_attrs(m.group(1))
+            where = a.rel(p, line_of(m.start()))
+            if "src" in attrs:
+                srcs.append(attrs["src"])
+                bad = script_src_problem(attrs["src"])
+                if bad:
+                    (a.error if bad[0] == "ERROR" else a.warn)("A14", where, "16", f'<script src="{attrs["src"]}"> '
+                                                                                   f"{bad[1]}")
+            elif runs_as_script(attrs) and m.group(2).strip():
+                a.error("A14", where, "15", "an inline <script>: a page may have none, whoever wrote it (fatal on the "
+                                            "ci-build). Put the code in a .js file in content/ and give the values it "
+                                            "needs in escaped data- attributes")
+        # A14: the publisher's script beside fhir-table-scripts.js (rule 17)
+        names = [s.split("?")[0].rsplit("/", 1)[-1] for s in srcs]
+        if "fhir-publisher-scripts.js" in names:
+            loads_publisher_scripts = True
+        elif "fhir-table-scripts.js" in names:
+            a.error("A14", rel, "17", "loads fhir-table-scripts.js but not fhir-publisher-scripts.js: without it the "
+                                      "publisher's tables, buttons and boxes don't work")
+        # A15 and A16: attributes (rules 18, 19)
+        for m in TAG_RE.finditer(text):
+            name = m.group(1).lower()
+            attrs = tag_attrs(m.group(2))
+            where = a.rel(p, line_of(m.start()))
+            if name == "base":
+                a.error("A16", where, "19", "<base> moves every relative link and script elsewhere")
+            for an, v in attrs.items():
+                if an.startswith("on") and len(an) > 2:
+                    a.error("A15", where, "18", f'the event handler {an}="...": use data-fhir-action (with its arguments '
+                                                "in other data- attributes) and handle it in your .js file")
+                elif an == "srcdoc":
+                    a.error("A16", where, "19", "srcdoc is a whole page in an attribute")
+                elif an in URL_ATTRIBUTES:
+                    u = re.sub(r"[\x00-\x20]", "", v).lower()
+                    if u.startswith(ACTIVE_SCHEMES):
+                        a.error("A16", where, "19", f'{an}="{v[:40]}" runs script')
+                    elif u.startswith("data:") and name in FRAMES and an in ("src", "data"):
+                        a.error("A16", where, "19", f"a data: URL as the content of <{name}> can run script")
+            if name == "meta" and "http-equiv" in attrs:
+                content = re.sub(r"[\x00-\x20]", "", attrs.get("content", "")).lower()
+                if "javascript" in content or "vbscript" in content:
+                    a.error("A16", where, "19", "a <meta http-equiv> with script in it stops any build at once")
+        # A15: the content security policy first in <head> (rule 18)
+        for m in HEAD_RE.finditer(text):
+            heads.append(rel)
+            rest = text[m.end():]
+            rest = rest[LEADING_COMMENTS_RE.match(rest).end():]
+            if not CSP_FIRST_RE.match(rest):
+                a.error("A15", a.rel(p, line_of(m.start())), "18",
+                        "<head> doesn't start with the content security policy: put {% if site.data.fhir.csp %}"
+                        '<meta http-equiv="Content-Security-Policy" content="{{site.data.fhir.csp | escape}}"/>'
+                        "{% endif %} straight after it (the ci-build stops on a page without it)")
+    if heads and not loads_publisher_scripts:
+        a.warn("A14", heads[0], "17", "no page loads fhir-publisher-scripts.js: load it beside fhir-table-scripts.js on "
+                                      "every page")
+
+
+def check_published_files(a: Audit) -> None:
+    """A16: files in content/ that aren't pages, as a browser would read them (rule 19)."""
+    content = a.root / "content"
+    if not content.is_dir():
+        return
+    for p in files(content):
+        if not p.is_file():
+            continue
+        name = p.name.lower()
+        ext = name.rsplit(".", 1)[1] if "." in name.lstrip(".") else ""
+        rel = a.rel(p)
+        if ext == "svgz":
+            a.error("A16", rel, "19", "compressed SVG isn't allowed (a browser would run script in it, and it can't be "
+                                      "checked): use .svg")
+        elif ext in XML_EXTENSIONS:
+            head = p.read_bytes()[:4096].decode("utf-8", errors="replace")
+            if "<?xml-stylesheet" in head:
+                a.error("A16", rel, "19", "an xml-stylesheet: a browser that opens the file applies it, and it can make "
+                                          "a page with script")
+        elif ext not in PAGE_EXTENSIONS and ext not in INERT_EXTENSIONS and ext not in ("md", "yml", "yaml", "liquid"):
+            start = p.read_bytes()[:512].decode("utf-8", errors="replace").lstrip("﻿ \t\r\n")
+            if start.startswith("<"):
+                a.warn("A16", rel, "19", "starts with '<' and its extension gives it no type, so a browser may read it "
+                                         "as HTML: give it an .html or .txt extension")
+
+
+def check_js(a: Audit) -> None:
+    """A17 (rules 14, 20, 21), and A15 for the HTML a script builds (rule 18)."""
+    for p in files(a.root):
+        if not p.is_file():
+            continue
+        rel = a.rel(p)
+        top = rel.split("/")[0]
+        suffix = p.suffix.lower()
+        if top in DATA_FOLDERS and suffix in (".json", ".yml", ".yaml", ".js", ".csv", ".xml"):
+            text = p.read_text(encoding="utf-8", errors="replace")
+            for m in MARKDOWNIFY_RE.finditer(text):
+                a.error("A17", a.rel(p, text.count("\n", 0, m.start()) + 1), "14",
+                        "markdownify in a data file: kramdown can make script, and nothing checks data")
+            continue
+        if suffix != ".js" or top == "scripts":
+            continue
+        text = p.read_text(encoding="utf-8", errors="replace")
+        line_of = lambda i: text.count("\n", 0, i) + 1  # noqa: E731
+        for m in MARKDOWNIFY_RE.finditer(text):
+            a.error("A17", a.rel(p, line_of(m.start())), "20", "markdownify in a .js file: kramdown can make script, "
+                                                               "and nothing checks it here; use the HTML the "
+                                                               "publisher renders (descriptionHtml) instead")
+        if text.startswith("---"):
+            bare = [line_of(m.start()) for m in LIQUID_OUT_RE.finditer(text)
+                    if not re.search(r"\|\s*jsonify\s*$", m.group(1).strip()) and "markdownify" not in m.group(1)]
+            if bare:
+                a.warn("A17", a.rel(p, bare[0]), "20", f"{len(bare)} value(s) written into a .js file with front matter "
+                                                       "without jsonify as the last filter: write each with jsonify")
+        if p.name.lower().endswith(".min.js"):
+            continue  # a minified library: too dense to say anything useful
+        sinks = [line_of(m.start()) for m in HTML_SINKS_RE.finditer(text)]
+        if sinks:
+            a.warn("A17", a.rel(p, sinks[0]), "21", f"{len(sinks)} place(s) insert HTML (innerHTML, .html(), "
+                                                    "insertAdjacentHTML, document.write): data from the IG goes in as "
+                                                    "text (textContent, .text()); HTML only if the publisher rendered "
+                                                    "it. If this is a library you ship unchanged, say so in the review")
+        handlers = [line_of(m.start()) for m in HANDLER_IN_STRING_RE.finditer(text)]
+        if handlers:
+            a.warn("A15", a.rel(p, handlers[0]), "18", f"{len(handlers)} string(s) of HTML with an event handler: "
+                                                       "the publisher can't check these, and the content security "
+                                                       "policy refuses them; use data-fhir-action or addEventListener")
+        evals = [line_of(m.start()) for m in EVAL_RE.finditer(text)]
+        if evals:
+            a.warn("A15", a.rel(p, evals[0]), "18", f"{len(evals)} use(s) of eval or new Function: the content "
+                                                    "security policy allows no eval, so this fails on the ci-build")
 
 
 def generated_files(ants: dict[Path, Node]) -> dict[str, str]:
@@ -622,6 +885,9 @@ def audit(root: Path) -> list[Finding]:
     check_preprocess(a, pre)
     check_jekyll(a)
     check_liquid(a)
+    check_pages(a)
+    check_published_files(a)
+    check_js(a)
     return a.findings
 
 

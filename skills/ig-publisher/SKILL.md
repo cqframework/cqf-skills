@@ -1,6 +1,6 @@
 ---
 name: ig-publisher
-description: Configures, runs and debugs the HL7 FHIR IG Publisher for an Implementation Guide, including ig.ini, IG parameters (path-binary, path-resource, path-liquid…), which input folders come from the template and which from the IG, the CQL loader and ig-loader Libraries, command-line flags, terminology servers and pinning, qa.html and ignoreWarnings.txt. Use when someone builds a FHIR IG, asks why the publisher did something, or reads a QA report. Pinned to IG Publisher 3.0.9, hl7.fhir.uv.tools 1.3.1 and cqf.fhir.template 2.0.0.
+description: Configures, runs and debugs the HL7 FHIR IG Publisher for an Implementation Guide, including ig.ini, IG parameters (path-binary, path-resource, path-liquid…), which input folders come from the template and which from the IG, the CQL loader and ig-loader Libraries, command-line flags, terminology servers and pinning, qa.html and ignoreWarnings.txt. Use when someone builds a FHIR IG, asks why the publisher did something, or reads a QA report. Pinned to IG Publisher 3.0.11, hl7.fhir.uv.tools 1.3.1 and cqf.fhir.template 2.2.0.
 license: CC0-1.0
 ---
 
@@ -15,22 +15,23 @@ semantics use `cql`. For the FHIR model info, FHIRHelpers and CQL Library conven
 
 | Layer | Pinned at | Why it matters |
 | --- | --- | --- |
-| IG Publisher | 3.0.9 (2026-12-03), tag `3.0.9` | Released often; 3.0.0 was a new major version, and 3.0.5 to 3.0.9 tightened template trust, file access and folder checks |
-| Its core library | org.hl7.fhir.core 7.0.9 | Path handling, R4-to-R5 conversion, terminology settings |
+| IG Publisher | 3.0.11 (2026-12-09), tag `3.0.11` | Released often; 3.0.0 was a new major version, 3.0.5 to 3.0.9 tightened template trust, file access and folder checks, and 3.0.10 stops the ci-build for script in an IG's pages |
+| Its core library | org.hl7.fhir.core 7.0.10 | Path handling, R4-to-R5 conversion, terminology settings |
 | Its CQL translator | cqframework 4.9.0 | Not the version the `cql` skill's probes use; 3.0.1 had 3.29.0 |
 | FHIR Tooling IG | hl7.fhir.uv.tools 1.3.1 (Informative) | Defines the IG parameters and control extensions |
-| Templates | cqf.fhir.template 2.0.0, base fhir2.base.template 1.0.0 (2026-12-02) | Supply most of the `input/...` layout, and Liquid narratives. cqf.fhir.template 1.0.0's base, fhir.base.template, is **not trusted from IG Publisher 3.0.6** (see below) |
+| Templates | cqf.fhir.template 2.2.0, base fhir2.base.template 1.1.1 (2026-12-10), which needs IG Publisher 3.0.10 or later | Supply most of the `input/...` layout, and Liquid narratives. cqf.fhir.template 1.0.0's base, fhir.base.template, is **not trusted from IG Publisher 3.0.6** (see below) |
 
 Every statement in `resources/` says which versions it holds for. The skill was first written against
-3.0.1 and the 0.7.1/0.8.1 templates, re-pinned to 3.0.4 on 2026-11-14, to 3.0.5 on 2026-11-24 and to
-3.0.9 on 2026-12-03, and from cqf.fhir.template 1.0.0 to 2.0.0 the same day; differences that change a
-claim are noted where they apply. The probe builds were run on 3.0.1, 3.0.4 and, for the template
-change, 3.0.9; what else 3.0.5 to 3.0.9 changed is read from source.
+3.0.1 and the 0.7.1/0.8.1 templates, re-pinned to 3.0.4 on 2026-11-14, to 3.0.5 on 2026-11-24, to
+3.0.9 on 2026-12-03 (and from cqf.fhir.template 1.0.0 to 2.0.0 the same day), and to 3.0.11 with
+cqf.fhir.template 2.2.0 on 2026-12-15; differences that change a claim are noted where they apply. The
+probe builds were run on 3.0.1, 3.0.4, 3.0.9 and 3.0.11; what else 3.0.5 to 3.0.11 changed is read from
+source.
 
 **cqf.fhir.template 1.0.0 no longer runs its scripts on the ci-build.** From IG Publisher 3.0.6 its base,
 fhir.base.template, isn't on the trusted list, so the ci-build won't run the chain's Ant targets
-([templates.md](resources/templates.md#how-a-template-chain-is-assembled)). cqf.fhir.template 2.0.0 is
-built on fhir2.base.template 1.0.0, which is trusted. Moving to it changes Liquid precedence and adds
+([templates.md](resources/templates.md#how-a-template-chain-is-assembled)). cqf.fhir.template 2.x is
+built on fhir2.base.template, which is trusted. Moving to it changes Liquid precedence and adds
 some default folders and pages: see
 [templates.md](resources/templates.md#what-each-template-in-the-cqf-chain-contributes).
 
@@ -41,11 +42,11 @@ So **first find out which publisher version built the IG**: the "IG Publisher Ve
 of `output/qa.txt`, or `java -jar publisher.jar -v`. Not `qa.json`'s `tool`, which holds a FHIR version.
 Likewise, the template version is the `#version` in `ig.ini`.
 
-If it isn't 3.0.9 (or the template isn't cqf.fhir.template 2.0.0), the findings here are a strong starting point but not
+If it isn't 3.0.11 (or the template isn't cqf.fhir.template 2.2.0), the findings here are a strong starting point but not
 proof. Before relying on one for that IG:
 
 1. Take the claim's `[src: …]` citation, for example
-   `[src: IGPUB-3.0.9 org.hl7.fhir.publisher.core/…/CqlSubSystem.java:1105-1150]`.
+   `[src: IGPUB-3.0.11 org.hl7.fhir.publisher.core/…/CqlSubSystem.java:1105-1150]`.
 2. Read the same file at the IG's version on GitHub. [SOURCES.md](resources/SOURCES.md#looking-up-a-citation-at-another-version)
    gives the URL for each kind of source and the full path behind each `…`. Line numbers drift, so find
    the code by content near the cited lines.
@@ -53,7 +54,7 @@ proof. Before relying on one for that IG:
    code at the IG's version, marked *read from source, not observed*.
 4. Observed results (the probes) hold only for the version they record. Re-observing needs a build.
 
-Version differences already known (3.0.1 to 3.0.9) are noted in each resource file. A weekly
+Version differences already known (3.0.1 to 3.0.11) are noted in each resource file. A weekly
 check in this repository reports when a newer publisher, core, template or tools release is out.
 
 ## Which Source Answers Which Question
@@ -64,7 +65,7 @@ don't settle it by ranking one above the other.
 | Question | Source | Where |
 | --- | --- | --- |
 | What is parameter X *meant* to do? | The tools IG's `ig-parameters` CodeSystem (Informative) | [ig-parameters.md](resources/ig-parameters.md) (generated from it); TOOLS-1.3.1 in [SOURCES.md](resources/SOURCES.md) |
-| What will the publisher *do*? | The publisher's source at the IG's version, plus a probe run if it matters | IGPUB-3.0.9 in [SOURCES.md](resources/SOURCES.md), on GitHub by tag |
+| What will the publisher *do*? | The publisher's source at the IG's version, plus a probe run if it matters | IGPUB-3.0.11 in [SOURCES.md](resources/SOURCES.md), on GitHub by tag |
 | What does *my IG* get? | The template chain, plus the IG's own `ig.ini` and parameters | [layout.md](resources/layout.md), [templates.md](resources/templates.md); TPL-* in SOURCES.md |
 | How do people usually set it up? | The FHIR sample IG and the example measure IG (convention only) | SAMPLE-IG, EX-DQM-CMS-2025 |
 
@@ -90,7 +91,7 @@ For example, `path-liquid-ig` is read by the publisher but not defined in the Co
 ```ini
 [IG]
 ig = input/my-ig.xml
-template = cqf.fhir.template#2.0.0
+template = cqf.fhir.template#2.2.0
 ```
 
 ```sh
@@ -148,10 +149,10 @@ Each link leads to the evidence and the versions it holds for.
 - **With `pin-all` and `pin-manifest`, the published manifest, not the input file, holds the pinned
   versions** (1 parameter in, 764 out, in the probe builds):
   [terminology.md](resources/terminology.md#example-one-cqf-measure-ig)
-- **cqf.fhir.template 2.0.0 is cosmetic**; every default comes from fhir2.base.template 1.0.0:
+- **cqf.fhir.template 2.2.0 is cosmetic**; every default comes from fhir2.base.template 1.1.1:
   [templates.md](resources/templates.md#what-each-template-in-the-cqf-chain-contributes)
 - **The base template ships Liquid narratives** for ActivityDefinition, Group, Library, Measure and
-  PlanDefinition. On fhir2.base.template (cqf.fhir.template 2.0.0) an IG's `path-liquid` folder beats them;
+  PlanDefinition. On fhir2.base.template (cqf.fhir.template 2.x) an IG's `path-liquid` folder beats them;
   on fhir.base.template 1.0.0 (cqf.fhir.template 1.0.0) it didn't, which is why some IGs use the
   undefined `path-liquid-ig` (two QA errors). After upgrading, `path-liquid` is enough:
   [templates.md](resources/templates.md#liquid-narrative-templates)
@@ -173,11 +174,16 @@ Each link leads to the evidence and the versions it holds for.
   refused: [ig-ini-and-ig-resource.md](resources/ig-ini-and-ig-resource.md#the-template-value)
 - **From 3.0.5 symbolic links out of the IG's folder stop the build** (locally, until you pass
   `-allow-external-links`, per IG from 3.0.8; on the ci-build, always), and `path-tx-cache` outside the
-  IG's folder is ignored: [running.md](resources/running.md#build-flags-verified-in-publishermain-at-309),
+  IG's folder is ignored: [running.md](resources/running.md#build-flags-verified-in-publishermain-at-3011),
   [layout.md](resources/layout.md#path-values-on-each-platform)
 - **From 3.0.6 a committed `_genonce.sh` (or any script or program in the IG's root folder) is an error
   in `qa.html`** until accepted with `-allow-committed-scripts`; a later version will refuse it on the
-  ci-build: [running.md](resources/running.md#build-flags-verified-in-publishermain-at-309)
+  ci-build: [running.md](resources/running.md#build-flags-verified-in-publishermain-at-3011)
+- **From 3.0.10 the ci-build stops for script in an IG's own pages**: its own `.js`, inline scripts,
+  `on…` handlers, `javascript:` links, a page without the content security policy first, an IG
+  `_config.yml`, or raw HTML in a `description`. A local build reports them as warnings (errors in an HL7
+  IG), so fix them before pushing. The example measure IG's own `cql.js` in its header gave 1052 such
+  warnings on 3.0.11: [running.md](resources/running.md#active-content-in-pages)
 - **The VS Code CQL extension reads `input/cql` and `input/tests` whatever `path-binary` says**
   (the `vscode-cql` skill covers the extension):
   [layout.md](resources/layout.md#tools-that-assume-the-default-layout)

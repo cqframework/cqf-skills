@@ -21,19 +21,22 @@ element tables), `vscode-cql` (running the CQL against test data), `questionnair
 | --- | --- |
 | FHIR | R4 4.0.1 (with R4B and R5 where they differ) |
 | CPG | 2.0.0 (STU2) |
-| clinical-reasoning (`cqf-fhir-cr`) | 4.16.0 (2026-11-21); cql-language-server 5.0.0, in the VS Code CQL extension, still uses 4.13.0 (see below) |
+| clinical-reasoning (`cqf-fhir-cr`) | 4.18.0 (2026-12-15), with the CQL engine 5.9.0. cql-language-server 5.2.0, in the VS Code CQL extension 1.1.0 (a pre-release), uses it too; 5.0.0, in the stable extension 1.0.0, still uses 4.13.0 (see below) |
 
 ## When the Implementation Version Differs
 
-Behaviour of the reference implementation is cited to its code at 4.16.0 (the `CR-4.16.0` citations) and
+Behaviour of the reference implementation is cited to its code at 4.18.0 (the `CR-4.18.0` citations) and
 checked by running it (`resources/probes/2026-11-14/` on 4.13.0, re-run on 4.16.0 in
-`resources/probes/2026-11-24/`). Every 2026-11-14 probe gave the same result on 4.16.0. What 4.13.0
+`resources/probes/2026-11-24/` and on 4.18.0 in `resources/probes/2026-12-19/`). Every 2026-11-14 probe
+gave the same result on 4.16.0. On 4.18.0 one result changed: `text/fhirpath` `'abc'.matches('b')` is
+true, because 4.18.0 brings the CQL engine 5.9.0, whose `Matches` is a partial match. What 4.13.0
 (and so the VS Code CQL extension 1.0.0) does differently:
 
 - With several libraries and no `expression.reference`, 4.13.0 picks one arbitrarily (it holds them in
-  an unordered map); 4.16.0 uses the first declared.
-- `$r5.apply` adds each input profile's Questionnaire item at the top level; 4.16.0 groups an action's
-  items when there is more than one ([apply.md](resources/apply.md#operations-and-result)).
+  an unordered map); 4.16.0 and later use the first declared.
+- `$r5.apply` adds each input profile's Questionnaire item at the top level; 4.16.0 and later group an
+  action's items when there is more than one ([apply.md](resources/apply.md#operations-and-result)).
+- `matches` in a `text/fhirpath` expression matches the whole string, as in every release before 4.18.0.
 
 For another release:
 
@@ -84,13 +87,13 @@ For another release:
 
 ## Known Gotchas
 
-In clinical-reasoning 4.16.0 (each verified by running it):
+In clinical-reasoning 4.18.0 (each verified by running it):
 
 - **A null or failing condition keeps the action, but drops its definition and children**; only a
   false condition removes it. Check the RequestGroup for actions with no `resource`, and for a
   `cqf-messages` extension, which holds the errors.
-- **`text/fhirpath` is evaluated by the CQL engine**, so FHIRPath-only semantics (such as partial
-  `matches`) don't hold.
+- **`text/fhirpath` is evaluated by the CQL engine**, so where FHIRPath and CQL differ, the CQL answer
+  wins. Before 4.18.0 that included `matches`, which was a whole-string match.
 - **Any unknown expression language is treated as a named expression**, not rejected.
 - **With several libraries and no `expression.reference`, the first library declared is used**, even
   if a later one defines the name; 4.13.0 picked one arbitrarily. Set `expression.reference` whenever
@@ -127,7 +130,7 @@ In the specifications:
 | [resources/SOURCES.md](resources/SOURCES.md) | The pinned sources and how to read a citation |
 | [resources/probes/2026-11-14/](resources/probes/2026-11-14/RESULTS.md) | The probe project and what `$apply` returned for it (4.13.0) |
 | [resources/probes/2026-11-24/](resources/probes/2026-11-24/RESULTS.md) | The same probes on 4.16.0, and Questionnaire items for action inputs |
-| [scripts/apply/](scripts/apply/run.sh) | Runs `$apply` with clinical-reasoning 4.16.0 (Java 17+, Maven) |
+| [scripts/apply/](scripts/apply/run.sh) | Runs `$apply` with clinical-reasoning 4.18.0 (Java 17+, Maven) |
 
 For maintainers: `scripts/fetch-sources.sh` (Windows: `scripts/fetch-sources.ps1`) caches the clinical-reasoning clone,
 `scripts/lint_skill_pd.py` checks citations, and `scripts/check_release.py` reports which citations a new

@@ -1,7 +1,7 @@
 # Test Cases in VS Code
 
-Baseline: vscode-cql 1.0.0 with cql-language-server 5.0.0; fqm-execution 1.8.6 (MADiE's engine); cql-mcp 0.1.0-rc.2 (its run records); MADiE `develop` as of 2026-11-14. Untagged statements hold at these versions only.
-Sources: VSCQL-855eac7, CQLLS-68e601f, FQM-8f1038a, MEASURE-18c8d4d, CQLTESTS-5747d2b, CQLMCP-a2895f0
+Baseline: vscode-cql 1.1.0 (a pre-release; the stable release is 1.0.0) with cql-language-server 5.2.0; fqm-execution 1.8.6 (MADiE's engine); cql-mcp 0.1.0-rc.3 (a pre-release; its run records); MADiE `develop` as of 2026-11-14. Untagged statements hold at these versions only.
+Sources: VSCQL-8053226, CQLLS-b8f4b05, FQM-8f1038a, MEASURE-18c8d4d, CQLTESTS-5747d2b, CQLMCP-5998b20
 
 How to work on MADiE test cases in VS Code with the CQL extension (`cqframework.cql`), in both
 directions:
@@ -22,18 +22,19 @@ skill. The scripts here are in `scripts/`; run them from the project root.
 | Expected values | a MeasureReport in the Bundle | a `MeasureReport-<id>.json` file in the test case folder |
 
 - **The extension ignores Bundles** in a test case folder: it reads files of the resource type it's
-  retrieving and skips the rest [src: CQLLS-68e601f ls/server/…/repository/ig/standard/IgStandardRepository.kt:310-330].
+  retrieving and skips the rest [src: CQLLS-b8f4b05 ls/server/…/repository/ig/standard/IgStandardRepository.kt:310-330].
   So an exported test case has to be split into one file per resource.
 - **Test cases are folders** under every folder named after the library (the `.cql` file name) in
   `input/tests`; files beside them, and a sub-folder named `shared`, aren't test cases
-  [src: VSCQL-855eac7 src/model/testCase.ts:25-51]. The folder name is the patient id, so it should equal
+  [src: VSCQL-8053226 src/model/testCase.ts:25-51]. The folder name is the patient id, so it should equal
   the Patient's `id`.
 - **The MeasureReport file is harmless to the run** (nothing retrieves MeasureReport) and the extension
   reads it: a file whose name starts with `MeasureReport` gives the case's expected populations and
-  description [src: VSCQL-855eac7 src/model/testCase.ts:72-101]. The extension reads the description only
-  under the CQFM URL, `cqfm-testCaseDescription` [src: VSCQL-855eac7 src/model/testCase.ts:113-123], while
-  MADiE exports it under the CQM URL; `madie_to_vscode.py` adds the CQFM extension. Extension 1.0.0
-  doesn't compare the expected values with the results; `check_results.py` does.
+  description [src: VSCQL-8053226 src/model/testCase.ts:72-101]. Extension 1.1.0 reads the description
+  from MADiE's CQM URL, `cqm-testCaseDescription`, or else the CQFM one
+  [src: VSCQL-8053226 src/model/testCase.ts:113-138]; the stable 1.0.0 reads only the CQFM URL, so
+  `madie_to_vscode.py` adds the CQFM extension. Neither version compares the expected values with the
+  results; `check_results.py` does.
 
 ## From MADiE to VS Code
 
@@ -82,11 +83,11 @@ skill. The scripts here are in `scripts/`; run them from the project root.
 
 Execute CQL writes each top-level definition's value per test case. With the `individual` result
 format each case gets `input/tests/results/<Library>/TestCaseResult-<case>.json`, with its results, any
-errors, and the parameters used and where they came from [src: VSCQL-855eac7 src/commands/execute-cql-file.ts:361-419];
+errors, and the parameters used and where they came from [src: VSCQL-8053226 src/commands/execute-cql-file.ts:374-432];
 the default `flat` format puts every case's `name=value` lines in one log
-[src: VSCQL-855eac7 src/commands/execute-cql-file.ts:345-359]. Values are formatted by the language
+[src: VSCQL-8053226 src/commands/execute-cql-file.ts:358-372]. Values are formatted by the language
 server: `true`, `false`, `null`, a resource as `Encounter(id=enc-1)`, and a list in brackets
-[src: CQLLS-68e601f ls/server/…/command/CqlEvaluator.kt:345-372].
+[src: CQLLS-b8f4b05 ls/server/…/command/CqlEvaluator.kt:345-372].
 
 ```bash
 python3 scripts/check_results.py input/tests/ExampleFollowUp input/tests/results/ExampleFollowUp \
@@ -95,9 +96,10 @@ python3 scripts/check_results.py input/tests/ExampleFollowUp input/tests/results
 
 The results can also be a **cql-mcp run**, from its `cql_test_run_suite` tool, which runs the same
 language server without VS Code. cql-mcp saves each run as `<timestamp>-<hash8>.json` in
-`<workspace>/.cql-debug/test-runs/` and points `latest-<suite>.json` at the newest
-[src: CQLMCP-a2895f0 src/workspace/paths.ts:24-26] [src: CQLMCP-a2895f0 src/workspace/paths.ts:60-72]
-[src: CQLMCP-a2895f0 src/testPipeline/resultStore.ts:56-84]; pass either file:
+`<workspace>/.cql-debug/test-runs/` and points `latest-<suite>.json` at the newest (by its hash and,
+from 0.1.0-rc.3, its timestamp)
+[src: CQLMCP-5998b20 src/workspace/paths.ts:24-26] [src: CQLMCP-5998b20 src/workspace/paths.ts:60-72]
+[src: CQLMCP-5998b20 src/testPipeline/resultStore.ts:55-90]; pass either file:
 
 ```bash
 python3 scripts/check_results.py input/tests/ExampleFollowUp .cql-debug/test-runs/latest-ExampleFollowUp.json \
@@ -105,10 +107,12 @@ python3 scripts/check_results.py input/tests/ExampleFollowUp .cql-debug/test-run
 ```
 
 A run's `hash` covers the suite, the CQL file, the library name and version, the parameters and the
-patient ids, not the data or the results [src: CQLMCP-a2895f0 src/testPipeline/suiteRunner.ts:387-395],
-so a re-run on the same cases saves a new file with the same hash, and cql-mcp's own lookup by hash
-returns whichever exact match it lists first [src: CQLMCP-a2895f0 src/testPipeline/resultStore.ts:204-210].
-`check_results.py` (through `cql_mcp_runs.py`) resolves a pointer to the newest run with its hash.
+patient ids, not the data or the results [src: CQLMCP-5998b20 src/testPipeline/suiteRunner.ts:387-395],
+so a re-run on the same cases saves a new file with the same hash; cql-mcp's own lookup by hash
+returns the newest of them [src: CQLMCP-5998b20 src/testPipeline/resultStore.ts:227-236].
+`check_results.py` (through `cql_mcp_runs.py`) resolves a pointer to the run with its hash and
+timestamp, or, for a pointer from 0.1.0-rc.2 or earlier, which has no timestamp, to the newest run with
+its hash.
 A case's `status` in the run only says whether it errored; the expected values are what this script
 compares.
 

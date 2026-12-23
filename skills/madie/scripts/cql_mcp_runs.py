@@ -6,7 +6,7 @@ SHARED_FILES in scripts/validate_skills.py, so the copies must stay identical).
 cql-mcp keeps its runs in `<workspace>/.cql-debug/test-runs/`:
 
     <timestamp>-<hash8>.json   one run record per run
-    latest-<suite>.json        {"hash": "<64 hex>"}, the suite's most recent run
+    latest-<suite>.json        {"hash": "<64 hex>", "timestamp": "..."}, the suite's most recent run
     previous-<suite>.json      the run before that
 
 A run record has `hash`, `timestamp`, `suiteName` and `cases`; each case has `patientId` (the test
@@ -15,7 +15,9 @@ Execute CQL formats them) and `errors`.
 
 The hash covers the suite, the CQL file, the library name and version, the parameters and the
 patient ids, not the data or the results, so re-running a suite on the same cases gives a new run
-record with the same hash. A pointer is therefore resolved to the newest run record with that hash.
+record with the same hash. From cql-mcp 0.1.0-rc.3 a pointer also holds the run's `timestamp`, and is
+resolved to the run record with that hash and timestamp. A pointer with no `timestamp` (written by
+0.1.0-rc.2 or earlier) is resolved to the newest run record with its hash.
 """
 from __future__ import annotations
 
@@ -38,7 +40,8 @@ def is_pointer(path: Path) -> bool:
 
 def load_run(path: Path) -> dict:
     """The run record at `path`: a run record file, or a `latest-`/`previous-` pointer, which is
-    resolved to the newest run record in the same folder with the pointer's hash."""
+    resolved to the run record in the same folder with the pointer's hash and timestamp, or with no
+    timestamp in the pointer, to the newest run record with its hash."""
     path = Path(path)
     data = json.loads(path.read_text(encoding="utf-8"))
     if not is_pointer(path):
@@ -48,6 +51,7 @@ def load_run(path: Path) -> dict:
     want = str(data.get("hash", "")).lower()
     if not re.fullmatch(r"[0-9a-f]{64}", want):
         raise ValueError(f"{path}: not a cql-mcp run pointer (no 64-digit 'hash')")
+    want_time = _timestamp_key(str(data["timestamp"])) if data.get("timestamp") else None
     candidates = []
     for f in path.parent.iterdir():
         m = RUN_FILE_RE.match(f.name)
@@ -56,6 +60,11 @@ def load_run(path: Path) -> dict:
         run = json.loads(f.read_text(encoding="utf-8"))
         if str(run.get("hash", "")).lower() == want:
             candidates.append((_timestamp_key(str(run.get("timestamp", m.group(1)))), f.name, run))
+    if want_time is not None:
+        candidates = [c for c in candidates if c[0] == want_time]
+        if not candidates:
+            raise ValueError(f"{path}: no run record in {path.parent} has hash {want[:8]} "
+                             f"and timestamp {data['timestamp']}")
     if not candidates:
         raise ValueError(f"{path}: no run record in {path.parent} has hash {want[:8]}")
     return max(candidates, key=lambda c: (c[0], c[1]))[2]

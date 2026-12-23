@@ -25,9 +25,9 @@ $CacheDir = if ($env:VSCQL_SKILL_CACHE) { $env:VSCQL_SKILL_CACHE } else { Join-P
 
 # id | owner/repo | ref | cache name
 $Repos = @(
-    'VSCQL-1.0.0|cqframework/vscode-cql|v1.0.0|vscode-cql'
-    'CQLLS-5.0.0|cqframework/cql-language-server|v5.0.0|cql-language-server'
-    'WIKI-030e98c|cqframework/vscode-cql.wiki|030e98c76e8452e67f99d9507768fb2eb4814e2e|vscode-cql.wiki'
+    'VSCQL-1.1.0|cqframework/vscode-cql|v1.1.0|vscode-cql'
+    'CQLLS-5.2.0|cqframework/cql-language-server|v5.2.0|cql-language-server'
+    'WIKI-926c7d7|cqframework/vscode-cql.wiki|926c7d78c00c4756c6035b319ad723893682c2b1|vscode-cql.wiki'
 )
 
 # Run git; fail if it exits non-zero. The local 'Continue' stops Windows PowerShell 5.1 from
