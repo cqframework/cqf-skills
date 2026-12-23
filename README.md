@@ -76,7 +76,7 @@ Skills that build a local knowledge base ship a PowerShell script beside each ba
 powershell -ExecutionPolicy Bypass -File skills\cpg\scripts\build-kb.ps1
 ```
 
-They need Python 3: they use `PYTHON` if it is set, then `py -3`, `python` and `python3`, and they skip the Microsoft Store `python` placeholder. Where a skill tells you to run `python3 scripts/...`, run `py -3 scripts/...` instead. Downloads use the Windows proxy settings, or `HTTPS_PROXY` if it is set.
+They need Python 3: they use `PYTHON` if it is set, then `py -3`, `python` and `python3`, and they skip any that does not run Python 3 (including the Microsoft Store `python` placeholder). Where a skill tells you to run `python3 scripts/...`, run `py -3 scripts/...` instead. Downloads use the Windows proxy settings, or `HTTPS_PROXY` if it is set.
 
 ### Claude.ai and the Claude API
 

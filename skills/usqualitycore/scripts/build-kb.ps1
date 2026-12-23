@@ -233,8 +233,8 @@ function Expand-TgzDotNet {
     }
 }
 
-# Find a working Python 3: $env:PYTHON if set, else py -3, python, python3. Commands under
-# \WindowsApps\ (the Microsoft Store placeholder) and commands that fail --version are rejected.
+# Find a working Python 3: $env:PYTHON if set, else py -3, python, python3. Commands that fail --version are rejected,
+# which also skips the Microsoft Store placeholder (it exits 9009 and prints "Python was not found").
 # Returns an object with Exe (full path) and Args (arguments that go before the script).
 function Find-Python {
     $candidates = @()
@@ -254,18 +254,17 @@ function Find-Python {
         if ($found) { return $found }
     }
     if ($env:PYTHON) {
-        throw "PYTHON is set to '$($env:PYTHON)', which isn't a working Python 3."
+        throw "PYTHON is set to '$($env:PYTHON)', which wasn't found or didn't run as Python 3 (--version failed)."
     }
     throw ('Python 3 was not found. Install it from https://www.python.org/downloads/ (on Windows ' +
         'this includes the py launcher), or set PYTHON to its path. The Microsoft Store "python" ' +
-        'placeholder under \WindowsApps\ is not used.')
+        'placeholder is skipped because it does not run.')
 }
 
 function Test-Python([string]$Name, [string[]]$PrefixArgs) {
     $cmd = Get-Command -Name $Name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $cmd) { return $null }
     $path = $cmd.Path
-    if ($path -match '\\WindowsApps\\') { return $null }
     $ErrorActionPreference = 'Continue'
     try {
         $version = (& $path @PrefixArgs --version 2>&1 | Out-String)
