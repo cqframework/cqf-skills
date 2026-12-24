@@ -6,8 +6,9 @@ copy the same way, which also catches the copies drifting apart:
 
 * Expand-TgzDotNet (the fallback extractor used when tar.exe is missing) refuses unsafe archive entries
   and writes nothing outside the destination.
-* Find-Python / Test-Python accept a working Python even when its path contains "WindowsApps", and reject
-  one that fails --version (the Microsoft Store placeholder exits 9009).
+* Find-Python / Test-Python accept a working Python even when its path contains "WindowsApps", reject
+  one that fails --version (the Microsoft Store placeholder exits 9009), and keep looking past a failing
+  match to a working one later on PATH.
 
 Runs every test under `pwsh` (PowerShell 7+) and, on Windows, also under Windows PowerShell 5.1 (`powershell.exe`).
 Skipped only when no PowerShell is found. Runs on macOS, Linux and Windows.
@@ -194,6 +195,17 @@ def test_python_under_windowsapps_is_accepted_from_path(tmp_path, script):
     # python3 and py are not on this PATH, so only the fake can match.
     r = run_driver(tmp_path, script, "python", env={"PYTHON": "", "PATH": str(tmp_path / "WindowsApps")})
     assert r.returncode == 0 and r.stdout.startswith("FOUND"), r.stdout + r.stderr
+
+
+@pytest.mark.skipif(os.name == "nt", reason="PATH lookup of the fake needs a .cmd and System32 on PATH")
+@pytest.mark.parametrize("script", PYTHON_SCRIPTS, ids=script_id)
+def test_working_python_after_placeholder_on_path_is_found(tmp_path, script):
+    # The Store placeholder comes first on PATH; a real Python 3 with the same name comes after it.
+    fake_python(tmp_path / "WindowsApps", "Python was not found; run without arguments", 9009)
+    real = fake_python(tmp_path / "Python" / "bin", "Python 3.14.7", 0)
+    path = os.pathsep.join([str(tmp_path / "WindowsApps"), str(tmp_path / "Python" / "bin")])
+    r = run_driver(tmp_path, script, "python", env={"PYTHON": "", "PATH": path})
+    assert r.returncode == 0 and r.stdout.strip() == f"FOUND {real}", r.stdout + r.stderr
 
 
 @pytest.mark.parametrize("script", PYTHON_SCRIPTS, ids=script_id)

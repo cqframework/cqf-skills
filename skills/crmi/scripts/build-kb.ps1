@@ -290,18 +290,19 @@ function Find-Python {
         'placeholder is skipped because it does not run.')
 }
 
+# Tries every match on PATH, not just the first, so a Store placeholder ahead of a real Python doesn't hide it.
 function Test-Python([string]$Name, [string[]]$PrefixArgs) {
-    $cmd = Get-Command -Name $Name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    if (-not $cmd) { return $null }
-    $path = $cmd.Path
     $ErrorActionPreference = 'Continue'
-    try {
-        $version = (& $path @PrefixArgs --version 2>&1 | Out-String)
-        if ($LASTEXITCODE -ne 0 -or $version -notmatch 'Python 3\.') { return $null }
-    } catch {
-        return $null
+    foreach ($cmd in @(Get-Command -Name $Name -CommandType Application -All -ErrorAction SilentlyContinue)) {
+        $path = $cmd.Path
+        try {
+            $version = (& $path @PrefixArgs --version 2>&1 | Out-String)
+            if ($LASTEXITCODE -eq 0 -and $version -match 'Python 3\.') {
+                return [pscustomobject]@{ Exe = $path; Args = @($PrefixArgs) }
+            }
+        } catch { }
     }
-    return [pscustomobject]@{ Exe = $path; Args = @($PrefixArgs) }
+    return $null
 }
 
 # Run a Python script with PYTHONUTF8=1. With StdoutFile, stdout goes to that file (like > FILE).
