@@ -65,6 +65,8 @@ python3 scripts/new_test_case.py input/tests/MyMeasure 03-Numerator-Met "Descrip
 python3 scripts/vscode_to_madie.py input/tests/MyMeasure -o MyMeasure-tests.zip
 ```
 
+On Windows, run `py -3` (or `python`) in place of `python3`.
+
 - The VS Code extension ignores Bundles, so each case is one file per resource; the MeasureReport file
   carries the expected values. Set the measurement period in `config.jsonc` (MADiE uses the measure's
   setting, not the CQL default) and provide the value sets in `input/vocabulary`.

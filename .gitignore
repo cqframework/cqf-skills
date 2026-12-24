@@ -7,13 +7,13 @@ __pycache__/
 .DS_Store
 *.swp
 
-# cql: the CQL spec copy is built locally by skills/cql/scripts/fetch-spec.sh.
+# cql: the CQL spec copy is built locally by skills/cql/scripts/fetch-spec.sh (or .ps1).
 # HL7 spec text is not redistributed in this repository.
 skills/cql/resources/spec/*
 !skills/cql/resources/spec/README.md
 
 # crmi, cpg, fhir-extensions: the profile KB is built locally by each skill's
-# scripts/build-kb.sh from pinned FHIR packages.
+# scripts/build-kb.sh (or .ps1) from pinned FHIR packages.
 skills/crmi/resources/profiles/
 skills/cpg/resources/profiles/
 skills/fhir-extensions/resources/profiles/
@@ -22,6 +22,6 @@ skills/uscore/resources/profiles/
 skills/usqualitycore/resources/profiles/
 
 # ig-publisher: local copies of the tools IG, templates, publisher docs and sample IG are
-# built by skills/ig-publisher/scripts/fetch-sources.sh from pinned locators.
+# built by skills/ig-publisher/scripts/fetch-sources.sh (or .ps1) from pinned locators.
 skills/ig-publisher/resources/sources/*
 !skills/ig-publisher/resources/sources/README.md
