@@ -40,6 +40,9 @@ Where to write the results file. Default: $env:TEMP\cqf-skills-smoke-<yyyyMMdd-H
 .PARAMETER IncludeBuildKb
 Also run the build-kb checks (downloads the CPG and extensions packages).
 
+.PARAMETER SkipUnitTests
+Don't run the pytest suite (section 2), for callers that already ran it, such as CI. Adds no summary row.
+
 .PARAMETER TimeoutMinutes
 Per-command time limit (default 30; the first run.ps1 call downloads dependencies).
 
@@ -52,6 +55,7 @@ pwsh -File evals\powershell-scripts\windows-smoke.ps1 -OutFile C:\temp\smoke.md 
 param(
     [string]$OutFile,
     [switch]$IncludeBuildKb,
+    [switch]$SkipUnitTests,
     [int]$TimeoutMinutes = 30
 )
 Set-StrictMode -Version Latest
@@ -313,6 +317,7 @@ Add-Out ('- results file: ' + $OutFile)
 Add-Out ('- temp folder (drivers, argument files, raw route output): ' + $Work)
 Add-Out ('- run by: PowerShell ' + $PSVersionTable.PSVersion + ' (' + $(if ($PSVersionTable.ContainsKey('PSEdition')) { $PSVersionTable.PSEdition } else { 'Desktop' }) + ')')
 Add-Out ('- IncludeBuildKb: ' + [bool]$IncludeBuildKb)
+Add-Out ('- SkipUnitTests: ' + [bool]$SkipUnitTests)
 
 Add-Heading '1. Environment'
 
@@ -383,7 +388,9 @@ foreach ($n in @('python', 'python3', 'java')) {
 # ---------------------------------------------------------------- 2. unit tests
 
 Add-Heading '2. Unit tests (pytest, evals/powershell-scripts)'
-if (-not $Python) {
+if ($SkipUnitTests) {
+    Add-Out 'Not run: -SkipUnitTests was given (the caller runs the suite itself).'
+} elseif (-not $Python) {
     Add-Result 'unit' 'pytest evals/powershell-scripts' 'SKIP' 'no Python 3 found (set $env:PYTHON or install Python 3)'
     Add-Out 'SKIP: no Python 3 found.'
 } else {

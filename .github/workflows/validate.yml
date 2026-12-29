@@ -42,7 +42,7 @@ jobs:
         run: python -m pytest -q -p no:cacheprovider evals/powershell-scripts
       - name: Windows smoke test
         shell: cmd
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File evals\powershell-scripts\windows-smoke.ps1 -OutFile "%RUNNER_TEMP%\windows-smoke.md"
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File evals\powershell-scripts\windows-smoke.ps1 -SkipUnitTests -OutFile "%RUNNER_TEMP%\windows-smoke.md"
       - name: Upload smoke test results
         if: always()
         uses: actions/upload-artifact@v4
