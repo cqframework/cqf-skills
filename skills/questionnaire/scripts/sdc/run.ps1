@@ -87,6 +87,8 @@ function Invoke-NativeExact([string]$FilePath, [string[]]$ArgumentList) {
     $psi.FileName = $cmd.Path
     $psi.Arguments = $quoted -join ' '
     $psi.UseShellExecute = $false
+    # Set-Location changes $PWD, not the process directory; start the child where the shell is, as & does.
+    $psi.WorkingDirectory = (Get-Location -PSProvider FileSystem).ProviderPath
     $proc = [System.Diagnostics.Process]::Start($psi)
     $proc.WaitForExit()
     $code = $proc.ExitCode

@@ -90,7 +90,7 @@ try {
     if ($Case -eq 'extract') {
         Expand-TgzDotNet -Archive $Arg1 -Destination $Arg2 -StripComponents 1
     } elseif ($Case -eq 'quote' -or $Case -eq 'exact') {
-        # Arg1 is a JSON file: {"items": [...], "exe": "...", "legacy": true|false}. A file, because empty and
+        # Arg1 is a JSON file: {"items": [...], "exe": "...", "legacy": true|false, "cwd": "..."}. A file, because empty and
         # quoted arguments cannot survive this driver's own command line under Windows PowerShell 5.1.
         $cfg = Get-Content -Raw -LiteralPath $Arg1 -Encoding UTF8 | ConvertFrom-Json
         $items = [string[]]@($cfg.items)
@@ -99,6 +99,7 @@ try {
             Write-Output ('JSON ' + (ConvertTo-Json -Compress -InputObject $out))
         } else {
             if ($cfg.legacy) { $PSNativeCommandArgumentPassing = 'Legacy' }
+            if ($cfg.cwd) { Set-Location -LiteralPath $cfg.cwd }
             Invoke-NativeExact $cfg.exe $items
         }
     } else {
@@ -350,7 +351,23 @@ def test_invoke_native_exact_passes_arguments_unchanged(tmp_path, script, legacy
     assert json_line(r.stdout) == INPUTS
 
 
+@pytest.mark.parametrize("legacy", [False, True], ids=["default", "legacy"])
+@pytest.mark.parametrize("script", RUN_SCRIPTS, ids=script_id)
+def test_invoke_native_exact_uses_powershell_location(tmp_path, script, legacy):
+    # Set-Location changes $PWD but not the process directory; the child must still start in $PWD.
+    target = tmp_path / "elsewhere"
+    target.mkdir()
+    code = "import os;print(os.getcwd())"
+    cfg = {"items": ["-c", code], "exe": sys.executable, "legacy": legacy, "cwd": str(target)}
+    r = run_json_driver(tmp_path, script, "exact", cfg)
+    assert r.returncode == 0, r.stdout + r.stderr
+    lines = [ln for ln in r.stdout.splitlines() if ln.strip()]
+    assert os.path.samefile(lines[-1], target), r.stdout
+
+
 @pytest.mark.parametrize("script", RUN_SCRIPTS, ids=script_id)
 def test_invoke_native_exact_fails_on_nonzero_exit(tmp_path, script):
-    r = run_json_driver(tmp_path, script, "exact", {"items": ["-c", "import sys;sys.exit(3)"], "exe": sys.executable, "legacy": True})
-    assert r.returncode == 3 and "failed with exit code 3" in r.stdout, r.stdout + r.stderr
+    # The child exits 7; the driver reports a throw with its own exit code 3, so the two cannot be confused.
+    r = run_json_driver(tmp_path, script, "exact", {"items": ["-c", "import sys;sys.exit(7)"], "exe": sys.executable, "legacy": True})
+    assert r.returncode == 3, r.stdout + r.stderr
+    assert "THREW" in r.stdout and "failed with exit code 7" in r.stdout, r.stdout + r.stderr

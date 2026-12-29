@@ -116,6 +116,9 @@ All notable changes to this project are documented here. The format is based on
   - The affected `SKILL.md` files and the README give the Windows command beside the bash one, and
     say to use `py -3` for `python3` on Windows. The README has a Windows note under Installation.
   - `.gitattributes` checks out `.sh` and `.ps1` files with LF line endings.
+  - CI: a `powershell-windows` job runs `evals/powershell-scripts` on Windows under Windows
+    PowerShell 5.1 and PowerShell 7, then `evals/powershell-scripts/windows-smoke.ps1`, which runs
+    `run.ps1` end to end and uploads its results file.
 
 - `library-reference` skill (`cql` plugin): generates a Library and Declaration Reference page for the
   CQL libraries of a FHIR content IG (shared and test library indexes, and an alphabetical index of

@@ -71,7 +71,7 @@ Plugins maintained elsewhere aren't under `skills/`. For `cql-mcp`, set up the s
 
 ### Windows
 
-Each skill shell script that has a PowerShell copy beside it with the same base name runs without Git Bash. The PowerShell copies produce the same files as the bash scripts and run in Windows PowerShell 5.1 or PowerShell 7+:
+These skill scripts have a PowerShell copy beside the bash script, with the same base name, so Git Bash isn't needed. The copies produce the same files as the bash scripts and run in Windows PowerShell 5.1 or PowerShell 7+:
 
 - `scripts/build-kb.ps1`: `cpg`, `crmi`, `cql-ig`, `fhir-extensions`, `uscore`, `usqualitycore`
 - `scripts/fetch-spec.ps1`: `cql`
@@ -79,13 +79,13 @@ Each skill shell script that has a PowerShell copy beside it with the same base 
 - `scripts/apply/run.ps1`: `plan-definition`
 - `scripts/sdc/run.ps1`: `questionnaire`
 
-`run.ps1` passes its arguments to Java unchanged, as `run.sh` does, in both Windows PowerShell 5.1 and PowerShell 7. In a Windows PowerShell 5.1 window, call it as `& .\skills\plan-definition\scripts\apply\run.ps1 …` rather than through `powershell -File` when an argument contains `"` or is empty: 5.1 changes such arguments when it starts another `powershell.exe`. Run a script like this:
+`run.ps1` passes its arguments to Java unchanged, as `run.sh` does, in both Windows PowerShell 5.1 and PowerShell 7. In a Windows PowerShell 5.1 window, run `Set-ExecutionPolicy -Scope Process Bypass` first (it affects only that window), then call it as `& .\skills\plan-definition\scripts\apply\run.ps1 …` rather than through `powershell -File` when an argument contains `"` or is empty: 5.1 changes such arguments when it starts another `powershell.exe`. Run a script like this:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File skills\cpg\scripts\build-kb.ps1
 ```
 
-They need Python 3: they use `PYTHON` if it is set, then `py -3`, `python` and `python3`, and they skip any that does not run Python 3 (including the Microsoft Store `python` placeholder). Where a skill tells you to run `python3 scripts/...`, run `py -3 scripts/...` instead. Downloads use the Windows proxy settings, or `HTTPS_PROXY` if it is set.
+`build-kb.ps1` and `fetch-spec.ps1` need Python 3: they use `PYTHON` if it is set, then `py -3`, `python` and `python3`, and they skip any that does not run Python 3 (including the Microsoft Store `python` placeholder). Where a skill tells you to run `python3 scripts/...`, run `py -3 scripts/...` instead. `fetch-sources.ps1` needs `git` on PATH, and `run.ps1` needs Java 17+ (`java` and `javac`) and Maven (`mvn`). Downloads use the Windows proxy settings, or `HTTPS_PROXY` if it is set.
 
 ### Claude.ai and the Claude API
 

@@ -282,8 +282,10 @@ function Find-Python {
     $py = Find-Exe 'py'
     if ($py) { $cands += , @{ How = 'py -3'; Exe = $py; Prefix = @('-3') } }
     foreach ($n in @('python', 'python3')) {
-        $e = Find-Exe $n
-        if ($e) { $cands += , @{ How = $n; Exe = $e; Prefix = @() } }
+        # Every match, in PATH order: the Microsoft Store placeholder (WindowsApps) may come first and exit 9009.
+        foreach ($c in @(Get-Command -Name $n -All -CommandType Application -ErrorAction SilentlyContinue)) {
+            if ($c.Source) { $cands += , @{ How = $n; Exe = $c.Source; Prefix = @() } }
+        }
     }
     foreach ($c in $cands) {
         $q = Invoke-Quick $c.Exe ($c.Prefix + @('--version'))
@@ -419,8 +421,9 @@ if (-not $Mvn) { $missing += 'mvn' }
 
 $DriverPath = Join-Path $Work 'driver.ps1'
 $driverText = @'
-param([string]$Run, [string]$ArgsJson, [string]$Mode)
+param([string]$Run, [string]$ArgsJson, [string]$Mode, [string]$Location)
 $ErrorActionPreference = 'Stop'
+if ($Location) { Set-Location -LiteralPath $Location }
 if ($Mode -eq 'legacy') { $PSNativeCommandArgumentPassing = 'Legacy' }
 $j = [IO.File]::ReadAllText($ArgsJson) | ConvertFrom-Json
 if ($null -eq $j) { $argList = [string[]]@() } else { $argList = [string[]]@($j) }
@@ -429,6 +432,7 @@ exit $LASTEXITCODE
 '@
 [IO.File]::WriteAllText($DriverPath, $driverText, $Utf8)
 
+$script:RefOut = @{}
 $script:RouteNames = @{
     a = 'a: Windows PowerShell 5.1 in-session'
     b = 'b: pwsh in-session'
@@ -438,27 +442,32 @@ $script:RouteNames = @{
 }
 
 # Returns the capture for one route, or $null when the route is unavailable.
-function Invoke-Route([string]$Route, [string]$RunPs1, [string]$RunSh, [string[]]$ArgList, [string]$Tag) {
+# Location, when given, makes the argument list relative: the process starts in the temp work folder, the driver
+# Set-Locations to Location before calling run.ps1 (so only $PWD points at it), and run.sh starts there directly.
+# Route d is skipped for that case.
+function Invoke-Route([string]$Route, [string]$RunPs1, [string]$RunSh, [string[]]$ArgList, [string]$Tag, [string]$Location = '') {
     $argsJson = Join-Path $Work ($Tag + '.args.json')
     [IO.File]::WriteAllText($argsJson, (ConvertTo-Json -InputObject ([string[]]$ArgList) -Compress), $Utf8)
+    $locArgs = @(); $workDir = $Root
+    if ($Location) { $locArgs = @('-Location', $Location); $workDir = $Work }
     switch ($Route) {
         'a' {
             if (-not $Ps51) { return $null }
-            $cl = Join-WindowsArguments @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $DriverPath, '-Run', $RunPs1, '-ArgsJson', $argsJson, '-Mode', 'standard')
-            return Invoke-Captured -File $Ps51 -CommandLine $cl
+            $cl = Join-WindowsArguments (@('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $DriverPath, '-Run', $RunPs1, '-ArgsJson', $argsJson, '-Mode', 'standard') + $locArgs)
+            return Invoke-Captured -File $Ps51 -CommandLine $cl -WorkDir $workDir
         }
         'b' {
             if (-not $Pwsh) { return $null }
-            $cl = Join-WindowsArguments @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $DriverPath, '-Run', $RunPs1, '-ArgsJson', $argsJson, '-Mode', 'standard')
-            return Invoke-Captured -File $Pwsh -CommandLine $cl
+            $cl = Join-WindowsArguments (@('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $DriverPath, '-Run', $RunPs1, '-ArgsJson', $argsJson, '-Mode', 'standard') + $locArgs)
+            return Invoke-Captured -File $Pwsh -CommandLine $cl -WorkDir $workDir
         }
         'c' {
             if (-not $Pwsh) { return $null }
-            $cl = Join-WindowsArguments @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $DriverPath, '-Run', $RunPs1, '-ArgsJson', $argsJson, '-Mode', 'legacy')
-            return Invoke-Captured -File $Pwsh -CommandLine $cl
+            $cl = Join-WindowsArguments (@('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $DriverPath, '-Run', $RunPs1, '-ArgsJson', $argsJson, '-Mode', 'legacy') + $locArgs)
+            return Invoke-Captured -File $Pwsh -CommandLine $cl -WorkDir $workDir
         }
         'd' {
-            if (-not $script:OnWindows -or -not $Ps51) { return $null }
+            if (-not $script:OnWindows -or -not $Ps51 -or $Location) { return $null }
             $inner = Join-WindowsArguments (@($Ps51, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $RunPs1) + $ArgList)
             $cmdExe = Join-Path $env:SystemRoot 'System32\cmd.exe'
             # /s strips the outer quotes and uses the rest as typed
@@ -469,7 +478,7 @@ function Invoke-Route([string]$Route, [string]$RunPs1, [string]$RunSh, [string[]
             $shArgs = @()
             foreach ($a in $ArgList) { $shArgs += $a }
             $cl = Join-WindowsArguments (@(($RunSh -replace '\\', '/')) + $shArgs)
-            return Invoke-Captured -File $Bash -CommandLine $cl
+            return Invoke-Captured -File $Bash -CommandLine $cl -WorkDir $Root
         }
     }
     return $null
@@ -507,6 +516,9 @@ function Get-DiffText([string]$Expected, [string]$Actual) {
 function Invoke-Scenario {
     param($Skill, $Scenario)
     $project = $Skill.Project
+    $relProp = $Scenario.PSObject.Properties['RelProject']
+    $location = ''
+    if ($relProp) { $project = $relProp.Value; $location = $Root }
     $argList = @($project) + $Scenario.Args
     $title = $Skill.Name + ' / ' + $Scenario.Name
     $tag = $Skill.Name + '-' + $Scenario.Name
@@ -519,11 +531,14 @@ function Invoke-Scenario {
     } else {
         Add-Out 'Expected: exit 0 and identical stdout on every in-session route (and run.sh).'
     }
+    if ($location) {
+        Add-Out ('Relative project path: each process starts in the temp work folder and the driver Set-Locations to the repo root first; run.sh starts in the repo root. Route d is skipped. Counted (not informational).')
+    }
     Add-Out ''
 
     $caps = @{}
     foreach ($route in @('a', 'b', 'c', 'd', 'e')) {
-        $cap = Invoke-Route $route $Skill.RunPs1 $Skill.RunSh $argList ($tag + '-' + $route)
+        $cap = Invoke-Route $route $Skill.RunPs1 $Skill.RunSh $argList ($tag + '-' + $route) $location
         if ($null -eq $cap) {
             Add-Out ('#### Route ' + $script:RouteNames[$route] + ': SKIP (not available here)')
             Add-Out ''
@@ -542,6 +557,20 @@ function Invoke-Scenario {
     $routeLines = @()
     $refText = $null
     if ($refRoute) { $refText = (ConvertTo-Normalized $caps[$refRoute].Stdout) }
+
+    if ($refRoute -and $Scenario.ExpectLine -eq $null) {
+        $key = $Skill.Name + '|' + $(if ($relProp) { 'relative' } else { 'absolute' })
+        if ($relProp) {
+            # Must equal the absolute-path scenario's output (when that scenario ran in this session).
+            $absKey = $Skill.Name + '|absolute'
+            if ($script:RefOut.ContainsKey($absKey) -and $refText -cne $script:RefOut[$absKey]) {
+                $problems += 'output differs from the absolute-path scenario'
+                $routeLines += '| (comparison) | - | - | FAIL | relative-path output differs from the absolute-path scenario: ' + ((Get-DiffText $script:RefOut[$absKey] $refText) -replace "[\r\n]+", ' / ') + ' |'
+            }
+        } elseif (-not $script:RefOut.ContainsKey($key)) {
+            $script:RefOut[$key] = $refText
+        }
+    }
 
     foreach ($route in $inSession) {
         $cap = $caps[$route]
@@ -638,6 +667,8 @@ $skills += [pscustomobject]@{
     Why = 'fixture evals/plan-definition/reference/tk-01 is missing'
     Scenarios = @(
         [pscustomobject]@{ Name = 'plan-hba1c-follow-up'; Args = @('plan', 'hba1c-follow-up', 'Patient/due'); ExpectLine = $null }
+        [pscustomobject]@{ Name = 'plan-hba1c-follow-up-relative-project'; Args = @('plan', 'hba1c-follow-up', 'Patient/due'); ExpectLine = $null
+            RelProject = 'evals/plan-definition/reference/tk-01' }
         [pscustomobject]@{ Name = 'bad-p-quotes-trailing-backslash'; Args = @('plan', 'hba1c-follow-up', 'Patient/due', '-p', 'say "hi" C:\x\')
             ExpectLine = 'Bad -p argument: ' + $badP + 'say "hi" C:\x\' }
         [pscustomobject]@{ Name = 'bad-p-spaces'; Args = @('plan', 'hba1c-follow-up', 'Patient/due', '-p', 'two  spaces and tab	here')
