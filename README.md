@@ -79,7 +79,7 @@ Each skill shell script that has a PowerShell copy beside it with the same base 
 - `scripts/apply/run.ps1`: `plan-definition`
 - `scripts/sdc/run.ps1`: `questionnaire`
 
-`run.ps1` passes its arguments to Java unchanged, as `run.sh` does, in both Windows PowerShell 5.1 and PowerShell 7. Run a script like this:
+`run.ps1` passes its arguments to Java unchanged, as `run.sh` does, in both Windows PowerShell 5.1 and PowerShell 7. In a Windows PowerShell 5.1 window, call it as `& .\skills\plan-definition\scripts\apply\run.ps1 …` rather than through `powershell -File` when an argument contains `"` or is empty: 5.1 changes such arguments when it starts another `powershell.exe`. Run a script like this:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File skills\cpg\scripts\build-kb.ps1

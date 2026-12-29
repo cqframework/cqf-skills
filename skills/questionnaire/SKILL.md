@@ -140,6 +140,8 @@ scripts/sdc/run.sh <project> generate <StructureDefinition id>
 ```
 
 On Windows, run `powershell -ExecutionPolicy Bypass -File scripts/sdc/run.ps1` with the same arguments.
+In a Windows PowerShell 5.1 window, run `& .\scripts\sdc\run.ps1` instead when an argument contains `"`
+or is empty: 5.1 changes such arguments when it starts another `powershell.exe`.
 
 Each `name=Type/id` becomes a `$populate` `context` parameter. Pass `patient=Patient/<id>` when the
 Questionnaire uses `%patient`. If the output starts with `THROWS` or `INVALID`, the operation failed or

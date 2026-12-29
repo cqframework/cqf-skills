@@ -83,7 +83,9 @@ For another release:
 - **Run it locally:** `scripts/apply/run.sh <project> plan <PlanDefinition id> Patient/<id>`, with
   `-p "As Of=dateTime:2026-12-01"` for each CQL parameter; it filters value set retrieves in memory,
   which the file repository needs ([apply.md](resources/apply.md#running-apply-locally)). On Windows, run
-  `powershell -ExecutionPolicy Bypass -File scripts/apply/run.ps1` with the same arguments.
+  `powershell -ExecutionPolicy Bypass -File scripts/apply/run.ps1` with the same arguments. In a
+  Windows PowerShell 5.1 window, run `& .\scripts\apply\run.ps1` instead when an argument contains `"`
+  or is empty: 5.1 changes such arguments when it starts another `powershell.exe`.
 
 ## Known Gotchas
 
