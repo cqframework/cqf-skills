@@ -26,6 +26,13 @@ def test_pins_match_fetch_script():
     assert f'|cqf.fhir.template|{pins["TPL-CQF"]}|' in fetch
     assert f'|fhir2.base.template|{pins["TPL-BASE2"]}|' in fetch
     assert f'|hl7.fhir.uv.tools|{pins["TOOLS"]}|' in fetch
+    ps1 = (SKILL / "scripts" / "fetch-sources.ps1").read_text(encoding="utf-8")
+    assert f"$IgpubRef = '{pins['IGPUB']}'" in ps1
+    assert f'|HL7/fhir-ig-publisher|{pins["IGPUB"]}|' in ps1
+    assert f'|org.hl7.fhir.core|{pins["CORE"]}|' in ps1.replace("hapifhir/", "")
+    assert f'|cqf.fhir.template|{pins["TPL-CQF"]}|' in ps1
+    assert f'|fhir2.base.template|{pins["TPL-BASE2"]}|' in ps1
+    assert f'|hl7.fhir.uv.tools|{pins["TOOLS"]}|' in ps1
 
 
 def test_version_ordering():

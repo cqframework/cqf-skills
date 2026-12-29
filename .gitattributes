@@ -1,3 +1,7 @@
 * text=auto eol=lf
 *.zip binary
 *.jar binary
+# Shell and PowerShell scripts: LF everywhere. bash needs it, and Windows PowerShell 5.1 and pwsh
+# both read LF scripts. *.ps1 stays ASCII-only, because 5.1 reads a script without a BOM as ANSI.
+*.sh text eol=lf
+*.ps1 text eol=lf

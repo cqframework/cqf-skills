@@ -82,7 +82,11 @@ For another release:
   GuidanceResponse.
 - **Run it locally:** `scripts/apply/run.sh <project> plan <PlanDefinition id> Patient/<id>`, with
   `-p "As Of=dateTime:2026-12-01"` for each CQL parameter; it filters value set retrieves in memory,
-  which the file repository needs ([apply.md](resources/apply.md#running-apply-locally)).
+  which the file repository needs ([apply.md](resources/apply.md#running-apply-locally)). On Windows, run
+  `powershell -ExecutionPolicy Bypass -File scripts/apply/run.ps1` with the same arguments. In a
+  Windows PowerShell 5.1 window, run `Set-ExecutionPolicy -Scope Process Bypass` first (it affects only
+  that window), then `& .\scripts\apply\run.ps1` instead when an argument contains `"` or is empty: 5.1
+  changes such arguments when it starts another `powershell.exe`.
 
 ## Known Gotchas
 
@@ -131,6 +135,6 @@ In the specifications:
 | [resources/probes/2026-11-24/](resources/probes/2026-11-24/RESULTS.md) | The same probes on 4.16.0, and Questionnaire items for action inputs |
 | [scripts/apply/](scripts/apply/run.sh) | Runs `$apply` with clinical-reasoning 4.18.0 (Java 17+, Maven) |
 
-For maintainers: `scripts/fetch-sources.sh` caches the clinical-reasoning clone,
+For maintainers: `scripts/fetch-sources.sh` (Windows: `scripts/fetch-sources.ps1`) caches the clinical-reasoning clone,
 `scripts/lint_skill_pd.py` checks citations, and `scripts/check_release.py` reports which citations a new
 release touches.

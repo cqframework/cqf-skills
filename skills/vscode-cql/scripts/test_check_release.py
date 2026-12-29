@@ -25,6 +25,10 @@ def test_pins_agree_across_the_skill():
     assert f'"VSCQL-{pins["VSCQL"]}|cqframework/vscode-cql|v{pins["VSCQL"]}|' in fetch
     assert f'"CQLLS-{pins["CQLLS"]}|cqframework/cql-language-server|v{pins["CQLLS"]}|' in fetch
     assert f'|cqframework/vscode-cql.wiki|{pins["WIKI"]}|' in fetch
+    ps1 = (SKILL / "scripts" / "fetch-sources.ps1").read_text(encoding="utf-8")
+    assert f"'VSCQL-{pins['VSCQL']}|cqframework/vscode-cql|v{pins['VSCQL']}|" in ps1
+    assert f"'CQLLS-{pins['CQLLS']}|cqframework/cql-language-server|v{pins['CQLLS']}|" in ps1
+    assert f"|cqframework/vscode-cql.wiki|{pins['WIKI']}|" in ps1
     assert G.REF == f"v{pins['VSCQL']}" and G.SOURCE_ID == f"VSCQL-{pins['VSCQL']}"
     # The extension release pins the server version that SOURCES.md records.
     commands = (SKILL / "resources" / "commands.md").read_text(encoding="utf-8")

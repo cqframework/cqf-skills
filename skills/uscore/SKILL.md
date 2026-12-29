@@ -20,8 +20,10 @@ differ. For base FHIR R4 resources, see the `fhir` skill. For the HL7 standard e
 
 ## Knowledge base
 
-Build it once with `bash scripts/build-kb.sh`. It downloads both packages and renders one element
-table per profile and extension into `resources/profiles/6.1.0/` and `resources/profiles/9.0.0/`,
+Build it once with `bash scripts/build-kb.sh` (macOS, Linux, Git Bash) or
+`powershell -ExecutionPolicy Bypass -File scripts/build-kb.ps1` (Windows); either needs Python 3
+(on Windows `py -3` or `python`). It downloads both packages and renders one element table per
+profile and extension into `resources/profiles/6.1.0/` and `resources/profiles/9.0.0/`,
 named by id (for example `us-core-patient.md`). The output is generated and not committed.
 
 - Start with the version's `README.md`. It lists every profile and extension with its base and

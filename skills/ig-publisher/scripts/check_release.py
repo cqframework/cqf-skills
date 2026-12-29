@@ -171,7 +171,7 @@ def render_report(results: list[SourceResult]) -> str:
                 lines.append(f"| {s} | `{c.file}:{c.line}` | `{c.sid} {c.loc}` | {('`' + nl + '`') if nl else ''} |")
             if len(review) > MAX_ROWS:
                 lines += ["", f"…and {len(review) - MAX_ROWS} more; run the script locally for the full list."]
-    lines += ["", "To re-pin: update the pins in `scripts/fetch-sources.sh` and `resources/SOURCES.md`, re-run "
+    lines += ["", "To re-pin: update the pins in `scripts/fetch-sources.sh`, `scripts/fetch-sources.ps1` and `resources/SOURCES.md`, re-run "
               "the fetch script, `gen_ig_parameters.py` and `lint_skill_igpub.py`, re-read every CHANGED "
               "citation, and re-run a probe build if CQL loading, QA or flags changed."]
     return "\n".join(lines) + "\n"

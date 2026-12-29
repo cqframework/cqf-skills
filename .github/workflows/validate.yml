@@ -22,3 +22,31 @@ jobs:
               python -m pytest -q -p no:cacheprovider "$d"
             fi
           done
+
+  # The PowerShell copies of the skill scripts, on Windows: the unit tests run under both
+  # Windows PowerShell 5.1 and PowerShell 7, then the smoke test runs run.ps1 end to end.
+  powershell-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - run: pip install pytest
+      - name: PowerShell script tests (Windows PowerShell 5.1 and PowerShell 7)
+        run: python -m pytest -q -p no:cacheprovider evals/powershell-scripts
+      - name: Windows smoke test
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File evals\powershell-scripts\windows-smoke.ps1 -SkipUnitTests -OutFile "%RUNNER_TEMP%\windows-smoke.md"
+      - name: Upload smoke test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-smoke-results
+          path: ${{ runner.temp }}/windows-smoke.md
+          if-no-files-found: ignore

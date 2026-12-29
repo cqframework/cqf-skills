@@ -175,9 +175,9 @@ def render_report(results: list[SourceResult]) -> str:
             lines.append(f"| {s} | `{c.file}:{c.line}` | `{c.sid} {c.loc}` | {('`' + nl + '`') if nl else ''} |")
         if len(review) > MAX_ROWS:
             lines += ["", f"…and {len(review) - MAX_ROWS} more; run the script locally for the full list."]
-    lines += ["", "To re-pin a source: change its commit in `scripts/fetch-sources.sh`, `resources/SOURCES.md` "
+    lines += ["", "To re-pin a source: change its commit in `scripts/fetch-sources.sh`, `scripts/fetch-sources.ps1`, `resources/SOURCES.md` "
               "(the row, its ID and every citation of it) and `scripts/lint_skill_pd.py`, re-read every "
-              "CHANGED citation, fix moved line numbers, and run `scripts/fetch-sources.sh` and "
+              "CHANGED citation, fix moved line numbers, and run `scripts/fetch-sources.sh` (and `.ps1`) and "
               "`scripts/lint_skill_pd.py`; then update `scripts/apply/pom.xml` and re-run the probes."]
     return "\n".join(lines) + "\n"
 
