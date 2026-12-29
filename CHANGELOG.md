@@ -109,7 +109,9 @@ All notable changes to this project are documented here. The format is based on
   - `cql`: `scripts/fetch-spec.ps1`.
   - `ig-publisher`, `madie`, `plan-definition`, `questionnaire`, `trusted-ig-template`,
     `vscode-cql`: `scripts/fetch-sources.ps1`.
-  - `plan-definition`: `scripts/apply/run.ps1`; `questionnaire`: `scripts/sdc/run.ps1`.
+  - `plan-definition`: `scripts/apply/run.ps1`; `questionnaire`: `scripts/sdc/run.ps1`. They pass
+    arguments to Java unchanged, as `run.sh` does, in Windows PowerShell 5.1 too (embedded `"` and
+    empty arguments included).
   - Each script is a single file, like its bash original, with the helpers it needs inside it.
   - The affected `SKILL.md` files and the README give the Windows command beside the bash one, and
     say to use `py -3` for `python3` on Windows. The README has a Windows note under Installation.

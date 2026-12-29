@@ -17,7 +17,8 @@ Value set retrieves are filtered in memory, which the file repository needs (see
 
 Needs Java 17+ (java and javac) and Maven (mvn). The first run downloads the dependencies into
 scripts/apply/lib/, and downloads them again when pom.xml names another clinical-reasoning
-version. Arguments are passed to Apply unchanged, as run.sh does.
+version. Arguments are passed to Apply unchanged (including in Windows PowerShell 5.1), as run.sh
+does.
 
 .EXAMPLE
 powershell -ExecutionPolicy Bypass -File scripts/apply/run.ps1 . plan my-plan Patient/example
@@ -37,6 +38,59 @@ function Invoke-Native([string]$FilePath, [string[]]$ArgumentList) {
     $ErrorActionPreference = 'Continue'
     & $FilePath @ArgumentList
     if ($LASTEXITCODE -ne 0) { throw "$FilePath failed with exit code $LASTEXITCODE" }
+}
+
+# Quote one argument for a Windows command line (MSVCRT / CommandLineToArgvW rules, which Java uses):
+# empty becomes "", an argument without space, tab or " is unchanged, and any other is wrapped in quotes
+# with each " escaped as \" and the backslashes before a " (or the closing quote) doubled.
+function ConvertTo-WindowsArgument([string]$Arg) {
+    if ($Arg.Length -eq 0) { return '""' }
+    if ($Arg -notmatch '[ \t"]') { return $Arg }
+    $sb = New-Object System.Text.StringBuilder
+    [void]$sb.Append('"')
+    $slashes = 0
+    foreach ($c in $Arg.ToCharArray()) {
+        if ($c -ceq [char]'\') {
+            $slashes++
+        } elseif ($c -ceq [char]'"') {
+            [void]$sb.Append('\', $slashes * 2 + 1)
+            [void]$sb.Append('"')
+            $slashes = 0
+        } else {
+            if ($slashes -gt 0) { [void]$sb.Append('\', $slashes) }
+            [void]$sb.Append($c)
+            $slashes = 0
+        }
+    }
+    if ($slashes -gt 0) { [void]$sb.Append('\', $slashes * 2) }
+    [void]$sb.Append('"')
+    return $sb.ToString()
+}
+
+# Like Invoke-Native, but the arguments reach the program exactly as given. Windows PowerShell 5.1 (and
+# PowerShell 7 before 7.3, or with $PSNativeCommandArgumentPassing = 'Legacy') does not escape a " inside
+# an argument and drops an empty one, so there the process is started with an explicitly quoted command line.
+function Invoke-NativeExact([string]$FilePath, [string[]]$ArgumentList) {
+    $v = $PSVersionTable.PSVersion
+    $modern = ($v.Major -gt 7) -or ($v.Major -eq 7 -and $v.Minor -ge 3)
+    $mode = Get-Variable -Name PSNativeCommandArgumentPassing -ErrorAction SilentlyContinue
+    if ($modern -and -not ($mode -and [string]$mode.Value -eq 'Legacy')) {
+        Invoke-Native $FilePath $ArgumentList
+        return
+    }
+    $cmd = Get-Command -Name $FilePath -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $cmd) { throw "$FilePath was not found on PATH" }
+    $quoted = @()
+    if ($null -ne $ArgumentList) { foreach ($a in $ArgumentList) { $quoted += ConvertTo-WindowsArgument $a } }
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $cmd.Path
+    $psi.Arguments = $quoted -join ' '
+    $psi.UseShellExecute = $false
+    $proc = [System.Diagnostics.Process]::Start($psi)
+    $proc.WaitForExit()
+    $code = $proc.ExitCode
+    $proc.Dispose()
+    if ($code -ne 0) { throw "$FilePath failed with exit code $code" }
 }
 
 try {
@@ -70,7 +124,7 @@ try {
         [void][IO.Directory]::CreateDirectory($Out)
         Invoke-Native 'javac' @('-d', $Out, '-cp', $classpath, $Source)
     }
-    Invoke-Native 'java' (@('-Dorg.slf4j.simpleLogger.defaultLogLevel=warn', '-cp', $classpath, 'Apply') + @($args))
+    Invoke-NativeExact 'java' (@('-Dorg.slf4j.simpleLogger.defaultLogLevel=warn', '-cp', $classpath, 'Apply') + @($args))
 } catch {
     [Console]::Error.WriteLine("$(Split-Path -Leaf $PSCommandPath): $($_.Exception.Message)")
     exit 1

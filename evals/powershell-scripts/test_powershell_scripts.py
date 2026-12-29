@@ -1,4 +1,4 @@
-"""Regression tests for the two pieces of logic every PowerShell script repeats inline.
+"""Regression tests for the three pieces of logic the PowerShell scripts repeat inline.
 
 Each script is self-contained (no shared module), so the same function is copied into many files. This test
 loads the functions out of each copy with the PowerShell AST (it never runs the script body) and checks every
@@ -9,6 +9,9 @@ copy the same way, which also catches the copies drifting apart:
 * Find-Python / Test-Python accept a working Python even when its path contains "WindowsApps", reject
   one that fails --version (the Microsoft Store placeholder exits 9009), and keep looking past a failing
   match to a working one later on PATH.
+* ConvertTo-WindowsArgument / Invoke-NativeExact (the final java call of the two run.ps1 scripts) hand
+  every argument to the program exactly as given, even where PowerShell would mangle it: embedded quotes
+  and empty strings under Windows PowerShell 5.1 or $PSNativeCommandArgumentPassing = 'Legacy'.
 
 Runs every test under `pwsh` (PowerShell 7+) and, on Windows, also under Windows PowerShell 5.1 (`powershell.exe`).
 Skipped only when no PowerShell is found. Runs on macOS, Linux and Windows.
@@ -17,10 +20,12 @@ from __future__ import annotations
 
 import gzip
 import io
+import json
 import os
 import shutil
 import stat
 import subprocess
+import sys
 import tarfile
 from pathlib import Path
 
@@ -70,6 +75,7 @@ TAR_SCRIPTS = sorted(
     + [ROOT / "skills/cql/scripts/fetch-spec.ps1", ROOT / "skills/ig-publisher/scripts/fetch-sources.ps1"]
 )
 PYTHON_SCRIPTS = [p for p in TAR_SCRIPTS if "ig-publisher" not in p.parts]
+RUN_SCRIPTS = [ROOT / "skills/plan-definition/scripts/apply/run.ps1", ROOT / "skills/questionnaire/scripts/sdc/run.ps1"]
 
 # Dot-sources every function definition in the script (not its main body), then runs the case.
 DRIVER = r"""
@@ -83,6 +89,18 @@ foreach ($f in $fns) { . ([scriptblock]::Create($f.Extent.Text)) }
 try {
     if ($Case -eq 'extract') {
         Expand-TgzDotNet -Archive $Arg1 -Destination $Arg2 -StripComponents 1
+    } elseif ($Case -eq 'quote' -or $Case -eq 'exact') {
+        # Arg1 is a JSON file: {"items": [...], "exe": "...", "legacy": true|false}. A file, because empty and
+        # quoted arguments cannot survive this driver's own command line under Windows PowerShell 5.1.
+        $cfg = Get-Content -Raw -LiteralPath $Arg1 -Encoding UTF8 | ConvertFrom-Json
+        $items = [string[]]@($cfg.items)
+        if ($Case -eq 'quote') {
+            $out = @(foreach ($i in $items) { ConvertTo-WindowsArgument $i })
+            Write-Output ('JSON ' + (ConvertTo-Json -Compress -InputObject $out))
+        } else {
+            if ($cfg.legacy) { $PSNativeCommandArgumentPassing = 'Legacy' }
+            Invoke-NativeExact $cfg.exe $items
+        }
     } else {
         $r = Find-Python
         Write-Output "FOUND $($r.Exe)"
@@ -105,6 +123,12 @@ def run_driver(tmp_path: Path, script: Path, case: str, arg1: str = "", arg2: st
         [SHELL[1], "-NoProfile", "-NonInteractive", *policy, "-File", str(driver), str(script), case, arg1, arg2],
         capture_output=True, text=True, env=full_env, timeout=120,
     )
+
+
+def run_json_driver(tmp_path: Path, script: Path, case: str, cfg: dict):
+    cfg_file = tmp_path / "cfg.json"
+    cfg_file.write_text(json.dumps(cfg), encoding="utf-8")
+    return run_driver(tmp_path, script, case, str(cfg_file), "x")
 
 
 def make_tgz(path: Path, names: list[str]) -> None:
@@ -222,3 +246,111 @@ def test_python_2_is_rejected(tmp_path, script):
     exe = fake_python(tmp_path / "py2", "Python 2.7.18", 0)
     r = run_driver(tmp_path, script, "python", env={"PYTHON": str(exe)})
     assert r.returncode != 0 and "THREW" in r.stdout, r.stdout + r.stderr
+
+
+# Arguments that must reach the program exactly as given (also the cross-platform path table).
+#
+# | Input                      | Quoted form                  | Why                                          |
+# |----------------------------|------------------------------|----------------------------------------------|
+# | As Of=dateTime:2026-12-01  | "As Of=dateTime:2026-12-01"  | spaces (a real -p value)                     |
+# | a"b                        | "a\"b"                       | embedded quote without spaces                |
+# | say "hi"                   | "say \"hi\""                 | embedded quotes with spaces                  |
+# | (empty string)             | ""                           | 5.1 drops empty arguments                    |
+# | trail\                     | trail\ (unchanged)           | trailing backslash, no quoting needed        |
+# | has space\                 | "has space\\"                | trailing backslash is doubled before the "   |
+# | x\"y                       | "x\\\"y"                     | backslash before a quote                     |
+# | /path/to/file              | unchanged                    | macOS/Linux path                             |
+# | C:\path\to\file            | unchanged                    | Windows backslash path                       |
+# | C:\Program Files\x         | "C:\Program Files\x"         | Windows backslash path with a space          |
+# | C:/path/to/file            | unchanged                    | Windows forward-slash path                   |
+QUOTE_CASES = [
+    ("As Of=dateTime:2026-12-01", r'"As Of=dateTime:2026-12-01"'),
+    ('a"b', r'"a\"b"'),
+    ('say "hi"', r'"say \"hi\""'),
+    ("", '""'),
+    ("trail\\", "trail\\"),
+    ("has space\\", '"has space\\\\"'),
+    ('x\\"y', r'"x\\\"y"'),
+    ("/path/to/file", "/path/to/file"),
+    (r"C:\path\to\file", r"C:\path\to\file"),
+    (r"C:\Program Files\x", r'"C:\Program Files\x"'),
+    ("C:/path/to/file", "C:/path/to/file"),
+]
+INPUTS = [c[0] for c in QUOTE_CASES]
+
+
+def parse_windows_cmdline(cmdline: str) -> list[str]:
+    """Splits an argument string the way the MSVCRT / CommandLineToArgvW rules do (no program name)."""
+    args, cur, in_arg, in_quotes, i, n = [], [], False, False, 0, len(cmdline)
+    while i < n:
+        c = cmdline[i]
+        if c == "\\":
+            j = i
+            while j < n and cmdline[j] == "\\":
+                j += 1
+            slashes = j - i
+            in_arg = True
+            if j < n and cmdline[j] == '"':
+                cur.append("\\" * (slashes // 2))
+                if slashes % 2:
+                    cur.append('"')
+                    i = j + 1
+                else:
+                    i = j  # the quote is handled as a delimiter on the next turn
+            else:
+                cur.append("\\" * slashes)
+                i = j
+            continue
+        if c == '"':
+            in_quotes = not in_quotes
+            in_arg = True
+        elif c in " \t" and not in_quotes:
+            if in_arg:
+                args.append("".join(cur))
+                cur, in_arg = [], False
+        else:
+            cur.append(c)
+            in_arg = True
+        i += 1
+    if in_arg:
+        args.append("".join(cur))
+    return args
+
+
+def test_reference_parser():
+    assert parse_windows_cmdline(r'a "b c" "" "d\"e" "f\\"') == ["a", "b c", "", 'd"e', "f\\"]
+
+
+def json_line(stdout: str, prefix: str = ""):
+    lines = [ln for ln in stdout.splitlines() if ln.strip()]
+    assert lines, "no output"
+    return json.loads(lines[-1][len(prefix):])
+
+
+@pytest.mark.parametrize("script", RUN_SCRIPTS, ids=script_id)
+def test_convert_to_windows_argument(tmp_path, script):
+    r = run_json_driver(tmp_path, script, "quote", {"items": INPUTS})
+    assert r.returncode == 0, r.stdout + r.stderr
+    got = json_line(r.stdout, "JSON ")
+    assert got == [expected for _, expected in QUOTE_CASES]
+    assert parse_windows_cmdline(" ".join(got)) == INPUTS
+    if os.name == "nt":
+        for arg, quoted in zip(INPUTS, got):
+            if '"' not in arg:  # list2cmdline leaves a quote-only argument unquoted; ours always quotes it
+                assert quoted == subprocess.list2cmdline([arg]), arg
+
+
+@pytest.mark.parametrize("legacy", [False, True], ids=["default", "legacy"])
+@pytest.mark.parametrize("script", RUN_SCRIPTS, ids=script_id)
+def test_invoke_native_exact_passes_arguments_unchanged(tmp_path, script, legacy):
+    # legacy sets $PSNativeCommandArgumentPassing = 'Legacy' so the quoting path also runs under pwsh 7.3+.
+    code = "import json,sys;print(json.dumps(sys.argv[1:]))"
+    r = run_json_driver(tmp_path, script, "exact", {"items": ["-c", code, *INPUTS], "exe": sys.executable, "legacy": legacy})
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert json_line(r.stdout) == INPUTS
+
+
+@pytest.mark.parametrize("script", RUN_SCRIPTS, ids=script_id)
+def test_invoke_native_exact_fails_on_nonzero_exit(tmp_path, script):
+    r = run_json_driver(tmp_path, script, "exact", {"items": ["-c", "import sys;sys.exit(3)"], "exe": sys.executable, "legacy": True})
+    assert r.returncode == 3 and "failed with exit code 3" in r.stdout, r.stdout + r.stderr
